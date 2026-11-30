@@ -24,7 +24,7 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        $totalStudents = DB::table('students')->count();
+        $totalStudents = DB::table('student')->count();
 
         return view('dashboard', [
             'totalStudents' => $totalStudents,

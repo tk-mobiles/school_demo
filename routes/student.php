@@ -3,11 +3,24 @@
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
-// Students​ route
+// =====================
+// STUDENT WEB ROUTES
+// =====================
 Route::resource('students', StudentController::class);
-// Student API
-Route::get('/api/students', [StudentController::class, 'index']);
-Route::post('/api/students', [StudentController::class, 'store']);
-Route::get('/api/students/{id}', [StudentController::class, 'show']);
-Route::put('/api/students/{id}', [StudentController::class, 'update']);
-Route::delete('/api/students/{id}', [StudentController::class, 'destroy']);
+
+// =====================
+// STUDENT API ROUTES
+// =====================
+Route::prefix('api')->group(function () {
+
+    Route::get('/students', [StudentController::class, 'apiIndex']);
+
+    Route::post('/students', [StudentController::class, 'store']);
+
+    Route::get('/students/{id}', [StudentController::class, 'show']);
+
+    Route::put('/students/{id}', [StudentController::class, 'update']);
+
+    Route::delete('/students/{id}', [StudentController::class, 'destroy']);
+
+});

@@ -1,71 +1,162 @@
+
 @extends('layouts.app')
+
+@section('title', 'Manage Students')
 
 @section('content')
 
-<div class="container">
+<div class="container-fluid py-4">
 
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-    {{-- <button class="btn btn-primary mb-3" id="btnAdd">
-        Add Student
-    </button> --}}
+        <h3 class="fw-bold">Manage Students</h3>
 
-    <table class="table table-bordered table-striped">
+        <a href="{{ route('students.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Student
+        </a>
 
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Gender</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>Address</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+    </div>
 
-        <tbody id="data">
+    <!-- STUDENT TABLE -->
+    <div class="card shadow-sm border-0">
 
-            @foreach ($students as $student)
+        <div class="card-body">
 
-            <tr>
-                <td>{{ $student->id }}</td>
-                <td>{{ $student->name }}</td>
-                <td>{{ $student->gender }}</td>
-                <td>{{ $student->phone }}</td>
-                <td>{{ $student->email }}</td>
-                <td>{{ $student->address }}</td>
+            <!-- SEARCH -->
+            <div class="mb-3">
+                <input type="text"
+                       id="searchStudent"
+                       class="form-control"
+                       placeholder="Search student...">
+            </div>
 
-                <td>
+            <div class="table-responsive">
 
-                    <button class="btn btn-warning btn-sm" onclick="openEdit({{ $student->id }})">
-                        Edit
-                    </button>
-                    <button onclick="removeStudent({{ $student->id }}, '{{ $student->name }}')" class="btn btn-danger">
-                        Delete
-                    </button>
+                <table class="table table-hover align-middle">
 
-                </td>
-            </tr>
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Student Code</th>
+                            <th>Khmer Name</th>
+                            <th>Arabic Name</th>
+                            <th>Phone</th>
+                            <th>Student Type</th>
+                            <th>Stay</th>
+                            <th>Status</th>
+                            <th width="120">Action</th>
+                        </tr>
+                    </thead>
 
-            @endforeach
+                    <tbody id="studentTable">
 
-        </tbody>
+                        @forelse($students as $student)
 
-    </table>
+                        <tr>
+
+                            <td>{{ $loop->iteration }}</td>
+
+                            <td>{{ $student->student_code }}</td>
+
+                            <td>{{ $student->name_kh }}</td>
+
+                            <td>{{ $student->name_arab ?? '-' }}</td>
+
+                            <td>{{ $student->phone ?? '-' }}</td>
+
+                            <td>
+                                {{ $student->studentType->name ?? '-' }}
+                            </td>
+
+                            <td>
+                                {{ $student->studentStay->name ?? '-' }}
+                            </td>
+
+                            <td>
+                                @if($student->status)
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                @else
+                                    <span class="badge bg-danger">
+                                        Inactive
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td>
+
+                                <!-- EDIT -->
+                                <a href="{{ route('students.edit', $student->id) }}"
+                                   class="btn btn-sm btn-warning"
+                                   title="Edit Student">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <!-- DELETE -->
+                                <button type="button"
+                                        onclick='removeStudent(
+                                            {{ $student->id }},
+                                            @json($student->name_kh)
+                                        )'
+                                        class="btn btn-sm btn-danger"
+                                        title="Delete Student">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                        @empty
+
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                No students found
+                            </td>
+                        </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
 @endsection
 
+@push('scripts')
 
-@section('scripts')
+    <script src="{{ asset('js/api/student_api.js') }}"></script>
+    <script src="{{ asset('js/cud/student_cud.js') }}"></script>
 
-<meta name="csrf-token" content="{{ csrf_token() }}">
+    <!-- SEARCH STUDENT -->
+    <script>
+        $(document).ready(function () {
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            $("#searchStudent").on("keyup", function () {
 
-<script src="{{ asset('js/api/student_api.js') }}"></script>
-<script src="{{ asset('js/cud/student_cud.js') }}"></script>
+                let value = $(this).val().toLowerCase();
 
-@endsection
+                $("#studentTable tr").filter(function () {
+
+                    $(this).toggle(
+                        $(this).text().toLowerCase().indexOf(value) > -1
+                    );
+
+                });
+
+            });
+
+        });
+    </script>
+
+@endpush

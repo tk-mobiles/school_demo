@@ -14,5 +14,12 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
 
+Route::get('/category', function () {
+    return view('categorys.index');
+})->middleware('auth')->name('category.index');
+
 require __DIR__.'/student.php';
 require __DIR__.'/teacher.php';
+require __DIR__.'/student_type.php';
+require __DIR__.'/student_stay.php';
+require __DIR__.'/academic_year.php';
