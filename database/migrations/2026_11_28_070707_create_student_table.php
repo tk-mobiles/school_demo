@@ -6,53 +6,54 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('student', function (Blueprint $table) {
-            $table->id();
 
-            $table->string('student_code', 50)->unique();
-            $table->string('name_kh');
-            $table->string('name_arab')->nullable();
+    $table->id();
 
-            $table->date('dob')->nullable();
-            $table->string('pob')->nullable();
-            $table->string('phone', 20)->nullable();
+    $table->string('student_code', 50)->unique();
 
-            // Foreign Keys
-            $table->unsignedBigInteger('student_type_id');
-            $table->unsignedBigInteger('student_stay_id');
+    // Student Name
+    $table->string('name_kh');
+    $table->string('name_arab')->nullable();
 
-            $table->string('father_name')->nullable();
-            $table->string('mother_name')->nullable();
-            $table->text('address')->nullable();
-            $table->string('image')->nullable();
+    // Personal Information
+    $table->date('dob')->nullable();
 
-            // Relationships
-            $table->foreign('student_type_id')
-                ->references('student_type_id')
-                ->on('student_types')
-                ->restrictOnDelete();
+    $table->string('pob_kh')->nullable();
+    $table->string('pob_arab')->nullable();
 
-            $table->foreign('student_stay_id')
-                ->references('student_stay_id')
-                ->on('student_stays')
-                ->restrictOnDelete();
+    $table->string('phone', 20)->nullable();
 
-            // Timestamps
-            $table->boolean('status')->default(true);
-            $table->timestamps();
-            $table->softDeletes();
+    // Student Type and Stay
+    $table->unsignedBigInteger('student_type_id');
+    $table->unsignedBigInteger('student_stay_id');
 
-        });
+    // Parents
+    $table->string('father_name_kh')->nullable();
+    $table->string('father_name_arab')->nullable();
+
+    $table->string('mother_name_kh')->nullable();
+    $table->string('mother_name_arab')->nullable();
+
+    // Address
+    $table->text('address_kh')->nullable();
+    $table->text('address_arab')->nullable();
+
+    // Other Information
+    $table->string('image')->nullable();
+
+    $table->date('enrollment_date')->nullable();
+
+    $table->boolean('status')->default(true);
+
+    $table->timestamps();
+    $table->softDeletes();
+
+});
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('student');

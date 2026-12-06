@@ -2,32 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
+// use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('auth');
     }
 
-    /**
-     * Show the application dashboard.
-     *
-     * @return Renderable
-     */
     public function index()
     {
         $totalStudents = DB::table('student')->count();
 
+        $totalTeachers = DB::table('teachers')->count();
+
         return view('dashboard', [
             'totalStudents' => $totalStudents,
+            'totalTeachers' => $totalTeachers,
         ]);
     }
 }

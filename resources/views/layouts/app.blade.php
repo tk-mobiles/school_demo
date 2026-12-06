@@ -1,284 +1,297 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="km">
 
 <head>
-
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- Page Title -->
-    <title>
-        @yield('title', config('app.name', 'School System'))
-    </title>
+    <title>@yield('title', config('app.name', 'ប្រព័ន្ធគ្រប់គ្រងសាលារៀន'))</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Vite -->
     @vite(['resources/js/app.js'])
 
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 
-    <!-- Page CSS -->
     @stack('styles')
-
 </head>
 
 <body>
 
-    <!-- =====================
-         SIDEBAR
-    ====================== -->
-    <div class="sidebar">
+    {{-- SIDEBAR --}}
+    <aside class="sidebar" id="sidebar">
 
-        <a href="{{ url('/home') }}" class="sidebar-brand">
-            <i class="bi bi-mortarboard-fill"></i>
-            School System
-        </a>
+        {{-- BRAND --}}
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
 
+            <div class="brand-text">
+                <strong>ប្រព័ន្ធគ្រប់គ្រងសាលារៀន</strong>
+                <small>SCHOOL MANAGEMENT</small>
+            </div>
+        </div>
+
+        {{-- MENU --}}
         <ul class="sidebar-menu">
 
-            <!-- Dashboard -->
             <li>
                 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-
-                    <i class="bi bi-speedometer2"></i>
-                    Dashboard
-
+                    <i class="bi bi-house-door-fill"></i>
+                    <span>ទំព័រដើម</span>
                 </a>
             </li>
 
-            <!-- Students -->
-            <li>
-                <a href="{{ route('students.index') }}" class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
+            {{-- STUDENTS --}}
+            <li class="menu-parent">
+                <a href="#studentSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('students.*') ? 'true' : 'false' }}" class="menu-toggle">
 
-                    <i class="bi bi-person-plus-fill"></i>
-                    Students
+                    <span>
+                        <i class="bi bi-people-fill"></i>
+                        <span>គ្រប់គ្រងសិស្ស</span>
+                    </span>
 
+                    <i class="bi bi-chevron-down menu-arrow"></i>
                 </a>
+
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('students.*') ? 'show' : '' }}" id="studentSubMenu">
+
+                    <li>
+                        <a href="{{ route('students.index') }}" class="{{ request()->routeIs('students.index') ? 'active' : '' }}">
+                            <i class="bi bi-list-ul"></i>
+                            <span>បញ្ជីសិស្សទាំងអស់</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span>បន្ថែមសិស្សថ្មី</span>
+                        </a>
+                    </li>
+
+                </ul>
             </li>
-            <li>
-                <a href="{{ route('category.index') }}" class="{{ request()->routeIs('category.*') ? 'active' : '' }}">
-                    <i class="bi bi-grid"></i>
-                    Category
+
+
+
+            {{-- CLASSES --}}
+            <li class="menu-parent">
+
+                <a href="#classSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('schoolclass.*', 'classlevels.*', 'classtypes.*') ? 'true' : 'false' }}" class="menu-toggle">
+
+                    <span>
+                        <i class="bi bi-book-fill"></i>
+                        <span>គ្រប់គ្រងថ្នាក់</span>
+                    </span>
+
+                    <i class="bi bi-chevron-down menu-arrow"></i>
                 </a>
+
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('schoolclass.*', 'classlevels.*', 'classtypes.*') ? 'show' : '' }}" id="classSubMenu">
+
+                    {{-- SCHOOL CLASS --}}
+                    <li>
+                        <a href="{{ route('schoolclass.index') }}" class="{{ request()->routeIs('schoolclass.*') ? 'active' : '' }}">
+
+                            <i class="bi bi-journal-bookmark-fill"></i>
+                            <span>គ្រប់គ្រងថ្នាក់រៀន</span>
+                        </a>
+                    </li>
+
+                    {{-- STUDENT CLASS ASSIGNMENT --}}
+                    <li>
+                        <a href="{{ route('studentclass.index') }}" class="{{ request()->routeIs('studentclass.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-lines-fill"></i>
+                            <span>ចាត់សិស្សចូលថ្នាក់</span>
+                        </a>
+                    </li>
+
+                    {{-- STUDENT CLASS HISTORY --}}
+                    <li>
+                        <a href="#">
+                            <i class="bi bi-clock-history"></i>
+                            <span>ប្រវត្តិថ្នាក់របស់សិស្ស</span>
+                        </a>
+                    </li>
+
+                    {{-- CLASS LEVEL --}}
+                    <li>
+                        <a href="{{ route('classlevels.index') }}" class="{{ request()->routeIs('classlevels.*') ? 'active' : '' }}">
+
+                            <i class="bi bi-diagram-3-fill"></i>
+                            <span>គ្រប់គ្រងកម្រិតថ្នាក់</span>
+                        </a>
+                    </li>
+
+                    {{-- CLASS TYPE --}}
+                    <li>
+                        <a href="{{ route('classtypes.index') }}" class="{{ request()->routeIs('classtypes.*') ? 'active' : '' }}">
+
+                            <i class="bi bi-translate"></i>
+                            <span>គ្រប់គ្រងប្រភេទថ្នាក់</span>
+                        </a>
+                    </li>
+
+                </ul>
             </li>
-            <!-- Teachers -->
+
+
+
+            <li class="menu-section">
+                <span>ការគ្រប់គ្រងផ្សេងៗ</span>
+            </li>
+
             <li>
                 <a href="{{ route('teachers.index') }}" class="{{ request()->routeIs('teachers.*') ? 'active' : '' }}">
-
                     <i class="bi bi-person-badge-fill"></i>
-                    Teachers
-
+                    <span>គ្រប់គ្រងគ្រូបង្រៀន</span>
                 </a>
             </li>
 
-            <!-- Class -->
-            <li>
-                <a href="#">
-                    <i class="bi bi-book-fill"></i>
-                    Class
-                </a>
-            </li>
-
-            <!-- Room -->
             <li>
                 <a href="#">
                     <i class="bi bi-door-open-fill"></i>
-                    Room
+                    <span>គ្រប់គ្រងបន្ទប់រៀន</span>
                 </a>
             </li>
 
-            <!-- Shift -->
             <li>
-                <a href="#">
-                    <i class="bi bi-clock-fill"></i>
-                    Shift
+                <a href="{{ route('category.index') }}" class="{{ request()->routeIs('category.*') ? 'active' : '' }}">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>គ្រប់គ្រងប្រភេទ</span>
                 </a>
             </li>
 
-            <!-- Payments -->
+            {{-- FEE MANAGEMENT --}}
+            <li class="menu-parent">
+
+                <a href="#feeSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('fees.*') ? 'true' : 'false' }}" class="menu-toggle">
+
+                    <span>
+                        <i class="bi bi-cash-coin"></i>
+                        <span>គ្រប់គ្រងថ្លៃសិក្សា</span>
+                    </span>
+
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('fees.*') ? 'show' : '' }}" id="feeSubMenu">
+
+                    <li>
+                        <a href="{{ route('fees.index') }}" class="{{ request()->routeIs('fees.index') ? 'active' : '' }}">
+                            <i class="bi bi-list-ul"></i>
+                            <span>បញ្ជីថ្លៃសិក្សា</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('fees.create') }}" class="{{ request()->routeIs('fees.create') ? 'active' : '' }}">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span>បន្ថែមថ្លៃសិក្សា</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
+            {{-- PAYMENT MANAGEMENT --}}
             <li>
                 <a href="#">
                     <i class="bi bi-cash-stack"></i>
-                    Payments
+                    <span>គ្រប់គ្រងការបង់ប្រាក់</span>
                 </a>
             </li>
 
-            <!-- Reports -->
             <li>
                 <a href="#">
                     <i class="bi bi-graph-up-arrow"></i>
-                    Reports
+                    <span>របាយការណ៍</span>
                 </a>
             </li>
 
-            <!-- Settings -->
             <li>
                 <a href="#">
                     <i class="bi bi-gear-fill"></i>
-                    Settings
+                    <span>ការកំណត់ប្រព័ន្ធ</span>
                 </a>
             </li>
 
         </ul>
 
-    </div>
+        {{-- SIDEBAR USER --}}
+        @auth
+        <div class="sidebar-user">
 
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
 
-    <!-- =====================
-         MAIN CONTENT
-    ====================== -->
-    <div class="main-content">
-
-        <!-- =====================
-             PROFILE BAR
-        ====================== -->
-        <div class="profile-bar">
-
-            <div>
-                <h5 class="mb-0">
-
-                    @if(request()->routeIs('dashboard'))
-
-                    Dashboard
-
-                    @elseif(request()->routeIs('students.*'))
-
-                    Manage Students
-
-                    @elseif(request()->routeIs('teachers.*'))
-
-                    Manage Teachers
-
-                    @else
-
-                    School System
-
-                    @endif
-
-                </h5>
+                <div class="user-details">
+                    <small>អ្នកកំពុងប្រើប្រាស់៖</small>
+                    <strong>{{ auth()->user()->name }}</strong>
+                </div>
             </div>
 
+            <a href="{{ route('logout') }}" class="logout-button" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
 
-            <!-- USER PROFILE -->
-            @auth
+                <i class="bi bi-power"></i>
+                ចាកចេញ
+            </a>
 
-            <div class="dropdown">
-
-                <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                    aria-expanded="false">
-
-                    <span class="profile-icon">
-                        <i class="bi bi-person-fill"></i>
-                    </span>
-
-                    <span>{{ auth()->user()->name }}</span>
-
-                </button>
-
-
-                <ul class="dropdown-menu dropdown-menu-end">
-
-                    <li>
-                        <span class="dropdown-item-text">
-
-                            <strong>{{ auth()->user()->name }}</strong>
-
-                            <br>
-
-                            <small>{{ auth()->user()->email }}</small>
-
-                        </span>
-                    </li>
-
-
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-
-
-                    <!-- LOGOUT -->
-                    <li>
-
-                        <a class="dropdown-item text-danger" href="{{ route('logout') }}" onclick="event.preventDefault();
-                               document.getElementById('logout-form').submit();">
-
-                            <i class="bi bi-box-arrow-right me-2"></i>
-                            Logout
-
-                        </a>
-
-                    </li>
-
-                </ul>
-
-            </div>
-
-
-            <!-- LOGOUT FORM -->
             <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-
                 @csrf
-
             </form>
 
-            @endauth
-
         </div>
+        @endauth
 
+    </aside>
 
-        <!-- =====================
-             PAGE CONTENT
-        ====================== -->
+    {{-- SIDEBAR TOGGLE --}}
+    <button type="button" class="sidebar-toggle" id="sidebarToggle">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+
+    {{-- MAIN CONTENT --}}
+    <main class="main-content" id="mainContent">
+
         <div class="content-area">
-
             @yield('content')
-
         </div>
 
+        <footer class="footer">
+            រក្សាសិទ្ធិគ្រប់យ៉ាង © {{ date('Y') }}
+            {{ config('app.name', 'ប្រព័ន្ធគ្រប់គ្រងសាលារៀន') }}
+        </footer>
 
-        <!-- =====================
-             FOOTER
-        ====================== -->
-        <div class="footer">
+    </main>
 
-            © {{ date('Y') }}
-            {{ config('app.name', 'School System') }}
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================
-         JAVASCRIPT LIBRARIES
-    ====================== -->
-
-    <!-- jQuery -->
+    {{-- JAVASCRIPT --}}
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.body.classList.toggle('sidebar-collapsed');
 
-    <!-- =====================
-         PAGE SCRIPTS
-    ====================== -->
+            const icon = this.querySelector('i');
+
+            icon.classList.toggle('bi-chevron-left');
+            icon.classList.toggle('bi-chevron-right');
+        });
+
+    </script>
 
     @stack('scripts')
 
 </body>
-
 </html>

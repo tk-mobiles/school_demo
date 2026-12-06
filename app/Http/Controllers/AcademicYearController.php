@@ -15,7 +15,7 @@ class AcademicYearController extends Controller
     {
         $academicYears = AcademicYear::orderByDesc('academic_year_id')->get();
 
-        return view('category.index', compact('academicYears'));
+        return view('categorys.index', compact('academicYears'));
     }
 
     // =====================

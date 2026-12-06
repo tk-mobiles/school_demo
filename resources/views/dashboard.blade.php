@@ -1,164 +1,197 @@
+
 @extends('layouts.app')
+
+@section('title', 'ផ្ទាំងគ្រប់គ្រង')
 
 @section('content')
 
-<div class="container">
+<div class="container-fluid dashboard-page">
 
-    <!-- Welcome -->
-    <div class="welcome-box">
-        <h2 class="fw-bold">
-            Welcome, {{ Auth::user()->name }} 👋
-        </h2>
+    {{-- HEADER --}}
+    <div class="dashboard-header">
+        <div>
+            <h3 class="dashboard-title">ផ្ទាំងគ្រប់គ្រង</h3>
+            <p class="dashboard-subtitle">សង្ខេបព័ត៌មានសាលារៀន</p>
+        </div>
 
-        <p class="mb-0">
-            Student Management Dashboard System
-        </p>
+        <div class="dashboard-date">
+            <i class="bi bi-calendar3"></i>
+            {{ now()->format('d/m/Y') }}
+        </div>
     </div>
 
-    <!-- Dashboard Cards -->
-    <div class="row g-4">
+    {{-- SUMMARY CARDS --}}
+    <div class="row g-4 mb-4">
 
-        <!-- Students -->
-        <div class="col-md-3">
-            <div class="card dashboard-card p-4">
-
-                <div class="card-icon bg-blue">
+        {{-- STUDENTS --}}
+        <div class="col-xl-6 col-md-6">
+            <div class="summary-card student-card">
+                <div class="summary-icon">
                     <i class="bi bi-people-fill"></i>
                 </div>
 
-                <h5 class="dashboard-title">
-                    Total Students
-                </h5>
-
-                <p class="dashboard-number text-primary">
-                     {{ $totalStudents }}
-                </p>
-
+                <div>
+                    <p>សិស្សសរុប</p>
+                    <h3>{{ $totalStudents }}</h3>
+                    <span>ចំនួនសិស្សក្នុងប្រព័ន្ធ</span>
+                </div>
             </div>
         </div>
 
-        <!-- Teachers -->
-        <div class="col-md-3">
-            <div class="card dashboard-card p-4">
-
-                <div class="card-icon bg-green">
-                    <i class="bi bi-person-badge-fill"></i>
+        {{-- TEACHERS --}}
+        <div class="col-xl-6 col-md-6">
+            <div class="summary-card teacher-card">
+                <div class="summary-icon">
+                    <i class="bi bi-person-workspace"></i>
                 </div>
 
-                <h5 class="dashboard-title">
-                    Teachers
-                </h5>
-
-                <p class="dashboard-number text-success">
-                    25
-                </p>
-
-            </div>
-        </div>
-
-        <!-- Courses -->
-        <div class="col-md-3">
-            <div class="card dashboard-card p-4">
-
-                <div class="card-icon bg-orange">
-                    <i class="bi bi-book-fill"></i>
+                <div>
+                    <p>គ្រូបង្រៀនសរុប</p>
+                    <h3>{{ $totalTeachers }}</h3>
+                    <span>ចំនួនគ្រូបង្រៀនក្នុងប្រព័ន្ធ</span>
                 </div>
-
-                <h5 class="dashboard-title">
-                    Courses
-                </h5>
-
-                <p class="dashboard-number text-warning">
-                    18
-                </p>
-
-            </div>
-        </div>
-
-        <!-- Revenue -->
-        <div class="col-md-3">
-            <div class="card dashboard-card p-4">
-
-                <div class="card-icon bg-red">
-                    <i class="bi bi-cash-stack"></i>
-                </div>
-
-                <h5 class="dashboard-title">
-                    Revenue
-                </h5>
-
-                <p class="dashboard-number text-danger">
-                    $5,200
-                </p>
-
             </div>
         </div>
 
     </div>
 
-    <!-- Recent Activity -->
-    <div class="card dashboard-card mt-5">
-        <div class="card-header bg-white border-0 pt-4">
-            <h4 class="fw-bold">
-                Recent Activities
-            </h4>
+    {{-- CHARTS --}}
+    <div class="row g-4">
+
+        {{-- BAR CHART --}}
+        <div class="col-lg-8">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <div>
+                        <h5>លទ្ធផល</h5>
+                        <p>ស្ថិតិព័ត៌មានសាលារៀន</p>
+                    </div>
+
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="resultChart"></canvas>
+                </div>
+            </div>
         </div>
 
-        <div class="card-body">
+        {{-- DONUT CHART --}}
+        <div class="col-lg-4">
+            <div class="dashboard-box">
+                <div class="box-header">
+                    <div>
+                        <h5>សមាមាត្រ</h5>
+                        <p>សិស្ស និងគ្រូបង្រៀន</p>
+                    </div>
 
-            <table class="table align-middle">
+                    <i class="bi bi-pie-chart"></i>
+                </div>
 
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Activity</th>
-                        <th>Date</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    <tr>
-                        <td>1</td>
-                        <td>New Student Registered</td>
-                        <td>27 May 2026</td>
-                        <td>
-                            <span class="badge bg-success">
-                                Completed
-                            </span>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-                        <td>Course Added</td>
-                        <td>26 May 2026</td>
-                        <td>
-                            <span class="badge bg-primary">
-                                Active
-                            </span>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>Teacher Updated Profile</td>
-                        <td>25 May 2026</td>
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                Pending
-                            </span>
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
+                <div class="donut-container">
+                    <canvas id="ratioChart"></canvas>
+                </div>
+            </div>
         </div>
+
     </div>
 
 </div>
 
 @endsection
+
+@push('scripts')
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const totalStudents = {{ $totalStudents }};
+    const totalTeachers = {{ $totalTeachers }};
+
+    // BAR CHART
+    new Chart(document.getElementById('resultChart'), {
+        type: 'bar',
+
+        data: {
+            labels: ['សិស្ស', 'គ្រូបង្រៀន'],
+
+            datasets: [{
+                label: 'ចំនួនសរុប',
+                data: [totalStudents, totalTeachers],
+
+                backgroundColor: [
+                    '#4e73df',
+                    '#1cc88a'
+                ],
+
+                borderRadius: 8,
+                barThickness: 55
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+
+    // DONUT CHART
+    new Chart(document.getElementById('ratioChart'), {
+        type: 'doughnut',
+
+        data: {
+            labels: ['សិស្ស', 'គ្រូបង្រៀន'],
+
+            datasets: [{
+                data: [totalStudents, totalTeachers],
+
+                backgroundColor: [
+                    '#4e73df',
+                    '#1cc88a'
+                ],
+
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+@endpush

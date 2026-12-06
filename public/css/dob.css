@@ -1,0 +1,37 @@
+
+/* Hide previous and next month arrows */
+.flatpickr-prev-month,
+.flatpickr-next-month {
+    display: none !important;
+}
+
+/* Hide year input spinner arrows */
+.flatpickr-current-month input.cur-year::-webkit-inner-spin-button,
+.flatpickr-current-month input.cur-year::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.flatpickr-current-month input.cur-year {
+    -moz-appearance: textfield;
+}
+
+/* Year dropdown */
+.flatpickr-year-select {
+    display: inline-block;
+    width: 85px;
+    height: 28px;
+    margin-left: 5px;
+    padding: 2px 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+}
+
+.flatpickr-year-select:focus {
+    border-color: #4e73df;
+}

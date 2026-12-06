@@ -3,11 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
-use App\Models\StudentType;
 use App\Models\StudentStay;
-use App\Models\AcademicYear;
-use App\Models\Enrollment;
-
+use App\Models\StudentType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +27,7 @@ class StudentController extends Controller
             ? ((int) substr($lastStudent->student_code, 3)) + 1
             : 1;
 
-        return 'STU' . str_pad(
+        return 'STU'.str_pad(
             $nextNumber,
             5,
             '0',
@@ -38,21 +35,29 @@ class StudentController extends Controller
         );
     }
 
-
     // =====================
     // STUDENT LIST PAGE
     // =====================
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->input('search');
+
         $students = Student::with([
             'studentType',
             'studentStay',
-            'enrollments'
-        ])->get();
+        ])
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('student_code', 'like', "%{$search}%")
+                        ->orWhere('name_kh', 'like', "%{$search}%");
+                });
+            })
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('students.index', compact('students'));
+        return view('students.index', compact('students', 'search'));
     }
-
 
     // =====================
     // API STUDENT LIST
@@ -62,12 +67,13 @@ class StudentController extends Controller
         $students = Student::with([
             'studentType',
             'studentStay',
-            'enrollments'
+            'studentClasses.schoolClass.academicYear',
+            'studentClasses.schoolClass.classType',
+            'studentClasses.schoolClass.classLevel',
         ])->get();
 
         return response()->json($students);
     }
-
 
     // =====================
     // CREATE FORM
@@ -75,19 +81,17 @@ class StudentController extends Controller
     public function create()
     {
         $studentTypes = StudentType::all();
+
         $studentStays = StudentStay::all();
-        $academicYears = AcademicYear::all();
 
         $studentCode = $this->generateStudentCode();
 
         return view('students.create', compact(
             'studentTypes',
             'studentStays',
-            'academicYears',
             'studentCode'
         ));
     }
-
 
     // =====================
     // EDIT FORM
@@ -97,10 +101,13 @@ class StudentController extends Controller
         $student = Student::with([
             'studentType',
             'studentStay',
-            'enrollments'
+            'studentClasses.schoolClass.academicYear',
+            'studentClasses.schoolClass.classType',
+            'studentClasses.schoolClass.classLevel',
         ])->findOrFail($id);
 
         $studentTypes = StudentType::all();
+
         $studentStays = StudentStay::all();
 
         return view('students.edit', compact(
@@ -110,9 +117,8 @@ class StudentController extends Controller
         ));
     }
 
-
     // =====================
-    // STORE STUDENT + ENROLLMENT
+    // STORE STUDENT
     // =====================
     public function store(Request $request)
     {
@@ -121,30 +127,37 @@ class StudentController extends Controller
             // Student Information
             'name_kh' => 'required|string|max:255',
             'name_arab' => 'nullable|string|max:255',
+
             'dob' => 'nullable|date',
-            'pob' => 'nullable|string|max:255',
+
+            'pob_kh' => 'nullable|string|max:255',
+            'pob_arab' => 'nullable|string|max:255',
+
             'phone' => 'nullable|string|max:20',
 
             'student_type_id' => 'required|exists:student_types,student_type_id',
             'student_stay_id' => 'required|exists:student_stays,student_stay_id',
 
-            'father_name' => 'nullable|string|max:255',
-            'mother_name' => 'nullable|string|max:255',
-            'address' => 'nullable|string|max:255',
+            'father_name_kh' => 'nullable|string|max:255',
+            'father_name_arab' => 'nullable|string|max:255',
+
+            'mother_name_kh' => 'nullable|string|max:255',
+            'mother_name_arab' => 'nullable|string|max:255',
+
+            'address_kh' => 'nullable|string',
+            'address_arab' => 'nullable|string',
+
+            'enrollment_date' => 'required|date',
 
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 
-            // Enrollment Information
-            'academic_year_id' => 'required|exists:academic_years,academic_year_id',
-            'enrollment_date' => 'required|date',
-            'enrollment_status' => 'required|in:Pending,Active',
         ]);
 
         $imagePath = null;
 
         try {
 
-            $result = DB::transaction(function () use (
+            $student = DB::transaction(function () use (
                 $request,
                 $validated,
                 &$imagePath
@@ -159,55 +172,52 @@ class StudentController extends Controller
                         ->store('students', 'public');
                 }
 
-                // 1. Create Student
-                $student = Student::create([
+                // Create Student
+                return Student::create([
 
                     'student_code' => $studentCode,
 
                     'name_kh' => $validated['name_kh'],
                     'name_arab' => $validated['name_arab'] ?? null,
+
                     'dob' => $validated['dob'] ?? null,
-                    'pob' => $validated['pob'] ?? null,
+
+                    'pob_kh' => $validated['pob_kh'] ?? null,
+                    'pob_arab' => $validated['pob_arab'] ?? null,
+
                     'phone' => $validated['phone'] ?? null,
+
+                    'enrollment_date' => $validated['enrollment_date'],
 
                     'student_type_id' => $validated['student_type_id'],
                     'student_stay_id' => $validated['student_stay_id'],
 
-                    'father_name' => $validated['father_name'] ?? null,
-                    'mother_name' => $validated['mother_name'] ?? null,
-                    'address' => $validated['address'] ?? null,
+                    'father_name_kh' => $validated['father_name_kh'] ?? null,
+                    'father_name_arab' => $validated['father_name_arab'] ?? null,
+
+                    'mother_name_kh' => $validated['mother_name_kh'] ?? null,
+                    'mother_name_arab' => $validated['mother_name_arab'] ?? null,
+
+                    'address_kh' => $validated['address_kh'] ?? null,
+                    'address_arab' => $validated['address_arab'] ?? null,
 
                     'image' => $imagePath,
                     'status' => true,
+
                 ]);
-
-                // 2. Create Enrollment
-                $enrollment = Enrollment::create([
-
-                    'stu_id' => $student->id,
-
-                    'academic_year_id' => $validated['academic_year_id'],
-
-                    'enrollment_date' => $validated['enrollment_date'],
-
-                    'status' => $validated['enrollment_status'],
-                ]);
-
-                return [
-                    'student' => $student,
-                    'enrollment' => $enrollment,
-                ];
 
             }, 5);
 
             return response()->json([
-                'message' => 'Student and Enrollment created successfully',
-                'data' => $result,
+                'message' => 'Student registered successfully',
+                'data' => $student->load([
+                    'studentType',
+                    'studentStay',
+                ]),
             ], 201);
 
         } catch (\Throwable $e) {
 
-            // Delete uploaded image if transaction fails
             if ($imagePath) {
                 Storage::disk('public')->delete($imagePath);
             }
@@ -219,7 +229,6 @@ class StudentController extends Controller
             ], 500);
         }
     }
-
 
     // =====================
     // UPDATE STUDENT
@@ -233,16 +242,25 @@ class StudentController extends Controller
             // Student Information
             'name_kh' => 'required|string|max:255',
             'name_arab' => 'nullable|string|max:255',
+
             'dob' => 'nullable|date',
-            'pob' => 'nullable|string|max:255',
+
+            'pob_kh' => 'nullable|string|max:255',
+            'pob_arab' => 'nullable|string|max:255',
+
             'phone' => 'nullable|string|max:20',
 
             'student_type_id' => 'required|exists:student_types,student_type_id',
             'student_stay_id' => 'required|exists:student_stays,student_stay_id',
 
-            'father_name' => 'nullable|string|max:255',
-            'mother_name' => 'nullable|string|max:255',
-            'address' => 'nullable|string|max:255',
+            'father_name_kh' => 'nullable|string|max:255',
+            'father_name_arab' => 'nullable|string|max:255',
+
+            'mother_name_kh' => 'nullable|string|max:255',
+            'mother_name_arab' => 'nullable|string|max:255',
+
+            'address_kh' => 'nullable|string',
+            'address_arab' => 'nullable|string',
 
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 
@@ -284,7 +302,8 @@ class StudentController extends Controller
                 'message' => 'Updated successfully',
                 'data' => $student->fresh([
                     'studentType',
-                    'studentStay'
+                    'studentStay',
+                    'studentClasses.schoolClass',
                 ]),
             ]);
 
@@ -303,7 +322,6 @@ class StudentController extends Controller
         }
     }
 
-
     // =====================
     // DELETE STUDENT
     // =====================
@@ -311,30 +329,44 @@ class StudentController extends Controller
     {
         $student = Student::findOrFail($id);
 
-        // Prevent deleting student with enrollment
-        if ($student->enrollments()->exists()) {
+        // 1. Check Payment Records
+        $hasPayment = DB::table('payment')
+            ->join(
+                'student_fees',
+                'payment.student_fee_id',
+                '=',
+                'student_fees.student_fee_id'
+            )
+            ->where('student_fees.student_id', $student->id)
+            ->exists();
+
+        if ($hasPayment) {
 
             return response()->json([
-                'message' => 'Cannot delete student because enrollment exists.',
+                'success' => false,
+                'message' => 'Cannot delete this student because payment records already exist.',
             ], 409);
-
         }
 
-        $image = $student->image;
+        // 2. Check Student Class Assignments
+        if ($student->studentClasses()->exists()) {
 
-        // Soft Delete Student
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot delete this student because class assignments exist.',
+            ], 409);
+        }
+
+        // 3. Soft Delete Student
         $student->delete();
 
-        // Delete Image After Successful Delete
-        if ($image) {
-            Storage::disk('public')->delete($image);
-        }
+        // Keep image so it can be used if student is restored
 
         return response()->json([
-            'message' => 'Deleted successfully',
+            'success' => true,
+            'message' => 'Student deleted successfully.',
         ]);
     }
-
 
     // =====================
     // SHOW STUDENT
@@ -344,9 +376,11 @@ class StudentController extends Controller
         $student = Student::with([
             'studentType',
             'studentStay',
-            'enrollments'
+            'studentClasses.schoolClass.academicYear',
+            'studentClasses.schoolClass.classType',
+            'studentClasses.schoolClass.classLevel',
         ])->findOrFail($id);
 
-        return response()->json($student);
+        return view('students.show', compact('student'));
     }
 }

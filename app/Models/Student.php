@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Student extends Model
@@ -16,18 +18,30 @@ class Student extends Model
         'name_kh',
         'name_arab',
         'dob',
-        'pob',
+        'pob_kh',
+        'pob_arab',
         'phone',
+        'enrollment_date',
         'student_type_id',
         'student_stay_id',
-        'father_name',
-        'mother_name',
-        'address',
+        'father_name_kh',
+        'father_name_arab',
+        'mother_name_kh',
+        'mother_name_arab',
+        'address_kh',
+        'address_arab',
         'image',
         'status',
     ];
 
-    public function studentType()
+    protected $casts = [
+        'dob' => 'date',
+        'enrollment_date' => 'date',
+        'status' => 'boolean',
+    ];
+
+    // Student Type
+    public function studentType(): BelongsTo
     {
         return $this->belongsTo(
             StudentType::class,
@@ -36,7 +50,8 @@ class Student extends Model
         );
     }
 
-    public function studentStay()
+    // Student Stay
+    public function studentStay(): BelongsTo
     {
         return $this->belongsTo(
             StudentStay::class,
@@ -45,12 +60,32 @@ class Student extends Model
         );
     }
 
-    public function enrollments()
+    // Student Classes
+    public function studentClasses(): HasMany
     {
         return $this->hasMany(
-            Enrollment::class,
-            'stu_id',
+            StudentClass::class,
+            'student_id',
             'id'
         );
+    }
+
+    // Student Fees
+    public function studentFees(): HasMany
+    {
+        return $this->hasMany(
+            StudentFee::class,
+            'student_id',
+            'id'
+        );
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'dob' => 'date',
+            'enrollment_date' => 'date',
+            'status' => 'boolean',
+        ];
     }
 }

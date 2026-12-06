@@ -23,3 +23,8 @@ require __DIR__.'/teacher.php';
 require __DIR__.'/student_type.php';
 require __DIR__.'/student_stay.php';
 require __DIR__.'/academic_year.php';
+require __DIR__.'/fee.php';
+require __DIR__.'/class_level.php';
+require __DIR__.'/class_type.php';
+require __DIR__.'/schoolclass.php';
+require __DIR__.'/student_class.php';
