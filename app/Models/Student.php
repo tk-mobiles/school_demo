@@ -40,7 +40,9 @@ class Student extends Model
         'status' => 'boolean',
     ];
 
-    // Student Type
+    // =====================
+    // STUDENT TYPE
+    // =====================
     public function studentType(): BelongsTo
     {
         return $this->belongsTo(
@@ -50,7 +52,9 @@ class Student extends Model
         );
     }
 
-    // Student Stay
+    // =====================
+    // STUDENT STAY
+    // =====================
     public function studentStay(): BelongsTo
     {
         return $this->belongsTo(
@@ -60,7 +64,9 @@ class Student extends Model
         );
     }
 
-    // Student Classes
+    // =====================
+    // STUDENT CLASSES
+    // =====================
     public function studentClasses(): HasMany
     {
         return $this->hasMany(
@@ -70,7 +76,9 @@ class Student extends Model
         );
     }
 
-    // Student Fees
+    // =====================
+    // STUDENT FEES
+    // =====================
     public function studentFees(): HasMany
     {
         return $this->hasMany(
@@ -78,14 +86,5 @@ class Student extends Model
             'student_id',
             'id'
         );
-    }
-
-    protected function casts(): array
-    {
-        return [
-            'dob' => 'date',
-            'enrollment_date' => 'date',
-            'status' => 'boolean',
-        ];
     }
 }

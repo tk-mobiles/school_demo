@@ -67,7 +67,7 @@ class StudentController extends Controller
         $students = Student::with([
             'studentType',
             'studentStay',
-            'studentClasses.schoolClass.academicYear',
+            'studentClasses.academicYear',
             'studentClasses.schoolClass.classType',
             'studentClasses.schoolClass.classLevel',
         ])->get();
@@ -101,7 +101,7 @@ class StudentController extends Controller
         $student = Student::with([
             'studentType',
             'studentStay',
-            'studentClasses.schoolClass.academicYear',
+            'studentClasses.academicYear',
             'studentClasses.schoolClass.classType',
             'studentClasses.schoolClass.classLevel',
         ])->findOrFail($id);
@@ -265,6 +265,7 @@ class StudentController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 
             'status' => 'required|boolean',
+
         ]);
 
         $oldImage = $student->image;
@@ -303,7 +304,9 @@ class StudentController extends Controller
                 'data' => $student->fresh([
                     'studentType',
                     'studentStay',
-                    'studentClasses.schoolClass',
+                    'studentClasses.academicYear',
+                    'studentClasses.schoolClass.classType',
+                    'studentClasses.schoolClass.classLevel',
                 ]),
             ]);
 
@@ -376,7 +379,7 @@ class StudentController extends Controller
         $student = Student::with([
             'studentType',
             'studentStay',
-            'studentClasses.schoolClass.academicYear',
+            'studentClasses.academicYear',
             'studentClasses.schoolClass.classType',
             'studentClasses.schoolClass.classLevel',
         ])->findOrFail($id);

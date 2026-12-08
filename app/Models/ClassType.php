@@ -13,6 +13,7 @@ class ClassType extends Model
 
     protected $fillable = [
         'name',
+        'code',
         'status',
     ];
 

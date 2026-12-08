@@ -14,26 +14,68 @@ class SchoolClassController extends Controller
     // =========================
     // INDEX
     // =========================
+
     public function index(Request $request)
     {
+        // Get active class types
+        $classTypes = ClassType::where('status', 1)
+            ->orderByRaw("
+                CASE
+                    WHEN code = 'KH' THEN 1
+                    WHEN code = 'AR' THEN 2
+                    ELSE 3
+                END
+          ")
+            ->get();
+
+        // Default Class KH
+        $classTypeCode = $request->input('class_type', 'KH');
+
+        // Check selected class type
+        $selectedType = $classTypes->firstWhere('code', $classTypeCode);
+
+        // If selected type does not exist, use KH
+        if (! $selectedType) {
+            $selectedType = $classTypes->firstWhere('code', 'KH');
+            $classTypeCode = $selectedType?->code;
+        }
+
+        // Query school classes
         $query = SchoolClass::with([
             'classType',
             'classLevel',
         ]);
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-
-            $query->where('class_name', 'like', "%{$search}%");
+        // Filter by class type code
+        if ($classTypeCode) {
+            $query->whereHas('classType', function ($q) use ($classTypeCode) {
+                $q->where('code', $classTypeCode)
+                    ->where('status', 1);
+            });
+        } else {
+            // No available class type
+            $query->whereRaw('1 = 0');
         }
 
+        // Search class name
+        if ($request->filled('search')) {
+            $query->where(
+                'class_name',
+                'like',
+                '%'.$request->search.'%'
+            );
+        }
+
+        // Pagination
         $schoolClasses = $query
             ->orderByDesc('schoolclass_id')
             ->paginate(10)
             ->withQueryString();
 
         return view('schoolclass.index', compact(
-            'schoolClasses'
+            'schoolClasses',
+            'classTypes',
+            'classTypeCode'
         ));
     }
 
