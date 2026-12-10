@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicYear;
 use App\Models\Student;
 use App\Models\StudentStay;
 use App\Models\StudentType;
@@ -56,7 +57,10 @@ class StudentController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('students.index', compact('students', 'search'));
+        return view('students.index', compact(
+            'students',
+            'search'
+        ));
     }
 
     // =====================
@@ -374,16 +378,39 @@ class StudentController extends Controller
     // =====================
     // SHOW STUDENT
     // =====================
-    public function show($id)
+    public function show(Request $request, $id)
     {
+        // Get Student Information
         $student = Student::with([
             'studentType',
             'studentStay',
-            'studentClasses.academicYear',
-            'studentClasses.schoolClass.classType',
-            'studentClasses.schoolClass.classLevel',
         ])->findOrFail($id);
 
-        return view('students.show', compact('student'));
+        // Get Academic Years
+        $academicYears = AcademicYear::orderByDesc('academic_year_id')
+            ->get();
+
+        // Default: Latest Academic Year
+        $selectedAcademicYearId = $request->query('academic_year_id')
+            ?? $academicYears->first()?->academic_year_id;
+
+        // Get Student Classroom Information
+        $studentClasses = $student->studentClasses()
+            ->with([
+                'academicYear',
+                'schoolClass.classType',
+                'schoolClass.classLevel',
+            ])
+            ->when($selectedAcademicYearId, function ($query) use ($selectedAcademicYearId) {
+                $query->where('academic_year_id', $selectedAcademicYearId);
+            })
+            ->get();
+
+        return view('students.show', compact(
+            'student',
+            'academicYears',
+            'studentClasses',
+            'selectedAcademicYearId'
+        ));
     }
 }

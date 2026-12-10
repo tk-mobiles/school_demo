@@ -15,7 +15,7 @@ class StudentTypeController extends Controller
     {
         $studentTypes = StudentType::all();
 
-        return view('category.index', compact('studentTypes'));
+        return view('categorys.index', compact('studentTypes'));
     }
 
     // =====================

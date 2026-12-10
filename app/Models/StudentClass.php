@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class StudentClass extends Model
 {
@@ -47,6 +48,15 @@ class StudentClass extends Model
             AcademicYear::class,
             'academic_year_id',
             'academic_year_id'
+        );
+    }
+
+    public function studentRoom(): HasOne
+    {
+        return $this->hasOne(
+            StudentRoom::class,
+            'student_class_id',
+            'student_class_id'
         );
     }
 }

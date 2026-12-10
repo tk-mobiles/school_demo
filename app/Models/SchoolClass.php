@@ -25,6 +25,9 @@ class SchoolClass extends Model
         'status' => 'boolean',
     ];
 
+    /**
+     * SchoolClass belongs to one ClassType.
+     */
     public function classType(): BelongsTo
     {
         return $this->belongsTo(
@@ -34,6 +37,9 @@ class SchoolClass extends Model
         );
     }
 
+    /**
+     * SchoolClass belongs to one ClassLevel.
+     */
     public function classLevel(): BelongsTo
     {
         return $this->belongsTo(
@@ -43,12 +49,18 @@ class SchoolClass extends Model
         );
     }
 
-    public function studentClasses(): HasMany
+    /**
+     * One SchoolClass has many Rooms.
+     */
+    public function rooms(): HasMany
     {
         return $this->hasMany(
-            StudentClass::class,
+            Room::class,
             'schoolclass_id',
             'schoolclass_id'
         );
     }
+
+   
+    
 }

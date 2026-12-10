@@ -28,3 +28,5 @@ require __DIR__.'/class_level.php';
 require __DIR__.'/class_type.php';
 require __DIR__.'/schoolclass.php';
 require __DIR__.'/student_class.php';
+require __DIR__.'/room.php';
+require __DIR__.'/student_room.php';

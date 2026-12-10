@@ -6,29 +6,107 @@
 <style>
     .student-class-page {
         font-family: inherit;
+        color: #344767;
     }
 
+    /* PAGE HEADER */
     .student-class-page .page-title {
+        font-size: 23px;
         font-weight: 700;
         color: #344767;
     }
 
     .student-class-page .page-subtitle {
         font-size: 14px;
+        color: #8392ab;
     }
 
+    /* CARDS */
     .student-class-page .filter-card,
     .student-class-page .table-card {
         border: 0;
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+        border-radius: 13px;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, .055);
+        overflow: hidden;
+    }
+
+    .student-class-page .card-header {
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    /* BUTTONS */
+    .student-class-page .btn {
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all .2s ease;
+    }
+
+    .student-class-page .btn-primary {
+        background: #4e73df;
+        border-color: #4e73df;
+    }
+
+    .student-class-page .btn-primary:hover {
+        background: #3759c7;
+        border-color: #3759c7;
+        transform: translateY(-1px);
+    }
+
+    .student-class-page .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .student-class-page .header-actions .btn {
+        min-height: 42px;
+        padding: 10px 16px;
+        white-space: nowrap;
+    }
+
+    /* CLASS TYPE */
+    .student-class-page .class-type-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .student-class-page .class-type-buttons .btn {
+        min-width: 110px;
+        padding: 10px 18px;
+    }
+
+    .student-class-page .class-type-buttons .btn-outline-primary {
+        color: #4e73df;
+        border-color: #d5ddf5;
+        background: #fff;
+    }
+
+    .student-class-page .class-type-buttons .btn-outline-primary:hover {
+        background: #eef2ff;
+        border-color: #4e73df;
+    }
+
+    /* FORM */
+    .student-class-page .form-label {
+        color: #495057;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
     }
 
     .student-class-page .form-control,
-    .student-class-page .form-select {
-        min-height: 42px;
+    .student-class-page .form-select,
+    .student-class-page .input-group-text {
+        min-height: 43px;
         border-radius: 8px;
         font-size: 14px;
+    }
+
+    .student-class-page .input-group-text {
+        background: #f8f9fc;
+        border-color: #dce1e8;
     }
 
     .student-class-page .form-control:focus,
@@ -37,6 +115,7 @@
         box-shadow: 0 0 0 .15rem rgba(78, 115, 223, .12);
     }
 
+    /* TABLE */
     .student-class-page .table {
         font-size: 14px;
         white-space: nowrap;
@@ -46,13 +125,18 @@
         background: #f8f9fc;
         color: #495057;
         font-weight: 700;
-        padding: 15px 12px;
+        padding: 15px 13px;
         border-bottom: 1px solid #e9ecef;
     }
 
     .student-class-page .table tbody td {
-        padding: 13px 12px;
+        padding: 13px;
         border-color: #f0f1f3;
+        vertical-align: middle;
+    }
+
+    .student-class-page .table tbody tr {
+        transition: background .15s ease;
     }
 
     .student-class-page .table tbody tr:hover {
@@ -65,39 +149,93 @@
     }
 
     .student-class-page .class-type-badge {
+        display: inline-block;
         background: #eef2ff;
         color: #4059a8;
         font-weight: 600;
-        padding: 6px 10px;
+        padding: 6px 11px;
         border-radius: 6px;
+        font-size: 12px;
     }
 
+    .student-class-page .total-badge {
+        background: #eef2ff;
+        color: #4059a8;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 9px 14px;
+        border-radius: 20px;
+    }
+
+    /* ACTIONS */
     .student-class-page .action-btn {
-        width: 34px;
-        height: 34px;
+        width: 35px;
+        height: 35px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 7px;
+        border-radius: 8px;
+        padding: 0;
     }
 
-    .student-class-page .card-header {
-        border-bottom: 1px solid #f0f1f3;
-        border-radius: 12px 12px 0 0;
+    .student-class-page .action-btn:hover {
+        transform: translateY(-1px);
     }
 
+    /* PAGINATION */
     .student-class-page .pagination {
         margin-bottom: 0;
     }
 
+    .student-class-page .page-link {
+        border-radius: 6px;
+        margin: 0 2px;
+        font-size: 13px;
+    }
+
+    /* RESPONSIVE */
     @media (max-width: 768px) {
+        .student-class-page {
+            padding-top: 18px !important;
+        }
+
         .student-class-page .page-header {
             align-items: flex-start !important;
-            gap: 15px;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .student-class-page .header-actions {
+            width: 100%;
+        }
+
+        .student-class-page .header-actions .btn {
+            flex: 1;
+            justify-content: center;
+            font-size: 13px;
+            padding: 9px 10px;
+        }
+
+        .student-class-page .page-title {
+            font-size: 20px;
+        }
+
+        .student-class-page .class-type-buttons .btn {
+            flex: 1;
+        }
+
+        .student-class-page .table-card .card-header {
+            align-items: flex-start !important;
+            gap: 10px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .student-class-page .header-actions {
             flex-direction: column;
         }
 
-        .student-class-page .add-button {
+        .student-class-page .header-actions .btn {
             width: 100%;
         }
     }
@@ -110,7 +248,7 @@
 
 <div class="container-fluid py-4 student-class-page">
 
-    {{-- HEADER --}}
+    {{-- PAGE HEADER --}}
     <div class="d-flex justify-content-between align-items-center mb-4 page-header">
 
         <div>
@@ -119,23 +257,41 @@
                 គ្រប់គ្រងការចាត់ថ្នាក់សិស្ស
             </h3>
 
-            <p class="text-muted page-subtitle mb-0">
+            <p class="page-subtitle mb-0">
                 បញ្ជីសិស្សតាមថ្នាក់ និងឆ្នាំសិក្សា
             </p>
         </div>
 
-        <a href="{{ route('studentclass.create') }}" class="btn btn-primary add-button px-3 py-2">
+        {{-- HEADER ACTIONS --}}
+        <div class="header-actions">
 
-            <i class="bi bi-plus-circle me-1"></i>
-            ចាត់សិស្សចូលថ្នាក់
+            <a href="{{ route('studentclass.create', [
+                'class_type' => $classTypeCode,
+                'academic_year_id' => $selectedAcademicYearId
+            ]) }}" class="btn btn-primary d-inline-flex align-items-center">
 
-        </a>
+                <i class="bi bi-plus-circle me-2"></i>
+                ចាត់សិស្សម្ដងមួយចូលថ្នាក់
+
+            </a>
+
+            <a href="{{ route('studentclass.bulkCreate', [
+                'class_type' => $classTypeCode,
+                'academic_year_id' => $selectedAcademicYearId
+            ]) }}" class="btn btn-primary d-inline-flex align-items-center">
+
+                <i class="bi bi-people-fill me-2"></i>
+                ចាត់សិស្សច្រើនចូលថ្នាក់
+
+            </a>
+
+        </div>
 
     </div>
 
 
     {{-- CLASS TYPE BUTTONS --}}
-    <div class="mb-4 d-flex flex-wrap gap-2">
+    <div class="class-type-buttons mb-4">
 
         @foreach($classTypes as $classType)
 
@@ -147,7 +303,6 @@
                     : 'btn-outline-primary' }}">
 
             <i class="bi bi-book me-1"></i>
-
             {{ $classType->name }}
 
         </a>
@@ -157,12 +312,12 @@
     </div>
 
 
-    {{-- FILTER --}}
+    {{-- FILTER CARD --}}
     <div class="card filter-card mb-4">
 
         <div class="card-body p-3 p-md-4">
 
-            <form action="{{ route('studentclass.index') }}" method="GET">
+            <form action="{{ route('studentclass.index') }}" method="GET" id="studentClassFilterForm">
 
                 <input type="hidden" name="class_type" value="{{ $classTypeCode }}">
 
@@ -171,17 +326,18 @@
                     {{-- SEARCH --}}
                     <div class="col-lg-4 col-md-6">
 
-                        <label class="form-label fw-semibold">
+                        <label class="form-label">
+                            <i class="bi bi-search me-1 text-primary"></i>
                             ស្វែងរកសិស្ស
                         </label>
 
                         <div class="input-group">
 
-                            <span class="input-group-text bg-light">
-                                <i class="bi bi-search text-muted"></i>
+                            <span class="input-group-text">
+                                <i class="bi bi-person text-muted"></i>
                             </span>
 
-                            <input type="text" name="search" class="form-control" placeholder="លេខកូដ ឬឈ្មោះសិស្ស..." value="{{ request('search') }}">
+                            <input type="text" name="search" id="studentClassSearch" class="form-control" placeholder="លេខកូដ ឬឈ្មោះសិស្ស..." value="{{ request('search') }}" autocomplete="off">
 
                         </div>
 
@@ -189,13 +345,14 @@
 
 
                     {{-- ACADEMIC YEAR --}}
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
 
-                        <label class="form-label fw-semibold">
+                        <label class="form-label">
+                            <i class="bi bi-calendar3 me-1 text-primary"></i>
                             ឆ្នាំសិក្សា
                         </label>
 
-                        <select name="academic_year_id" class="form-select">
+                        <select name="academic_year_id" id="academicYearFilter" class="form-select">
 
                             <option value="">
                                 ឆ្នាំសិក្សាទាំងអស់
@@ -203,9 +360,13 @@
 
                             @foreach($academicYears as $year)
 
-                            <option value="{{ $year->academic_year_id }}" {{ request('academic_year_id') == $year->academic_year_id ? 'selected' : '' }}>
+                            <option value="{{ $year->academic_year_id }}" {{ $selectedAcademicYearId == $year->academic_year_id ? 'selected' : '' }}>
 
                                 {{ $year->year_name }}
+
+                                @if($year->status == 1)
+                                (ឆ្នាំសកម្ម)
+                                @endif
 
                             </option>
 
@@ -217,13 +378,14 @@
 
 
                     {{-- SCHOOL CLASS --}}
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
 
-                        <label class="form-label fw-semibold">
+                        <label class="form-label">
+                            <i class="bi bi-door-open me-1 text-primary"></i>
                             ថ្នាក់រៀន
                         </label>
 
-                        <select name="schoolclass_id" class="form-select">
+                        <select name="schoolclass_id" id="schoolClassFilter" class="form-select">
 
                             <option value="">
                                 ថ្នាក់ទាំងអស់
@@ -232,35 +394,12 @@
                             @foreach($schoolClasses as $class)
 
                             <option value="{{ $class->schoolclass_id }}" {{ request('schoolclass_id') == $class->schoolclass_id ? 'selected' : '' }}>
-
                                 {{ $class->class_name }}
-
                             </option>
 
                             @endforeach
 
                         </select>
-
-                    </div>
-
-
-                    {{-- SEARCH BUTTON --}}
-                    <div class="col-lg-2 col-md-6 d-flex align-items-end gap-2">
-
-                        <button type="submit" class="btn btn-primary flex-fill">
-
-                            <i class="bi bi-search me-1"></i>
-                            ស្វែងរក
-
-                        </button>
-
-                        <a href="{{ route('studentclass.index', [
-                            'class_type' => $classTypeCode
-                        ]) }}" class="btn btn-outline-secondary" title="សម្អាត">
-
-                            <i class="bi bi-arrow-counterclockwise"></i>
-
-                        </a>
 
                     </div>
 
@@ -273,15 +412,17 @@
     </div>
 
 
-    {{-- TABLE --}}
+    {{-- STUDENT CLASS TABLE --}}
     <div class="card table-card">
 
+        {{-- TABLE HEADER --}}
         <div class="card-header bg-white py-3 px-3 px-md-4">
 
             <div class="d-flex justify-content-between align-items-center">
 
                 <div>
                     <h5 class="fw-bold mb-1">
+                        <i class="bi bi-list-ul text-primary me-2"></i>
                         បញ្ជីការចាត់ថ្នាក់សិស្ស
                     </h5>
 
@@ -290,7 +431,8 @@
                     </small>
                 </div>
 
-                <span class="badge bg-primary rounded-pill px-3 py-2">
+                <span class="total-badge">
+                    <i class="bi bi-people-fill me-1"></i>
                     សរុប {{ $studentClasses->total() }} នាក់
                 </span>
 
@@ -299,6 +441,7 @@
         </div>
 
 
+        {{-- TABLE BODY --}}
         <div class="card-body p-0">
 
             <div class="table-responsive">
@@ -318,7 +461,6 @@
                         </tr>
                     </thead>
 
-
                     <tbody>
 
                         @forelse($studentClasses as $index => $studentClass)
@@ -330,7 +472,6 @@
                                 {{ $studentClasses->firstItem() + $index }}
                             </td>
 
-
                             {{-- STUDENT CODE --}}
                             <td>
                                 <span class="student-code">
@@ -338,18 +479,15 @@
                                 </span>
                             </td>
 
-
                             {{-- STUDENT NAME --}}
                             <td class="fw-semibold">
                                 {{ optional($studentClass->student)->name_kh ?? '-' }}
                             </td>
 
-
                             {{-- CLASS NAME --}}
                             <td>
                                 {{ optional($studentClass->schoolClass)->class_name ?? '-' }}
                             </td>
-
 
                             {{-- CLASS TYPE --}}
                             <td>
@@ -358,7 +496,6 @@
                                 </span>
                             </td>
 
-
                             {{-- CLASS LEVEL --}}
                             <td>
                                 {{ optional(optional($studentClass->schoolClass)->classLevel)->level_name_kh
@@ -366,12 +503,10 @@
                                         ?? '-' }}
                             </td>
 
-
                             {{-- ACADEMIC YEAR --}}
                             <td>
                                 {{ optional($studentClass->academicYear)->year_name ?? '-' }}
                             </td>
-
 
                             {{-- ACTIONS --}}
                             <td class="text-center">
@@ -387,7 +522,6 @@
                                     <i class="bi bi-pencil-square"></i>
 
                                 </a>
-
 
                                 {{-- DELETE --}}
                                 <button type="button" class="btn btn-sm btn-outline-danger action-btn" onclick="removeStudentClass({{ $studentClass->student_class_id }})" title="លុប">
@@ -445,10 +579,61 @@
 @endsection
 
 
+{{-- JAVASCRIPT --}}
 @push('scripts')
 
 <script src="{{ asset('js/api/studentclass_api.js') }}"></script>
-
 <script src="{{ asset('js/cud/studentclass_cud.js') }}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const form = document.getElementById('studentClassFilterForm');
+        const searchInput = document.getElementById('studentClassSearch');
+        const academicYear = document.getElementById('academicYearFilter');
+        const schoolClass = document.getElementById('schoolClassFilter');
+
+        if (!form) {
+            return;
+        }
+
+        let searchTimer = null;
+
+        // AUTO SEARCH
+        if (searchInput) {
+
+            searchInput.addEventListener('input', function() {
+
+                clearTimeout(searchTimer);
+
+                searchTimer = setTimeout(function() {
+                    form.submit();
+                }, 500);
+
+            });
+
+        }
+
+        // AUTO FILTER: ACADEMIC YEAR
+        if (academicYear) {
+
+            academicYear.addEventListener('change', function() {
+                form.submit();
+            });
+
+        }
+
+        // AUTO FILTER: SCHOOL CLASS
+        if (schoolClass) {
+
+            schoolClass.addEventListener('change', function() {
+                form.submit();
+            });
+
+        }
+
+    });
+
+</script>
 
 @endpush

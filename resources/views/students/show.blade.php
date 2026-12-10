@@ -6,7 +6,7 @@
 
 <div class="container-fluid student-details-page py-3">
 
-    {{-- Page Header --}}
+    {{-- PAGE HEADER --}}
     <div class="d-flex justify-content-between align-items-center mb-3">
 
         <h2 class="page-title mb-0">
@@ -29,6 +29,7 @@
         </div>
     </div>
 
+
     {{-- ================================================= --}}
     {{-- STUDENT INFORMATION --}}
     {{-- ================================================= --}}
@@ -44,7 +45,7 @@
 
             <div class="student-main-layout">
 
-                {{-- Student Photo --}}
+                {{-- STUDENT PHOTO --}}
                 <div class="student-photo-card">
 
                     <div class="photo-heading">
@@ -57,8 +58,8 @@
                         <div class="photo-preview-box">
 
                             <img src="{{ $student->image
-                                    ? asset('storage/' . $student->image)
-                                    : asset('images/student_default.png') }}" alt="Student Photo" onerror="this.onerror=null; this.src='{{ asset('images/student_default.png') }}';">
+                                ? asset('storage/' . $student->image)
+                                : asset('images/student_default.png') }}" alt="Student Photo" onerror="this.onerror=null; this.src='{{ asset('images/student_default.png') }}';">
 
                         </div>
 
@@ -73,12 +74,12 @@
                     </div>
                 </div>
 
-                {{-- Student Details --}}
+
+                {{-- STUDENT DETAILS --}}
                 <div class="student-fields">
 
                     <div class="row g-3">
 
-                        {{-- Student Code --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Student Code</label>
                             <div class="detail-value">
@@ -86,7 +87,6 @@
                             </div>
                         </div>
 
-                        {{-- Khmer Name --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Khmer Name</label>
                             <div class="detail-value">
@@ -94,7 +94,6 @@
                             </div>
                         </div>
 
-                        {{-- Arabic Name --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Arabic Name</label>
                             <div class="detail-value text-end" dir="rtl">
@@ -102,7 +101,6 @@
                             </div>
                         </div>
 
-                        {{-- DOB --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Date of Birth</label>
                             <div class="detail-value">
@@ -110,7 +108,6 @@
                             </div>
                         </div>
 
-                        {{-- POB Khmer --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Place of Birth (Khmer)</label>
                             <div class="detail-value">
@@ -118,7 +115,6 @@
                             </div>
                         </div>
 
-                        {{-- POB Arabic --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Place of Birth (Arabic)</label>
                             <div class="detail-value text-end" dir="rtl">
@@ -126,7 +122,6 @@
                             </div>
                         </div>
 
-                        {{-- Phone --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Phone</label>
                             <div class="detail-value">
@@ -134,7 +129,6 @@
                             </div>
                         </div>
 
-                        {{-- Student Type --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Student Type</label>
                             <div class="detail-value">
@@ -142,7 +136,6 @@
                             </div>
                         </div>
 
-                        {{-- Student Stay --}}
                         <div class="col-md-6 col-xl-4">
                             <label class="detail-label">Student Stay</label>
                             <div class="detail-value">
@@ -150,7 +143,6 @@
                             </div>
                         </div>
 
-                        {{-- Address Khmer --}}
                         <div class="col-md-6">
                             <label class="detail-label">Address (Khmer)</label>
                             <div class="detail-value detail-text">
@@ -158,7 +150,6 @@
                             </div>
                         </div>
 
-                        {{-- Address Arabic --}}
                         <div class="col-md-6">
                             <label class="detail-label">Address (Arabic)</label>
                             <div class="detail-value detail-text text-end" dir="rtl">
@@ -166,7 +157,6 @@
                             </div>
                         </div>
 
-                        {{-- Registration Date --}}
                         <div class="col-md-6 col-xl-6">
                             <label class="detail-label">Registration Date</label>
                             <div class="detail-value">
@@ -174,21 +164,24 @@
                             </div>
                         </div>
 
-                        {{-- Status --}}
                         <div class="col-md-6 col-xl-6">
                             <label class="detail-label">Status</label>
                             <div class="detail-value">
 
                                 @if($student->status)
+
                                 <span class="status-badge active">
                                     <i class="bi bi-check-circle-fill me-1"></i>
                                     Active
                                 </span>
+
                                 @else
+
                                 <span class="status-badge inactive">
                                     <i class="bi bi-x-circle-fill me-1"></i>
                                     Inactive
                                 </span>
+
                                 @endif
 
                             </div>
@@ -200,6 +193,216 @@
             </div>
         </div>
     </div>
+
+
+    {{-- ================================================= --}}
+    {{-- CLASSROOM INFORMATION --}}
+    {{-- ================================================= --}}
+
+    @php
+
+    $khmerClass = $studentClasses->first(function ($item) {
+    return strtoupper($item->schoolClass->classType->code ?? '') === 'KH';
+    });
+
+    $arabicClass = $studentClasses->first(function ($item) {
+    return strtoupper($item->schoolClass->classType->code ?? '') === 'AR';
+    });
+
+    @endphp
+
+
+    <div class="card details-panel mb-3">
+
+        <div class="panel-heading">
+            <i class="bi bi-building me-2"></i>
+            Classroom Information
+        </div>
+
+        <div class="card-body">
+
+            {{-- ACADEMIC YEAR SELECTOR --}}
+            <form method="GET" action="{{ route('students.show', $student->id) }}" class="academic-year-form mb-4">
+
+                <div class="row align-items-end g-3">
+
+                    <div class="col-md-5 col-lg-4">
+
+                        <label for="academic_year_id" class="detail-label">
+                            <i class="bi bi-calendar-event me-1"></i>
+                            Academic Year
+                        </label>
+
+                        <select name="academic_year_id" id="academic_year_id" class="form-select" onchange="this.form.submit()">
+
+                            @forelse($academicYears as $year)
+
+                            <option value="{{ $year->academic_year_id }}" {{ (string) $selectedAcademicYearId === (string) $year->academic_year_id ? 'selected' : '' }}>
+
+                                {{ $year->year_name }}
+
+                            </option>
+
+                            @empty
+
+                            <option value="">
+                                No Academic Year Available
+                            </option>
+
+                            @endforelse
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            {{-- CLASSROOM CARDS --}}
+            <div class="row g-3">
+
+                {{-- KHMER CLASS CARD --}}
+                <div class="col-md-6">
+
+                    <div class="class-info-card khmer-card">
+
+                        <div class="class-card-content">
+
+                            {{-- LOGO + TITLE IN ONE ROW --}}
+                            <div class="class-card-header">
+
+                                <div class="class-card-icon">
+                                    <i class="bi bi-mortarboard-fill"></i>
+                                </div>
+
+                                <div class="class-card-type">
+                                    KHMER CLASS
+                                </div>
+
+                            </div>
+
+
+                            @if($khmerClass)
+
+                            <div class="class-card-name">
+                                {{ $khmerClass->schoolClass->class_name ?? '-' }}
+                            </div>
+
+                            <div class="class-card-level">
+                                <i class="bi bi-layers-fill me-1"></i>
+
+                                {{ $khmerClass->schoolClass->classLevel->level_name_kh
+                                        ?? $khmerClass->schoolClass->classLevel->level_name
+                                        ?? '-' }}
+                            </div>
+
+                            <span class="class-status assigned">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Assigned
+                            </span>
+
+                            @else
+
+                            <div class="class-card-name not-assigned">
+                                Not Assigned
+                            </div>
+
+                            <div class="class-card-level">
+                                No Khmer class assigned for this academic year.
+                            </div>
+
+                            <span class="class-status not-assigned-status">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                Not Assigned
+                            </span>
+
+                            @endif
+
+                        </div>
+
+                        <div class="class-card-decoration">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                {{-- ARABIC CLASS CARD --}}
+                <div class="col-md-6">
+
+                    <div class="class-info-card arabic-card">
+
+                        <div class="class-card-content">
+
+                            {{-- LOGO + TITLE IN ONE ROW --}}
+                            <div class="class-card-header">
+
+                                <div class="class-card-icon">
+                                    <i class="bi bi-book-half"></i>
+                                </div>
+
+                                <div class="class-card-type">
+                                    ARABIC CLASS
+                                </div>
+
+                            </div>
+
+
+                            @if($arabicClass)
+
+                            <div class="class-card-name">
+                                {{ $arabicClass->schoolClass->class_name ?? '-' }}
+                            </div>
+
+                            <div class="class-card-level">
+                                <i class="bi bi-layers-fill me-1"></i>
+
+                                {{ $arabicClass->schoolClass->classLevel->level_name_kh
+                                        ?? $arabicClass->schoolClass->classLevel->level_name
+                                        ?? '-' }}
+                            </div>
+
+                            <span class="class-status assigned">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Assigned
+                            </span>
+
+                            @else
+
+                            <div class="class-card-name not-assigned">
+                                Not Assigned
+                            </div>
+
+                            <div class="class-card-level">
+                                No Arabic class assigned for this academic year.
+                            </div>
+
+                            <span class="class-status not-assigned-status">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                Not Assigned
+                            </span>
+
+                            @endif
+
+                        </div>
+
+                        <div class="class-card-decoration">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
 
     {{-- ================================================= --}}
     {{-- PARENT INFORMATION --}}
@@ -216,7 +419,6 @@
 
             <div class="row g-3">
 
-                {{-- Father Khmer --}}
                 <div class="col-md-6">
                     <label class="detail-label">Father Name (Khmer)</label>
                     <div class="detail-value">
@@ -224,7 +426,6 @@
                     </div>
                 </div>
 
-                {{-- Father Arabic --}}
                 <div class="col-md-6">
                     <label class="detail-label">Father Name (Arabic)</label>
                     <div class="detail-value text-end" dir="rtl">
@@ -232,7 +433,6 @@
                     </div>
                 </div>
 
-                {{-- Mother Khmer --}}
                 <div class="col-md-6">
                     <label class="detail-label">Mother Name (Khmer)</label>
                     <div class="detail-value">
@@ -240,7 +440,6 @@
                     </div>
                 </div>
 
-                {{-- Mother Arabic --}}
                 <div class="col-md-6">
                     <label class="detail-label">Mother Name (Arabic)</label>
                     <div class="detail-value text-end" dir="rtl">
@@ -251,6 +450,7 @@
             </div>
         </div>
     </div>
+
 
     {{-- ================================================= --}}
     {{-- SYSTEM INFORMATION --}}
@@ -285,7 +485,8 @@
         </div>
     </div>
 
-    {{-- Bottom Buttons --}}
+
+    {{-- BOTTOM BUTTONS --}}
     <div class="d-flex justify-content-end gap-2 mb-3">
 
         <a href="{{ route('students.index') }}" class="btn btn-back">
@@ -312,7 +513,7 @@
 @push('styles')
 
 <style>
-    /* Page */
+    /* PAGE */
     .student-details-page {
         background: #f1f5fc;
         min-height: 100%;
@@ -329,7 +530,8 @@
         color: #2464c5;
     }
 
-    /* Buttons */
+
+    /* BUTTONS */
     .btn-back,
     .btn-edit {
         border: none;
@@ -358,7 +560,8 @@
         color: #fff;
     }
 
-    /* Panels */
+
+    /* PANELS */
     .details-panel {
         border: 1px solid #dce5f3;
         border-radius: 11px;
@@ -385,7 +588,8 @@
         padding: 18px 20px;
     }
 
-    /* Main Layout */
+
+    /* STUDENT MAIN LAYOUT */
     .student-main-layout {
         display: grid;
         grid-template-columns: 270px minmax(0, 1fr);
@@ -393,7 +597,8 @@
         align-items: start;
     }
 
-    /* Photo */
+
+    /* STUDENT PHOTO */
     .student-photo-card {
         border: 1px solid #dce5f3;
         border-radius: 9px;
@@ -442,7 +647,8 @@
         font-size: 13px;
     }
 
-    /* Detail Values */
+
+    /* DETAIL VALUES */
     .student-fields {
         min-width: 0;
     }
@@ -478,7 +684,162 @@
         white-space: pre-line;
     }
 
-    /* Status */
+
+    /* ACADEMIC YEAR */
+    #academic_year_id {
+        min-height: 41px;
+        border: 1px solid #d6e0ee;
+        border-radius: 8px;
+        background-color: #f8fafc;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    #academic_year_id:focus {
+        border-color: #2464c5;
+        box-shadow: 0 0 0 3px rgba(36, 100, 197, .12);
+    }
+
+
+    /* CLASSROOM CARDS */
+    .class-info-card {
+        position: relative;
+        min-height: 220px;
+        padding: 22px;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .class-info-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 18px rgba(30, 64, 120, .12);
+    }
+
+
+    /* KHMER CARD */
+    .khmer-card {
+        background: linear-gradient(135deg, #eaf2ff, #dbeafe);
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+    }
+
+    .khmer-card .class-card-icon,
+    .khmer-card .class-card-type {
+        color: #1d4ed8;
+    }
+
+    .khmer-card .class-card-name {
+        color: #172554;
+    }
+
+    .khmer-card .class-card-level {
+        color: #1e40af;
+    }
+
+
+    /* ARABIC CARD */
+    .arabic-card {
+        background: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+        border: 1px solid #d8b4fe;
+        color: #6b21a8;
+    }
+
+    .arabic-card .class-card-icon,
+    .arabic-card .class-card-type {
+        color: #7e22ce;
+    }
+
+    .arabic-card .class-card-name {
+        color: #3b0764;
+    }
+
+    .arabic-card .class-card-level {
+        color: #6b21a8;
+    }
+
+
+    /* LOGO + TITLE IN ONE ROW */
+    .class-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .class-card-icon {
+        font-size: 30px;
+        line-height: 1;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .class-card-type {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+
+    /* CARD CONTENT */
+    .class-card-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .class-card-name {
+        font-size: 25px;
+        font-weight: 800;
+        margin-bottom: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .class-card-name.not-assigned {
+        font-size: 20px;
+    }
+
+    .class-card-level {
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+
+
+    /* CLASS STATUS */
+    .class-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .class-status.assigned {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .class-status.not-assigned-status {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+
+    /* CARD DECORATION */
+    .class-card-decoration {
+        position: absolute;
+        right: -12px;
+        bottom: -30px;
+        font-size: 125px;
+        opacity: .08;
+        pointer-events: none;
+    }
+
+
+    /* STUDENT STATUS */
     .status-badge {
         display: inline-flex;
         align-items: center;
@@ -498,8 +859,10 @@
         background: #fee2e2;
     }
 
-    /* Responsive */
+
+    /* RESPONSIVE */
     @media (max-width: 991.98px) {
+
         .student-main-layout {
             grid-template-columns: 220px minmax(0, 1fr);
             gap: 15px;
@@ -509,9 +872,11 @@
             width: 170px;
             height: 230px;
         }
+
     }
 
     @media (max-width: 767.98px) {
+
         .page-title {
             font-size: 21px;
         }
@@ -534,6 +899,12 @@
         .details-panel .card-body {
             padding: 12px;
         }
+
+        .class-info-card {
+            min-height: 195px;
+            padding: 18px;
+        }
+
     }
 
 </style>
