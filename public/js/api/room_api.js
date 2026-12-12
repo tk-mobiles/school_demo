@@ -1,72 +1,93 @@
+const ROOM_API_URL = "/api/rooms";
 
-const RoomAPI = {
-    baseUrl: '/api/rooms',
+// ==========================================
+// HEADERS
+// ==========================================
+function getRoomHeaders() {
+    return {
+        Accept: "application/json",
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+    };
+}
 
-    async request(url, options = {}) {
-        const response = await fetch(url, {
-            ...options,
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-                ...(options.headers || {})
-            }
-        });
+// ==========================================
+// GET ALL
+// ==========================================
+function getRooms(params = {}) {
+    return $.ajax({
+        url: ROOM_API_URL,
+        method: "GET",
+        data: params,
+        dataType: "json",
+        headers: getRoomHeaders(),
+    });
+}
 
-        const result = await response.json();
+// ==========================================
+// GET ONE
+// ==========================================
+function getRoom(id) {
+    return $.ajax({
+        url: ROOM_API_URL + "/" + id,
+        method: "GET",
+        dataType: "json",
+        headers: getRoomHeaders(),
+    });
+}
 
-        if (!response.ok) {
-            const error = new Error(result.message || 'Request failed');
-            error.status = response.status;
-            error.errors = result.errors || {};
-            throw error;
-        }
-
-        return result;
-    },
-
-    // Get all rooms
-    getAll(params = {}) {
-        const query = new URLSearchParams(params);
-        return this.request(`${this.baseUrl}?${query.toString()}`);
-    },
-
-    // Get one room
-    getOne(id) {
-        return this.request(`${this.baseUrl}/${id}`);
-    },
-
-    // Get school classes
-    getSchoolClasses(classTypeId, classLevelId) {
-        const query = new URLSearchParams({
+// ==========================================
+// GET SCHOOL CLASSES
+// ==========================================
+function getRoomSchoolClasses(classTypeId, classLevelId) {
+    return $.ajax({
+        url: ROOM_API_URL + "/school-classes",
+        method: "GET",
+        data: {
             class_type_id: classTypeId,
-            classlevel_id: classLevelId
-        });
+            classlevel_id: classLevelId,
+        },
+        dataType: "json",
+        headers: getRoomHeaders(),
+    });
+}
 
-        return this.request(
-            `${this.baseUrl}/school-classes?${query.toString()}`
-        );
-    },
+// ==========================================
+// CREATE
+// ==========================================
+function createRoom(data) {
+    return $.ajax({
+        url: ROOM_API_URL,
+        method: "POST",
+        data: data,
+        dataType: "json",
+        headers: getRoomHeaders(),
+    });
+}
 
-    // Create room
-    create(data) {
-        return this.request(this.baseUrl, {
-            method: 'POST',
-            body: JSON.stringify(data)
-        });
-    },
+// ==========================================
+// UPDATE
+// ==========================================
+function updateRoom(id, data) {
+    return $.ajax({
+        url: ROOM_API_URL + "/" + id,
+        method: "POST",
+        data: {
+            ...data,
+            _method: "PUT",
+        },
+        dataType: "json",
+        headers: getRoomHeaders(),
+    });
+}
 
-    // Update room
-    update(id, data) {
-        return this.request(`${this.baseUrl}/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify(data)
-        });
-    },
-
-    // Delete room
-    delete(id) {
-        return this.request(`${this.baseUrl}/${id}`, {
-            method: 'DELETE'
-        });
-    }
-};
+// ==========================================
+// DELETE
+// ==========================================
+function deleteRoom(id) {
+    return $.ajax({
+        url: ROOM_API_URL + "/" + id,
+        method: "DELETE",
+        dataType: "json",
+        headers: getRoomHeaders(),
+    });
+}

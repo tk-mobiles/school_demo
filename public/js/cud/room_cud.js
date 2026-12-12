@@ -1,351 +1,497 @@
-
 const RoomCUD = {
+    /*
+    |--------------------------------------------------------------------------
+    | INDEX PAGE
+    |--------------------------------------------------------------------------
+    */
 
-    // =====================
-    // HELPER
-    // =====================
+    initIndex: function () {
+        const self = this;
 
-    escapeHTML(value) {
-        return String(value ?? '').replace(/[&<>"']/g, function (char) {
-            return {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            }[char];
+        self.loadIndexSchoolClasses();
+
+        // Change class type
+        $("#filterClassType").on("change", function () {
+            self.loadIndexSchoolClasses();
+        });
+
+        // Change class level
+        $("#filterClassLevel").on("change", function () {
+            self.loadIndexSchoolClasses();
+        });
+
+        // Change school class
+        $("#filterSchoolClass").on("change", function () {
+            self.loadRooms();
+        });
+
+        // Search
+        $("#roomSearch").on("keyup", function () {
+            self.loadRooms();
         });
     },
 
-    showError(error) {
-        const messages = Object.values(error.errors || {})
-            .flat()
-            .join('\n');
+    /*
+    |--------------------------------------------------------------------------
+    | LOAD SCHOOL CLASSES FOR INDEX FILTER
+    |--------------------------------------------------------------------------
+    */
 
-        Swal.fire({
-            icon: 'error',
-            title: 'មានបញ្ហា!',
-            text: messages || error.message || 'មានបញ្ហាក្នុងការដំណើរការ'
-        });
-    },
+    loadIndexSchoolClasses: function () {
+        const self = this;
 
-    // =====================
-    // INDEX
-    // =====================
+        const classTypeId = $("#filterClassType").val();
+        const classLevelId = $("#filterClassLevel").val();
 
-    initIndex() {
-        const search = document.getElementById('roomSearch');
-        const typeFilter = document.getElementById('filterClassType');
-        const levelFilter = document.getElementById('filterClassLevel');
+        const $schoolClass = $("#filterSchoolClass");
 
-        const load = () => {
-            this.loadRooms({
-                search: search.value,
-                class_type_id: typeFilter.value,
-                classlevel_id: levelFilter.value
+        $schoolClass.html('<option value="">កំពុងទាញយក...</option>');
+
+        if (!classTypeId || !classLevelId) {
+            $schoolClass.html('<option value="">គ្មានថ្នាក់ទី</option>');
+
+            $("#roomTableBody").html(
+                '<tr><td colspan="7" class="text-center py-4 text-muted">មិនមានថ្នាក់ទីទេ។</td></tr>',
+            );
+
+            return;
+        }
+
+        getRoomSchoolClasses(classTypeId, classLevelId)
+            .done(function (response) {
+                const classes = response.data || [];
+
+                $schoolClass.empty();
+
+                if (classes.length === 0) {
+                    $schoolClass.append(
+                        '<option value="">គ្មានថ្នាក់ទី</option>',
+                    );
+
+                    $("#roomTableBody").html(
+                        '<tr><td colspan="7" class="text-center py-4 text-muted">មិនមានថ្នាក់ទីក្នុងលក្ខខណ្ឌនេះទេ។</td></tr>',
+                    );
+
+                    return;
+                }
+
+                let selectedId = "";
+
+                // Find grade 1
+                $.each(classes, function (index, item) {
+                    if (self.isGradeOne(item.class_name)) {
+                        selectedId = item.schoolclass_id;
+                        return false;
+                    }
+                });
+
+                // If grade 1 does not exist, select first class
+                if (!selectedId) {
+                    selectedId = classes[0].schoolclass_id;
+                }
+
+                $.each(classes, function (index, item) {
+                    const selected =
+                        String(item.schoolclass_id) === String(selectedId)
+                            ? "selected"
+                            : "";
+
+                    $schoolClass.append(`
+                        <option value="${self.escapeHTML(item.schoolclass_id)}" ${selected}>
+                            ${self.escapeHTML(item.class_name)}
+                        </option>
+                    `);
+                });
+
+                self.loadRooms();
+            })
+            .fail(function (xhr) {
+                $schoolClass.html(
+                    '<option value="">មិនអាចទាញយកថ្នាក់ទីបានទេ</option>',
+                );
+
+                self.showError(xhr);
             });
-        };
-
-        search.addEventListener('input', load);
-        typeFilter.addEventListener('change', load);
-        levelFilter.addEventListener('change', load);
-
-        this.loadRooms();
     },
 
-    async loadRooms(params = {}) {
-        const tbody = document.getElementById('roomTableBody');
+    /*
+    |--------------------------------------------------------------------------
+    | CHECK GRADE 1
+    |--------------------------------------------------------------------------
+    */
 
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="7" class="text-center">
-                    កំពុងទាញយកទិន្នន័យ...
-                </td>
-            </tr>
-        `;
+    isGradeOne: function (className) {
+        const name = String(className || "")
+            .replace(/\s+/g, "")
+            .toLowerCase();
 
-        try {
-            const result = await RoomAPI.getAll(params);
-            const rooms = result.data || [];
+        return ["ថ្នាក់ទី១", "ថ្នាក់ទី1", "grade1", "1"].includes(name);
+    },
 
-            if (rooms.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
-                            មិនមានទិន្នន័យបន្ទប់រៀនទេ
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
+    /*
+    |--------------------------------------------------------------------------
+    | LOAD ROOMS
+    |--------------------------------------------------------------------------
+    */
 
-            tbody.innerHTML = rooms.map((room, index) => {
-                const schoolClass = room.school_class || {};
-                const classType = schoolClass.class_type || {};
-                const classLevel = schoolClass.class_level || {};
+    loadRooms: function () {
+        const classTypeId = $("#filterClassType").val();
+        const classLevelId = $("#filterClassLevel").val();
+        const schoolClassId = $("#filterSchoolClass").val();
+        const search = $("#roomSearch").val();
 
-                const status = Number(room.status) === 1;
+        if (!schoolClassId) {
+            $("#roomTableBody").html(
+                '<tr><td colspan="7" class="text-center py-4 text-muted">សូមជ្រើសរើសថ្នាក់ទី។</td></tr>',
+            );
 
-                return `
-                    <tr>
-                        <td>${index + 1}</td>
+            return;
+        }
 
-                        <td class="fw-semibold">
-                            ${this.escapeHTML(room.room_name)}
-                        </td>
+        $("#roomTableBody").html(
+            '<tr><td colspan="7" class="text-center py-4 text-muted">កំពុងទាញយកទិន្នន័យ...</td></tr>',
+        );
 
-                        <td>
-                            ${this.escapeHTML(classType.code || classType.name || '-')}
-                        </td>
+        getRooms({
+            class_type_id: classTypeId,
+            classlevel_id: classLevelId,
+            schoolclass_id: schoolClassId,
+            search: search,
+        })
+            .done(function (response) {
+                const rooms = response.data || [];
 
-                        <td>
-                            ${this.escapeHTML(
-                                classLevel.level_name_kh ||
-                                classLevel.level_name ||
-                                '-'
-                            )}
-                        </td>
+                RoomCUD.renderRooms(rooms);
+            })
+            .fail(function (xhr) {
+                $("#roomTableBody").html(
+                    '<tr><td colspan="7" class="text-center text-danger py-4">មានបញ្ហាក្នុងការទាញយកទិន្នន័យ។</td></tr>',
+                );
 
-                        <td>
-                            ${this.escapeHTML(schoolClass.class_name || '-')}
-                        </td>
+                RoomCUD.showError(xhr);
+            });
+    },
 
-                        <td>
-                            <span class="badge ${status ? 'bg-success' : 'bg-secondary'}">
-                                ${status ? 'សកម្ម' : 'អសកម្ម'}
-                            </span>
-                        </td>
+    /*
+    |--------------------------------------------------------------------------
+    | RENDER ROOM TABLE
+    |--------------------------------------------------------------------------
+    */
 
-                        <td>
-                            <div class="d-flex gap-1">
-                                <a href="/rooms/${room.room_id}/edit"
-                                   class="btn btn-sm btn-warning">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
+    renderRooms: function (rooms) {
+        const $tbody = $("#roomTableBody");
 
-                                <button type="button"
-                                        class="btn btn-sm btn-danger"
-                                        onclick="RoomCUD.deleteRoom(${Number(room.room_id)})">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+        $tbody.empty();
 
-        } catch (error) {
-            tbody.innerHTML = `
+        if (!rooms.length) {
+            $tbody.html(`
                 <tr>
-                    <td colspan="7" class="text-center text-danger py-4">
-                        មិនអាចទាញយកទិន្នន័យបានទេ
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        មិនមានទិន្នន័យបន្ទប់ទេ។
+                    </td>
+                </tr>
+            `);
+
+            return;
+        }
+
+        $.each(rooms, function (index, room) {
+            const schoolClass = room.school_class || {};
+            const classType = schoolClass.class_type || {};
+            const classLevel = schoolClass.class_level || {};
+
+            const statusBadge = room.status
+                ? '<span class="badge bg-success">សកម្ម</span>'
+                : '<span class="badge bg-secondary">អសកម្ម</span>';
+
+            const row = `
+                <tr>
+                    <td>${index + 1}</td>
+
+                    <td class="fw-semibold">
+                        ${RoomCUD.escapeHTML(room.room_name)}
+                    </td>
+
+                    <td>
+                        ${RoomCUD.escapeHTML(classType.name || "-")}
+                    </td>
+
+                    <td>
+                        ${RoomCUD.escapeHTML(
+                            classLevel.level_name_kh ||
+                                classLevel.level_name ||
+                                "-",
+                        )}
+                    </td>
+
+                    <td>
+                        ${RoomCUD.escapeHTML(schoolClass.class_name || "-")}
+                    </td>
+
+                    <td>${statusBadge}</td>
+
+                    <td class="text-center">
+                        <a
+                            href="/rooms/${room.room_id}/edit"
+                            class="btn btn-sm btn-warning"
+                            title="កែប្រែ"
+                        >
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-danger btn-delete-room"
+                            data-id="${room.room_id}"
+                            data-name="${RoomCUD.escapeHTML(room.room_name)}"
+                            title="លុប"
+                        >
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </td>
                 </tr>
             `;
 
-            console.error(error);
-        }
-    },
-
-    // =====================
-    // CREATE / EDIT FORM
-    // =====================
-
-    initForm() {
-        const form = document.getElementById('roomForm');
-
-        const typeSelect = document.getElementById('class_type_id');
-        const levelSelect = document.getElementById('classlevel_id');
-        const classSelect = document.getElementById('schoolclass_id');
-
-        const roomNameInput = document.getElementById('room_name');
-        const statusInput = document.getElementById('status');
-
-        const config = window.ROOM_CONFIG || {};
-
-        typeSelect.addEventListener('change', () => {
-            this.loadSchoolClasses();
-        });
-
-        levelSelect.addEventListener('change', () => {
-            this.loadSchoolClasses();
-        });
-
-        if (config.mode === 'edit' && config.existing) {
-            typeSelect.value = config.existing.class_type_id;
-            levelSelect.value = config.existing.classlevel_id;
-            roomNameInput.value = config.existing.room_name;
-            statusInput.value = String(config.existing.status);
-
-            this.loadSchoolClasses(config.existing.schoolclass_id);
-        }
-
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-
-            const button = document.getElementById('saveRoomBtn');
-
-            const data = {
-                schoolclass_id: classSelect.value,
-                room_name: roomNameInput.value.trim(),
-                status: statusInput.value
-            };
-
-            if (!data.schoolclass_id) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'សូមជ្រើសរើសថ្នាក់'
-                });
-                return;
-            }
-
-            if (!data.room_name) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'សូមបញ្ចូលឈ្មោះបន្ទប់'
-                });
-                return;
-            }
-
-            button.disabled = true;
-
-            try {
-                if (config.mode === 'edit') {
-                    await RoomAPI.update(config.roomId, data);
-                } else {
-                    await RoomAPI.create(data);
-                }
-
-                await Swal.fire({
-                    icon: 'success',
-                    title: 'ជោគជ័យ!',
-                    text: config.mode === 'edit'
-                        ? 'កែប្រែបន្ទប់បានជោគជ័យ'
-                        : 'បង្កើតបន្ទប់បានជោគជ័យ',
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-
-                window.location.href = config.indexUrl;
-
-            } catch (error) {
-                this.showError(error);
-                button.disabled = false;
-            }
+            $tbody.append(row);
         });
     },
 
-    // =====================
-    // LOAD SCHOOL CLASSES
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | DELETE ROOM
+    |--------------------------------------------------------------------------
+    */
 
-    async loadSchoolClasses(selectedId = null) {
-        const typeSelect = document.getElementById('class_type_id');
-        const levelSelect = document.getElementById('classlevel_id');
-        const classSelect = document.getElementById('schoolclass_id');
+    initDelete: function () {
+        $(document).on("click", ".btn-delete-room", function () {
+            const id = $(this).data("id");
+            const name = $(this).data("name");
 
-        const typeId = typeSelect.value;
-        const levelId = levelSelect.value;
+            RoomCUD.deleteRoom(id, name);
+        });
+    },
 
-        if (!typeId || !levelId) {
-            classSelect.innerHTML = `
-                <option value="">សូមជ្រើសរើសប្រភេទ និងកម្រិតថ្នាក់ជាមុន</option>
-            `;
-            classSelect.disabled = true;
+    deleteRoom: function (id, name) {
+        Swal.fire({
+            title: "តើអ្នកប្រាកដទេ?",
+            text: `តើអ្នកចង់លុបបន្ទប់ ${name} មែនទេ?`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "យល់ព្រម លុប",
+            cancelButtonText: "បោះបង់",
+            confirmButtonColor: "#dc3545",
+        }).then(function (result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            deleteRoom(id)
+                .done(function (response) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "ជោគជ័យ",
+                        text: response.message || "លុបបន្ទប់បានជោគជ័យ។",
+                        timer: 1500,
+                        showConfirmButton: false,
+                    });
+
+                    RoomCUD.loadRooms();
+                })
+                .fail(function (xhr) {
+                    RoomCUD.showError(xhr);
+                });
+        });
+    },
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE / EDIT FORM
+    |--------------------------------------------------------------------------
+    */
+
+    initForm: function () {
+        const self = this;
+        const $form = $("#roomForm");
+
+        if (!$form.length) {
             return;
         }
 
-        classSelect.disabled = true;
-        classSelect.innerHTML = `
-            <option value="">កំពុងទាញយកទិន្នន័យ...</option>
-        `;
+        const mode = $form.data("mode");
 
-        try {
-            const result = await RoomAPI.getSchoolClasses(typeId, levelId);
-            const classes = result.data || [];
+        if (mode === "edit") {
+            const classTypeId = $form.data("class-type-id");
+            const classLevelId = $form.data("classlevel-id");
+            const schoolClassId = $form.data("schoolclass-id");
 
-            classSelect.innerHTML = `
-                <option value="">ជ្រើសរើសថ្នាក់</option>
-            `;
+            $("#class_type_id").val(classTypeId);
+            $("#classlevel_id").val(classLevelId);
 
-            classes.forEach(item => {
-                const option = document.createElement('option');
+            self.loadSchoolClasses(schoolClassId);
+        }
 
-                option.value = item.schoolclass_id;
-                option.textContent = item.class_name;
+        $("#class_type_id, #classlevel_id").on("change", function () {
+            self.loadSchoolClasses();
+        });
 
-                if (
-                    selectedId &&
-                    Number(selectedId) === Number(item.schoolclass_id)
-                ) {
-                    option.selected = true;
+        $form.on("submit", function (e) {
+            e.preventDefault();
+
+            self.submitForm($form);
+        });
+    },
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOAD SCHOOL CLASSES FOR FORM
+    |--------------------------------------------------------------------------
+    */
+
+    loadSchoolClasses: function (selectedId = null) {
+        const classTypeId = $("#class_type_id").val();
+        const classLevelId = $("#classlevel_id").val();
+
+        const $schoolClass = $("#schoolclass_id");
+
+        $schoolClass.html('<option value="">កំពុងទាញយក...</option>');
+
+        if (!classTypeId || !classLevelId) {
+            $schoolClass.html(
+                '<option value="">សូមជ្រើសរើសប្រភេទ និងកម្រិតថ្នាក់</option>',
+            );
+
+            return;
+        }
+
+        getRoomSchoolClasses(classTypeId, classLevelId)
+            .done(function (response) {
+                const classes = response.data || [];
+
+                $schoolClass.empty();
+
+                if (!classes.length) {
+                    $schoolClass.html(
+                        '<option value="">មិនមានថ្នាក់រៀនទេ</option>',
+                    );
+
+                    return;
                 }
 
-                classSelect.appendChild(option);
-            });
+                $.each(classes, function (index, item) {
+                    const selected =
+                        String(item.schoolclass_id) === String(selectedId)
+                            ? "selected"
+                            : "";
 
-            if (classes.length === 0) {
-                classSelect.innerHTML = `
-                    <option value="">មិនមានថ្នាក់នេះទេ</option>
-                `;
+                    $schoolClass.append(`
+                        <option value="${RoomCUD.escapeHTML(item.schoolclass_id)}" ${selected}>
+                            ${RoomCUD.escapeHTML(item.class_name)}
+                        </option>
+                    `);
+                });
+            })
+            .fail(function (xhr) {
+                $schoolClass.html(
+                    '<option value="">មិនអាចទាញយកថ្នាក់រៀនបានទេ</option>',
+                );
+
+                RoomCUD.showError(xhr);
+            });
+    },
+
+    /*
+    |--------------------------------------------------------------------------
+    | SUBMIT FORM
+    |--------------------------------------------------------------------------
+    */
+
+    submitForm: function ($form) {
+        const mode = $form.data("mode");
+        const roomId = $form.data("room-id");
+        const indexUrl = $form.data("index-url");
+
+        const formData = new FormData($form[0]);
+
+        const $submitButton = $form.find('[type="submit"]');
+
+        $submitButton.prop("disabled", true);
+
+        let request;
+
+        if (mode === "edit") {
+            request = updateRoom(roomId, formData);
+        } else {
+            request = createRoom(formData);
+        }
+
+        request
+            .done(function (response) {
+                Swal.fire({
+                    icon: "success",
+                    title: "ជោគជ័យ",
+                    text: response.message || "រក្សាទុកទិន្នន័យបានជោគជ័យ។",
+                    timer: 1500,
+                    showConfirmButton: false,
+                }).then(function () {
+                    window.location.href = indexUrl;
+                });
+            })
+            .fail(function (xhr) {
+                RoomCUD.showError(xhr);
+            })
+            .always(function () {
+                $submitButton.prop("disabled", false);
+            });
+    },
+
+    /*
+    |--------------------------------------------------------------------------
+    | ESCAPE HTML
+    |--------------------------------------------------------------------------
+    */
+
+    escapeHTML: function (value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;",
+            };
+
+            return entities[char];
+        });
+    },
+
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW ERROR
+    |--------------------------------------------------------------------------
+    */
+
+    showError: function (xhr) {
+        let message = "មានបញ្ហាក្នុងការដំណើរការ។";
+
+        if (xhr.responseJSON) {
+            if (xhr.responseJSON.errors) {
+                message = Object.values(xhr.responseJSON.errors)
+                    .flat()
+                    .join("\n");
+            } else if (xhr.responseJSON.message) {
+                message = xhr.responseJSON.message;
             }
-
-            classSelect.disabled = classes.length === 0;
-
-        } catch (error) {
-            console.error(error);
-
-            classSelect.innerHTML = `
-                <option value="">មិនអាចទាញយកថ្នាក់បានទេ</option>
-            `;
-
-            classSelect.disabled = true;
         }
-    },
 
-    // =====================
-    // DELETE
-    // =====================
-
-    async deleteRoom(id) {
-        const confirm = await Swal.fire({
-            icon: 'warning',
-            title: 'តើអ្នកចង់លុបបន្ទប់នេះមែនទេ?',
-            text: 'ទិន្នន័យដែលបានលុបមិនអាចត្រឡប់វិញបានទេ!',
-            showCancelButton: true,
-            confirmButtonText: 'យល់ព្រម លុប',
-            cancelButtonText: 'បោះបង់',
-            confirmButtonColor: '#dc3545'
+        Swal.fire({
+            icon: "error",
+            title: "បរាជ័យ",
+            text: message,
         });
-
-        if (!confirm.isConfirmed) return;
-
-        try {
-            await RoomAPI.delete(id);
-
-            await Swal.fire({
-                icon: 'success',
-                title: 'បានលុបជោគជ័យ',
-                timer: 1200,
-                showConfirmButton: false
-            });
-
-            this.initIndexReload();
-
-        } catch (error) {
-            this.showError(error);
-        }
     },
-
-    initIndexReload() {
-        const search = document.getElementById('roomSearch');
-        const typeFilter = document.getElementById('filterClassType');
-        const levelFilter = document.getElementById('filterClassLevel');
-
-        this.loadRooms({
-            search: search.value,
-            class_type_id: typeFilter.value,
-            classlevel_id: levelFilter.value
-        });
-    }
 };
+
+// Initialize delete event
+$(document).ready(function () {
+    RoomCUD.initDelete();
+});

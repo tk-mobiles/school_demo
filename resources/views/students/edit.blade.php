@@ -54,11 +54,7 @@
                         <div class="photo-card-body">
 
                             <div class="photo-preview-box">
-                                <img id="imagePreview" src="{{ $student->image
-                                        ? asset('storage/' . $student->image)
-                                        : asset('images/student_default.png') }}" data-original="{{ $student->image
-                                        ? asset('storage/' . $student->image)
-                                        : asset('images/student_default.png') }}" alt="Student Photo" onerror="this.onerror=null; this.src='{{ asset('images/student_default.png') }}';">
+                                <img id="imagePreview" src="{{ $student->image? asset('storage/' . $student->image) : asset('images/student_default.png') }}" data-original="{{ $student->image? asset('storage/' . $student->image) : asset('images/student_default.png') }}" data-default="{{ asset('images/student_default.png') }}" alt="Student Photo">
                             </div>
 
                             {{-- Hidden File Input --}}
@@ -591,6 +587,15 @@
         min-width: 0;
     }
 
+    /* Validation */
+    #studentEditForm .is-invalid {
+        border-color: #dc3545;
+    }
+
+    #studentEditForm .invalid-feedback {
+        font-size: 12px;
+    }
+
     /* Form Actions */
     .form-actions {
         display: flex;
@@ -627,6 +632,11 @@
     .btn-save:hover {
         color: #fff;
         background: #075fce;
+    }
+
+    .btn-save:disabled {
+        opacity: .7;
+        cursor: not-allowed;
     }
 
     /* Tablet */
@@ -694,7 +704,7 @@
 
 
 {{-- ================================================= --}}
-{{-- SCRIPTS --}}
+{{-- SCRIPTS - JQUERY ONLY --}}
 {{-- ================================================= --}}
 
 @push('scripts')
@@ -703,31 +713,197 @@
 <script src="{{ asset('js/cud/student_cud.js') }}"></script>
 
 <script>
-    // Show selected file name
-    document.getElementById('image').addEventListener('change', function() {
+    $(document).ready(function() {
 
-        const file = this.files[0];
-        const fileNameElement = document.getElementById('selectedFileName');
+        // =========================
+        // IMAGE CONFIGURATION
+        // =========================
+        const originalImage = $('#imagePreview').attr('data-original');
+        const defaultImage = $('#imagePreview').attr('data-default');
 
-        if (file) {
-            const sizeKB = (file.size / 1024).toFixed(0);
+        const maxFileSize = 2 * 1024 * 1024;
 
-            fileNameElement.textContent = `${file.name} (${sizeKB} KB)`;
-            fileNameElement.title = file.name;
-        } else {
-            fileNameElement.textContent = 'No photo selected';
-            fileNameElement.title = 'No photo selected';
+        const allowedTypes = [
+            'image/jpeg'
+            , 'image/png'
+        ];
+
+
+        // =========================
+        // RESET IMAGE
+        // =========================
+        function resetImage() {
+
+            // Clear selected file
+            $('#image').val('');
+
+            // Restore default image
+            $('#imagePreview').attr('src', defaultImage);
+
+            // Reset file name
+            $('#selectedFileName')
+                .text('No photo selected')
+                .attr('title', 'No photo selected');
+
+            // Clear image errors
+            $('#studentFormErrors')
+                .addClass('d-none')
+                .empty();
         }
 
-    });
 
-    // Reset displayed file name
-    document.getElementById('btnResetImage').addEventListener('click', function() {
+        // =========================
+        // RESTORE ORIGINAL IMAGE
+        // =========================
+        function restoreOriginalImage() {
 
-        const fileNameElement = document.getElementById('selectedFileName');
+            $('#image').val('');
 
-        fileNameElement.textContent = 'No photo selected';
-        fileNameElement.title = 'No photo selected';
+            $('#imagePreview').attr('src', originalImage);
+
+            let originalName = originalImage.split('/').pop();
+
+            if (originalImage === defaultImage) {
+                originalName = 'No photo selected';
+            }
+
+            $('#selectedFileName')
+                .text(originalName)
+                .attr('title', originalName);
+
+            $('#studentFormErrors')
+                .addClass('d-none')
+                .empty();
+        }
+
+
+        // =========================
+        // IMAGE PREVIEW
+        // =========================
+        $('#image').on('change', function() {
+
+            const file = this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            // Validate image type
+            if ($.inArray(file.type, allowedTypes) === -1) {
+
+                $('#studentFormErrors')
+                    .removeClass('d-none')
+                    .text('Invalid image format. Please select JPG, JPEG or PNG.');
+
+                $('#image').val('');
+
+                return;
+            }
+
+            // Validate image size
+            if (file.size > maxFileSize) {
+
+                $('#studentFormErrors')
+                    .removeClass('d-none')
+                    .text('Image size must not exceed 2MB.');
+
+                $('#image').val('');
+
+                return;
+            }
+
+            // Clear previous errors
+            $('#studentFormErrors')
+                .addClass('d-none')
+                .empty();
+
+            // Display file name and size
+            const sizeKB = (file.size / 1024).toFixed(0);
+
+            $('#selectedFileName')
+                .text(file.name + ' (' + sizeKB + ' KB)')
+                .attr('title', file.name);
+
+            // Preview selected image
+            const reader = new FileReader();
+
+            $(reader).on('load', function(event) {
+
+                $('#imagePreview').attr('src', event.target.result);
+
+            });
+
+            reader.readAsDataURL(file);
+        });
+
+
+        // =========================
+        // REMOVE IMAGE
+        // =========================
+        $('#btnResetImage').on('click', function() {
+
+            resetImage();
+
+        });
+
+
+        // =========================
+        // IMAGE LOAD ERROR
+        // =========================
+        $('#imagePreview').on('error', function() {
+
+            $(this).attr('src', defaultImage);
+
+        });
+
+
+        // =========================
+        // CLEAR FIELD VALIDATION
+        // =========================
+        $('#studentEditForm').on('input change', 'input, select, textarea', function() {
+
+            $(this).removeClass('is-invalid');
+
+            $(this).siblings('.invalid-feedback').text('');
+
+        });
+
+
+        // =========================
+        // FORM SUBMIT IMAGE VALIDATION
+        // =========================
+        $('#studentEditForm').on('submit', function(event) {
+
+            const fileInput = $('#image')[0];
+
+            if (fileInput.files.length > 0) {
+
+                const file = fileInput.files[0];
+
+                if ($.inArray(file.type, allowedTypes) === -1) {
+
+                    event.preventDefault();
+
+                    $('#studentFormErrors')
+                        .removeClass('d-none')
+                        .text('Please select a JPG, JPEG or PNG image.');
+
+                    return false;
+                }
+
+                if (file.size > maxFileSize) {
+
+                    event.preventDefault();
+
+                    $('#studentFormErrors')
+                        .removeClass('d-none')
+                        .text('Image size must not exceed 2MB.');
+
+                    return false;
+                }
+            }
+
+        });
 
     });
 

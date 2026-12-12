@@ -13,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class StudentClassController extends Controller
 {
-    // =========================
+    // ==========================================
     // GET ACTIVE CLASS TYPES
-    // =========================
+    // ==========================================
     private function getClassTypes()
     {
         return ClassType::where('status', 1)
@@ -29,13 +29,72 @@ class StudentClassController extends Controller
             ->get();
     }
 
-    // =========================
+    // ==========================================
+    // GET ACTIVE ACADEMIC YEAR
+    // ==========================================
+    private function getActiveAcademicYear()
+    {
+        return AcademicYear::where('status', 1)
+            ->orderByDesc('academic_year_id')
+            ->first();
+    }
+
+    // ==========================================
+    // GET SCHOOL CLASSES BY CLASS TYPE
+    // GRADE 1 FIRST
+    // ==========================================
+    private function getSchoolClasses($classTypeCode)
+    {
+        if (! $classTypeCode) {
+            return collect();
+        }
+
+        return SchoolClass::with([
+            'classType',
+            'classLevel',
+        ])
+            ->where('status', 1)
+            ->whereHas('classType', function ($query) use ($classTypeCode) {
+                $query->where('code', $classTypeCode)
+                    ->where('status', 1);
+            })
+            ->get()
+            ->sortBy(function ($schoolClass) {
+                return $schoolClass->classLevel?->grade_start ?? PHP_INT_MAX;
+            })
+            ->values();
+    }
+
+    // ==========================================
+    // GET SELECTED SCHOOL CLASS
+    // DEFAULT = GRADE 1
+    // ==========================================
+    private function getSelectedSchoolClass(
+        $schoolClasses,
+        $requestedSchoolClassId = null
+    ) {
+        if ($requestedSchoolClassId) {
+            $selectedClass = $schoolClasses->firstWhere(
+                'schoolclass_id',
+                (int) $requestedSchoolClassId
+            );
+
+            if ($selectedClass) {
+                return $selectedClass->schoolclass_id;
+            }
+        }
+
+        return $schoolClasses->first()?->schoolclass_id;
+    }
+
+    // ==========================================
     // INDEX
-    // =========================
+    // ==========================================
     public function index(Request $request)
     {
         $classTypes = $this->getClassTypes();
 
+        // GET CLASS TYPE
         $requestedCode = strtoupper(
             $request->input('class_type', 'KH')
         );
@@ -52,13 +111,37 @@ class StudentClassController extends Controller
         $classTypeCode = $selectedType?->code;
 
         // ACTIVE ACADEMIC YEAR
-        $activeAcademicYear = AcademicYear::where('status', 1)
-            ->orderByDesc('academic_year_id')
-            ->first();
+        $activeAcademicYear = $this->getActiveAcademicYear();
 
         $selectedAcademicYearId = $request->input(
             'academic_year_id',
             $activeAcademicYear?->academic_year_id
+        );
+
+        // VERIFY ACADEMIC YEAR
+        $academicYearExists = $selectedAcademicYearId
+            ? AcademicYear::where(
+                'academic_year_id',
+                $selectedAcademicYearId
+            )->exists()
+            : false;
+
+        if (! $academicYearExists) {
+            $selectedAcademicYearId = $activeAcademicYear?->academic_year_id;
+        }
+
+        // ACADEMIC YEARS
+        $academicYears = AcademicYear::orderByDesc(
+            'academic_year_id'
+        )->get();
+
+        // SCHOOL CLASSES BY CLASS TYPE
+        $schoolClasses = $this->getSchoolClasses($classTypeCode);
+
+        // DEFAULT SCHOOL CLASS = GRADE 1
+        $selectedSchoolClassId = $this->getSelectedSchoolClass(
+            $schoolClasses,
+            $request->input('schoolclass_id')
         );
 
         // STUDENT CLASS QUERY
@@ -88,14 +171,18 @@ class StudentClassController extends Controller
                 'academic_year_id',
                 $selectedAcademicYearId
             );
+        } else {
+            $query->whereRaw('1 = 0');
         }
 
         // FILTER SCHOOL CLASS
-        if ($request->filled('schoolclass_id')) {
+        if ($selectedSchoolClassId) {
             $query->where(
                 'schoolclass_id',
-                $request->schoolclass_id
+                $selectedSchoolClassId
             );
+        } else {
+            $query->whereRaw('1 = 0');
         }
 
         // SEARCH STUDENT
@@ -109,26 +196,11 @@ class StudentClassController extends Controller
             });
         }
 
+        // GET STUDENT CLASSES
         $studentClasses = $query
             ->orderByDesc('student_class_id')
             ->paginate(10)
             ->withQueryString();
-
-        $academicYears = AcademicYear::orderByDesc(
-            'academic_year_id'
-        )->get();
-
-        $schoolClasses = SchoolClass::with([
-            'classType',
-            'classLevel',
-        ])
-            ->where('status', 1)
-            ->whereHas('classType', function ($q) use ($classTypeCode) {
-                $q->where('code', $classTypeCode)
-                    ->where('status', 1);
-            })
-            ->orderBy('class_name')
-            ->get();
 
         return view('student_classes.index', compact(
             'studentClasses',
@@ -136,73 +208,14 @@ class StudentClassController extends Controller
             'schoolClasses',
             'classTypes',
             'classTypeCode',
-            'selectedAcademicYearId'
+            'selectedAcademicYearId',
+            'selectedSchoolClassId'
         ));
     }
 
-    // =========================
-    // CREATE
-    // =========================
-    public function create(Request $request)
-    {
-        $classTypes = $this->getClassTypes();
-
-        $requestedCode = strtoupper(
-            $request->input('class_type', 'KH')
-        );
-
-        $selectedType = $classTypes->firstWhere(
-            'code',
-            $requestedCode
-        );
-
-        if (! $selectedType) {
-            $selectedType = $classTypes->firstWhere('code', 'KH')
-                ?? $classTypes->first();
-        }
-
-        $classTypeCode = $selectedType?->code;
-
-        $students = Student::orderBy('name_kh', 'asc')->get();
-
-        $schoolClasses = SchoolClass::with([
-            'classType',
-            'classLevel',
-        ])
-            ->where('status', 1)
-            ->whereHas('classType', function ($query) use ($classTypeCode) {
-                $query->where('code', $classTypeCode)
-                    ->where('status', 1);
-            })
-            ->orderBy('class_name')
-            ->get();
-
-        $activeAcademicYear = AcademicYear::where('status', 1)
-            ->orderByDesc('academic_year_id')
-            ->first();
-
-        $selectedAcademicYearId = $request->input(
-            'academic_year_id',
-            $activeAcademicYear?->academic_year_id
-        );
-
-        $academicYears = AcademicYear::orderByDesc(
-            'academic_year_id'
-        )->get();
-
-        return view('student_classes.create', compact(
-            'students',
-            'schoolClasses',
-            'academicYears',
-            'classTypes',
-            'classTypeCode',
-            'selectedAcademicYearId'
-        ));
-    }
-
-    // =========================
+    // ==========================================
     // EDIT
-    // =========================
+    // ==========================================
     public function edit($id)
     {
         $studentClass = StudentClass::with([
@@ -216,25 +229,11 @@ class StudentClassController extends Controller
             optional($studentClass->schoolClass)->classType
         )->code;
 
-        $classTypes = ClassType::orderByRaw("
-            CASE
-                WHEN code = 'KH' THEN 1
-                WHEN code = 'AR' THEN 2
-                ELSE 3
-            END
-        ")->get();
+        $classTypes = $this->getClassTypes();
 
         $students = Student::orderBy('name_kh', 'asc')->get();
 
-        $schoolClasses = SchoolClass::with([
-            'classType',
-            'classLevel',
-        ])
-            ->whereHas('classType', function ($query) use ($classTypeCode) {
-                $query->where('code', $classTypeCode);
-            })
-            ->orderBy('class_name')
-            ->get();
+        $schoolClasses = $this->getSchoolClasses($classTypeCode);
 
         $academicYears = AcademicYear::orderByDesc(
             'academic_year_id'
@@ -250,9 +249,9 @@ class StudentClassController extends Controller
         ));
     }
 
-    // =========================
+    // ==========================================
     // API INDEX
-    // =========================
+    // ==========================================
     public function apiIndex()
     {
         $studentClasses = StudentClass::with([
@@ -267,9 +266,9 @@ class StudentClassController extends Controller
         return response()->json($studentClasses);
     }
 
-    // =========================
+    // ==========================================
     // API SHOW
-    // =========================
+    // ==========================================
     public function apiShow($id)
     {
         $studentClass = StudentClass::with([
@@ -282,9 +281,9 @@ class StudentClassController extends Controller
         return response()->json($studentClass);
     }
 
-    // =========================
-    // VALIDATION RULES
-    // =========================
+    // ==========================================
+    // VALIDATION RULES FOR UPDATE
+    // ==========================================
     private function validationRules(): array
     {
         return [
@@ -306,9 +305,9 @@ class StudentClassController extends Controller
         ];
     }
 
-    // =========================
+    // ==========================================
     // VALIDATION MESSAGES
-    // =========================
+    // ==========================================
     private function validationMessages(): array
     {
         return [
@@ -323,9 +322,10 @@ class StudentClassController extends Controller
         ];
     }
 
-    // =========================
+    // ==========================================
     // CHECK STUDENT CLASS
-    // =========================
+    // ONE KH + ONE AR PER ACADEMIC YEAR
+    // ==========================================
     private function checkStudentClass(
         $studentId,
         $schoolClassId,
@@ -345,7 +345,7 @@ class StudentClassController extends Controller
             ];
         }
 
-        $classTypeCode = $classType->code;
+        $classTypeCode = strtoupper($classType->code);
 
         $query = StudentClass::where('student_id', $studentId)
             ->where('academic_year_id', $academicYearId)
@@ -364,7 +364,7 @@ class StudentClassController extends Controller
         if ($query->exists()) {
             return [
                 'success' => false,
-                'message' => 'សិស្សនេះបានចូលរៀនប្រភេទថ្នាក់នេះរួចហើយក្នុងឆ្នាំសិក្សានេះ។',
+                'message' => "សិស្សនេះបានចាត់ចូលប្រភេទថ្នាក់ {$classTypeCode} រួចហើយក្នុងឆ្នាំសិក្សានេះ។",
             ];
         }
 
@@ -374,50 +374,9 @@ class StudentClassController extends Controller
         ];
     }
 
-    // =========================
-    // STORE
-    // =========================
-    public function store(Request $request)
-    {
-        $validated = $request->validate(
-            $this->validationRules(),
-            $this->validationMessages()
-        );
-
-        $check = $this->checkStudentClass(
-            $validated['student_id'],
-            $validated['schoolclass_id'],
-            $validated['academic_year_id']
-        );
-
-        if (! $check['success']) {
-            return response()->json([
-                'success' => false,
-                'message' => $check['message'],
-            ], 422);
-        }
-
-        $studentClass = StudentClass::create([
-            'student_id' => $validated['student_id'],
-            'schoolclass_id' => $validated['schoolclass_id'],
-            'academic_year_id' => $validated['academic_year_id'],
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'ចាត់សិស្សចូលថ្នាក់បានជោគជ័យ។',
-            'data' => $studentClass->load([
-                'student',
-                'schoolClass.classType',
-                'schoolClass.classLevel',
-                'academicYear',
-            ]),
-        ], 201);
-    }
-
-    // =========================
+    // ==========================================
     // UPDATE
-    // =========================
+    // ==========================================
     public function update(Request $request, $id)
     {
         $studentClass = StudentClass::findOrFail($id);
@@ -459,9 +418,9 @@ class StudentClassController extends Controller
         ]);
     }
 
-    // =========================
+    // ==========================================
     // DESTROY
-    // =========================
+    // ==========================================
     public function destroy($id)
     {
         $studentClass = StudentClass::findOrFail($id);
@@ -474,11 +433,16 @@ class StudentClassController extends Controller
         ]);
     }
 
-    // =========================
+    // ==========================================
     // BULK CREATE
-    // =========================
+    // SHOW STUDENTS BY SELECTED SCHOOL CLASS
+    // ==========================================
+
     public function bulkCreate(Request $request)
     {
+        // ==========================================
+        // CLASS TYPES
+        // ==========================================
         $classTypes = $this->getClassTypes();
 
         $requestedCode = strtoupper(
@@ -497,49 +461,151 @@ class StudentClassController extends Controller
 
         $classTypeCode = $selectedType?->code;
 
-        $schoolClasses = SchoolClass::with([
-            'classType',
-            'classLevel',
-        ])
-            ->where('status', 1)
-            ->whereHas('classType', function ($query) use ($classTypeCode) {
-                $query->where('code', $classTypeCode)
-                    ->where('status', 1);
-            })
-            ->orderBy('class_name')
-            ->get();
+        // ==========================================
+        // SCHOOL CLASSES
+        // ==========================================
+        $schoolClasses = $this->getSchoolClasses($classTypeCode);
 
-        $activeAcademicYear = AcademicYear::where('status', 1)
-            ->orderByDesc('academic_year_id')
-            ->first();
+        // ==========================================
+        // ACTIVE ACADEMIC YEAR
+        // ==========================================
+        $activeAcademicYear = $this->getActiveAcademicYear();
 
         $selectedAcademicYearId = $request->input(
             'academic_year_id',
             $activeAcademicYear?->academic_year_id
         );
 
+        // VERIFY ACADEMIC YEAR
+        $academicYearExists = $selectedAcademicYearId
+            ? AcademicYear::where(
+                'academic_year_id',
+                $selectedAcademicYearId
+            )->exists()
+            : false;
+
+        if (! $academicYearExists) {
+            $selectedAcademicYearId = $activeAcademicYear?->academic_year_id;
+        }
+
+        // ==========================================
+        // SELECTED SCHOOL CLASS
+        // DEFAULT = FIRST CLASS (GRADE 1)
+        // ==========================================
+        $selectedSchoolClassId = $this->getSelectedSchoolClass(
+            $schoolClasses,
+            $request->input('schoolclass_id')
+        );
+
+        // ==========================================
+        // ACADEMIC YEARS
+        // ==========================================
         $academicYears = AcademicYear::orderByDesc(
             'academic_year_id'
         )->get();
 
-        $students = Student::orderBy('name_kh', 'asc')->get();
+        // ==========================================
+        // ASSIGNED STUDENTS
+        // ==========================================
+        $assignedInClassType = collect();
 
+        $assignedStudentIds = collect();
+
+        if ($classTypeCode && $selectedAcademicYearId) {
+
+            // --------------------------------------
+            // ALL STUDENTS ASSIGNED IN THIS
+            // CLASS TYPE + ACADEMIC YEAR
+            // --------------------------------------
+            $assignedInClassType = StudentClass::query()
+                ->join(
+                    'schoolclass',
+                    'student_classes.schoolclass_id',
+                    '=',
+                    'schoolclass.schoolclass_id'
+                )
+                ->join(
+                    'class_types',
+                    'schoolclass.class_type_id',
+                    '=',
+                    'class_types.class_type_id'
+                )
+                ->where(
+                    'student_classes.academic_year_id',
+                    $selectedAcademicYearId
+                )
+                ->where(
+                    'class_types.code',
+                    $classTypeCode
+                )
+                ->pluck('student_classes.student_id')
+                ->unique()
+                ->values();
+
+            // --------------------------------------
+            // STUDENTS ASSIGNED IN CURRENT
+            // SELECTED SCHOOL CLASS
+            // --------------------------------------
+            if ($selectedSchoolClassId) {
+
+                $assignedStudentIds = StudentClass::where(
+                    'academic_year_id',
+                    $selectedAcademicYearId
+                )
+                    ->where(
+                        'schoolclass_id',
+                        $selectedSchoolClassId
+                    )
+                    ->pluck('student_id')
+                    ->unique()
+                    ->values();
+            }
+        }
+
+        // ==========================================
+        // STUDENTS
+        // SHOW:
+        // 1. STUDENTS NOT YET ASSIGNED
+        // 2. STUDENTS ALREADY IN CURRENT CLASS
+        //
+        // HIDE:
+        // STUDENTS ASSIGNED TO ANOTHER CLASS
+        // OF THE SAME CLASS TYPE + YEAR
+        // ==========================================
+        $hiddenStudentIds = $assignedInClassType
+            ->diff($assignedStudentIds)
+            ->values()
+            ->all();
+
+        $students = Student::whereNotIn(
+            'id',
+            $hiddenStudentIds,
+            'and'
+        )
+            ->orderBy('name_kh', 'asc')
+            ->get();
+
+        // ==========================================
+        // RETURN VIEW
+        // ==========================================
         return view('student_classes.bulk', compact(
             'schoolClasses',
             'academicYears',
             'students',
             'classTypes',
             'classTypeCode',
-            'selectedAcademicYearId'
+            'selectedAcademicYearId',
+            'selectedSchoolClassId',
+            'assignedStudentIds'
         ));
     }
 
-    // =========================
+    // ==========================================
     // BULK STORE
-    // =========================
+    // ONE KH + ONE AR PER ACADEMIC YEAR
+    // ==========================================
     public function bulkStore(Request $request)
     {
-        // VALIDATION
         $validated = $request->validate([
             'class_type' => [
                 'required',
@@ -572,7 +638,7 @@ class StudentClassController extends Controller
             ],
         ], [
             'class_type.required' => 'សូមជ្រើសរើសប្រភេទថ្នាក់។',
-            'class_type.in' => 'ប្រភេទថ្នាក់មិនត្រឹមត្រូវទេ.',
+            'class_type.in' => 'ប្រភេទថ្នាក់មិនត្រឹមត្រូវទេ។',
 
             'academic_year_id.required' => 'សូមជ្រើសរើសឆ្នាំសិក្សា។',
             'academic_year_id.exists' => 'ឆ្នាំសិក្សាមិនត្រឹមត្រូវទេ។',
@@ -591,7 +657,10 @@ class StudentClassController extends Controller
         ]);
 
         // VERIFY ACTIVE CLASS TYPE
-        $classType = ClassType::where('code', $validated['class_type'])
+        $classType = ClassType::where(
+            'code',
+            $validated['class_type']
+        )
             ->where('status', 1)
             ->first();
 
@@ -625,20 +694,28 @@ class StudentClassController extends Controller
 
             foreach ($validated['student_ids'] as $studentId) {
 
-                // CHECK STUDENT USING PRIMARY KEY: id
                 Student::query()
                     ->lockForUpdate()
                     ->findOrFail($studentId);
 
-                // CHECK EXISTING ASSIGNMENT
-                $exists = StudentClass::where('student_id', $studentId)
+                // CHECK STUDENT + CLASS TYPE + YEAR
+                $exists = StudentClass::where(
+                    'student_id',
+                    $studentId
+                )
                     ->where(
                         'academic_year_id',
                         $validated['academic_year_id']
                     )
-                    ->whereHas('schoolClass.classType', function ($query) use ($validated) {
-                        $query->where('code', $validated['class_type']);
-                    })
+                    ->whereHas(
+                        'schoolClass.classType',
+                        function ($query) use ($validated) {
+                            $query->where(
+                                'code',
+                                $validated['class_type']
+                            );
+                        }
+                    )
                     ->exists();
 
                 if ($exists) {
@@ -647,7 +724,6 @@ class StudentClassController extends Controller
                     continue;
                 }
 
-                // CREATE STUDENT CLASS
                 StudentClass::create([
                     'student_id' => $studentId,
                     'schoolclass_id' => $validated['schoolclass_id'],
@@ -663,10 +739,9 @@ class StudentClassController extends Controller
             ];
         });
 
-        // RETURN JSON FOR AJAX
         return response()->json([
             'success' => true,
-            'message' => "ចាត់ថ្នាក់សិស្សបានជោគជ័យ! បានចាត់ {$result['created']} នាក់ និងរំលង {$result['skipped']} នាក់ ព្រោះបានចាត់ថ្នាក់រួចហើយ។",
+            'message' => "ចាត់ថ្នាក់សិស្សបានជោគជ័យ! បានចាត់ {$result['created']} នាក់ និងរំលង {$result['skipped']} នាក់ ព្រោះបានចាត់ប្រភេទថ្នាក់នេះរួចហើយក្នុងឆ្នាំសិក្សានេះ។",
             'created' => $result['created'],
             'skipped' => $result['skipped'],
         ]);

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'បន្ថែមថ្នាក់រៀន')
@@ -35,7 +34,8 @@
 
         <div class="card-body p-4">
 
-            <div id="schoolclassAlert"></div>
+            {{-- ALERT --}}
+            <div id="schoolclassAlert" class="alert alert-danger d-none"></div>
 
             <form id="schoolclassCreateForm">
 
@@ -49,14 +49,9 @@
                             ឈ្មោះថ្នាក់ <span class="text-danger">*</span>
                         </label>
 
-                        <input
-                            type="text"
-                            name="class_name"
-                            class="form-control"
-                            placeholder="ឧ. ថ្នាក់ទី ១ ក"
-                            maxlength="100"
-                            required
-                        >
+                        <input type="text" name="class_name" class="form-control" placeholder="ឧ. ថ្នាក់ទី ១ ក" maxlength="100" required>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     {{-- CLASS TYPE --}}
@@ -69,11 +64,13 @@
                             <option value="">-- ជ្រើសរើសប្រភេទថ្នាក់ --</option>
 
                             @foreach($classTypes as $type)
-                                <option value="{{ $type->class_type_id }}">
-                                    {{ $type->name }}
-                                </option>
+                            <option value="{{ $type->class_type_id }}">
+                                {{ $type->name }}
+                            </option>
                             @endforeach
                         </select>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     {{-- CLASS LEVEL --}}
@@ -86,11 +83,13 @@
                             <option value="">-- ជ្រើសរើសកម្រិតថ្នាក់ --</option>
 
                             @foreach($classLevels as $level)
-                                <option value="{{ $level->classlevel_id }}">
-                                    {{ $level->level_name_kh ?? $level->level_name }}
-                                </option>
+                            <option value="{{ $level->classlevel_id }}">
+                                {{ $level->level_name_kh ?? $level->level_name }}
+                            </option>
                             @endforeach
                         </select>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     {{-- STATUS --}}
@@ -103,6 +102,8 @@
                             <option value="1" selected>សកម្ម</option>
                             <option value="0">អសកម្ម</option>
                         </select>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                 </div>

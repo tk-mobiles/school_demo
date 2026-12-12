@@ -9,9 +9,13 @@ $(document).ready(function () {
         let data = new FormData(form);
         let button = $("#btnSave");
 
+        if (button.prop("disabled")) {
+            return;
+        }
+
         button.prop("disabled", true);
         button.html(
-            '<span class="spinner-border spinner-border-sm"></span> Saving...',
+            '<span class="spinner-border spinner-border-sm me-1"></span> Saving...',
         );
 
         clearStudentErrors();
@@ -51,9 +55,13 @@ $(document).ready(function () {
         let data = new FormData(form);
         let button = $("#btnUpdate");
 
+        if (button.prop("disabled")) {
+            return;
+        }
+
         button.prop("disabled", true);
         button.html(
-            '<span class="spinner-border spinner-border-sm"></span> Updating...',
+            '<span class="spinner-border spinner-border-sm me-1"></span> Updating...',
         );
 
         clearStudentErrors();
@@ -102,7 +110,7 @@ $(document).ready(function () {
                 text: "Only JPG, JPEG and PNG images are allowed.",
             });
 
-            this.value = "";
+            resetStudentImage();
             return;
         }
 
@@ -114,9 +122,14 @@ $(document).ready(function () {
                 text: "Image size must not exceed 2MB.",
             });
 
-            this.value = "";
+            resetStudentImage();
             return;
         }
+
+        // Update selected file name if element exists
+        $("#selectedFileName").text(
+            file.name + " (" + (file.size / 1024).toFixed(0) + " KB)",
+        );
 
         // Preview image
         let reader = new FileReader();
@@ -133,20 +146,47 @@ $(document).ready(function () {
     // RESET IMAGE PREVIEW
     // =====================
     $(document).on("click", "#btnResetImage", function () {
-        $("#image").val("");
+        resetStudentImage();
+    });
 
-        let preview = $("#imagePreview");
-        let originalImage = preview.data("original");
+    // =====================
+    // STUDENT PHOTO FALLBACK
+    // =====================
+    $("#imagePreview").on("error", function () {
+        let defaultImage = $(this).data("default");
 
-        if (originalImage) {
-            preview.attr("src", originalImage);
-            preview.removeClass("d-none");
-        } else {
-            preview.attr("src", "");
-            preview.addClass("d-none");
+        if (defaultImage) {
+            $(this).attr("src", defaultImage);
         }
     });
 });
+
+// =====================
+// RESET STUDENT IMAGE
+// =====================
+function resetStudentImage() {
+    $("#image").val("");
+
+    let preview = $("#imagePreview");
+
+    let originalImage = preview.data("original");
+    let defaultImage = preview.data("default");
+
+    if (originalImage) {
+        preview.attr("src", originalImage);
+        preview.removeClass("d-none");
+    } else if (defaultImage) {
+        preview.attr("src", defaultImage);
+        preview.removeClass("d-none");
+    } else {
+        preview.attr("src", "");
+        preview.addClass("d-none");
+    }
+
+    $("#selectedFileName")
+        .text("No file selected")
+        .attr("title", "No file selected");
+}
 
 // =====================
 // CLEAR FORM ERRORS
@@ -173,7 +213,7 @@ function showStudentErrors(xhr) {
         let errorList = $("<ul class='mb-0 ps-3'></ul>");
 
         $.each(errors, function (key, messages) {
-            messages.forEach(function (error) {
+            $.each(messages, function (index, error) {
                 errorList.append($("<li></li>").text(error));
             });
 
@@ -190,8 +230,10 @@ function showStudentErrors(xhr) {
 
             // Show inline validation message
             let feedback = input
-                .closest(".mb-3, .form-group")
-                .find(".invalid-feedback");
+                .first()
+                .closest(".mb-3, .form-group, .col-md-6, .col-md-4")
+                .find(".invalid-feedback")
+                .first();
 
             if (feedback.length) {
                 feedback.text(messages[0]);
@@ -211,7 +253,6 @@ function showStudentErrors(xhr) {
 // =====================
 // DELETE STUDENT
 // =====================
-
 function removeStudent(id, name) {
     Swal.fire({
         title: "Are you sure?",

@@ -51,8 +51,7 @@
                         <div class="photo-card-body">
 
                             <div class="photo-preview-box">
-                                <img id="imagePreview" src="{{ asset('images/student_default.png') }}" data-original="{{ asset('images/student_default.png') }}" alt="Student Photo" onerror="this.onerror=null; this.src='{{ asset('images/student_default.png') }}';">
-                            </div>
+                                <img id="imagePreview" src="{{ asset('images/student_default.png') }}" data-original="{{ asset('images/student_default.png') }}" data-default="{{ asset('images/student_default.png') }}" alt="Student Photo"> </div>
 
                             {{-- Hidden File Input --}}
                             <input type="file" name="image" id="image" class="d-none" accept="image/jpeg,image/png,image/jpg">
@@ -172,6 +171,7 @@
                                         {{ $type->name }}
                                     </option>
                                     @endforeach
+
                                 </select>
                             </div>
 
@@ -189,6 +189,7 @@
                                         {{ $stay->name }}
                                     </option>
                                     @endforeach
+
                                 </select>
                             </div>
 
@@ -576,6 +577,11 @@
         background: #075fce;
     }
 
+    .btn-save:disabled {
+        opacity: .7;
+        cursor: not-allowed;
+    }
+
     /* Tablet */
     @media (max-width: 991.98px) {
         .student-main-layout {
@@ -641,7 +647,7 @@
 
 
 {{-- ================================================= --}}
-{{-- SCRIPTS --}}
+{{-- SCRIPTS - JQUERY ONLY --}}
 {{-- ================================================= --}}
 
 @push('scripts')
@@ -655,31 +661,154 @@
 <script src="{{ asset('js/cud/student_cud.js') }}"></script>
 
 <script>
-    // Show selected file name and size
-    document.getElementById('image').addEventListener('change', function() {
+    $(document).ready(function() {
 
-        const file = this.files[0];
-        const fileNameElement = document.getElementById('selectedFileName');
+        // =========================
+        // IMAGE CONFIGURATION
+        // =========================
+        const defaultImage = $('#imagePreview').attr('data-original');
 
-        if (file) {
-            const sizeKB = (file.size / 1024).toFixed(0);
+        const maxFileSize = 2 * 1024 * 1024;
 
-            fileNameElement.textContent = `${file.name} (${sizeKB} KB)`;
-            fileNameElement.title = file.name;
-        } else {
-            fileNameElement.textContent = 'No file selected';
-            fileNameElement.title = 'No file selected';
+        const allowedTypes = [
+            'image/jpeg'
+            , 'image/png'
+        ];
+
+
+        // =========================
+        // SHOW FILE INFORMATION
+        // =========================
+        function resetImage() {
+
+            $('#image').val('');
+
+            $('#imagePreview').attr('src', defaultImage);
+
+            $('#selectedFileName')
+                .text('No file selected')
+                .attr('title', 'No file selected');
+
+            $('#studentFormErrors')
+                .addClass('d-none')
+                .empty();
         }
 
-    });
 
-    // Reset selected file information
-    document.getElementById('btnResetImage').addEventListener('click', function() {
+        // =========================
+        // IMAGE PREVIEW
+        // =========================
+        $('#image').on('change', function() {
 
-        const fileNameElement = document.getElementById('selectedFileName');
+            const file = this.files[0];
 
-        fileNameElement.textContent = 'No file selected';
-        fileNameElement.title = 'No file selected';
+            if (!file) {
+                resetImage();
+                return;
+            }
+
+            // Check image type
+            if ($.inArray(file.type, allowedTypes) === -1) {
+
+                $('#studentFormErrors')
+                    .removeClass('d-none')
+                    .html('<strong>Invalid image format.</strong> Please select JPG, JPEG or PNG.');
+
+                resetImage();
+
+                return;
+            }
+
+            // Check image size
+            if (file.size > maxFileSize) {
+
+                $('#studentFormErrors')
+                    .removeClass('d-none')
+                    .html('<strong>Image is too large.</strong> Maximum image size is 2MB.');
+
+                resetImage();
+
+                return;
+            }
+
+            // Hide previous errors
+            $('#studentFormErrors')
+                .addClass('d-none')
+                .empty();
+
+            // Show file name and size
+            const sizeKB = (file.size / 1024).toFixed(0);
+
+            $('#selectedFileName')
+                .text(file.name + ' (' + sizeKB + ' KB)')
+                .attr('title', file.name);
+
+            // Preview image using jQuery
+            const reader = new FileReader();
+
+            $(reader).on('load', function(event) {
+                $('#imagePreview').attr('src', event.target.result);
+            });
+
+            reader.readAsDataURL(file);
+        });
+
+
+        // =========================
+        // REMOVE SELECTED IMAGE
+        // =========================
+        $('#btnResetImage').on('click', function() {
+
+            resetImage();
+
+        });
+
+
+        // =========================
+        // IMAGE LOAD ERROR
+        // =========================
+        $('#imagePreview').on('error', function() {
+
+            $(this).attr('src', defaultImage);
+
+        });
+
+
+        // =========================
+        // FORM SUBMIT VALIDATION
+        // =========================
+        $('#studentCreateForm').on('submit', function(event) {
+
+            const fileInput = $('#image')[0];
+
+            if (fileInput.files.length > 0) {
+
+                const file = fileInput.files[0];
+
+                if ($.inArray(file.type, allowedTypes) === -1) {
+
+                    event.preventDefault();
+
+                    $('#studentFormErrors')
+                        .removeClass('d-none')
+                        .html('Please select a JPG, JPEG or PNG image.');
+
+                    return false;
+                }
+
+                if (file.size > maxFileSize) {
+
+                    event.preventDefault();
+
+                    $('#studentFormErrors')
+                        .removeClass('d-none')
+                        .html('Image size must not exceed 2MB.');
+
+                    return false;
+                }
+            }
+
+        });
 
     });
 

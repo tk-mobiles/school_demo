@@ -214,10 +214,9 @@
                                 </a>
 
                                 {{-- DELETE --}}
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeSchoolClass({{ $schoolClass->schoolclass_id }})" title="លុប">
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete-schoolclass" data-id="{{ $schoolClass->schoolclass_id }}" data-name="{{ $schoolClass->class_name }}" title="លុប">
 
                                     <i class="bi bi-trash"></i>
-
                                 </button>
 
                             </td>

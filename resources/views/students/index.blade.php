@@ -275,7 +275,7 @@
 
                                     <button type="button" class="btn btn-danger btn-sm" onclick="removeStudent({{ $student->id }}, @js($student->name_kh))" title="Delete">
                                         <i class="bi bi-trash"></i>
-                                        </button>
+                                    </button>
 
                                 </div>
                             </td>

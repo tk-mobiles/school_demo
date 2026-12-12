@@ -1,5 +1,9 @@
 const STUDENTCLASS_API_URL = "/api/student-class";
 
+// ==========================================
+// HEADERS
+// ==========================================
+
 function getStudentClassHeaders() {
     return {
         Accept: "application/json",
@@ -10,10 +14,12 @@ function getStudentClassHeaders() {
 // ==========================================
 // GET ALL
 // ==========================================
-function getStudentClasses() {
+
+function getStudentClasses(params = {}) {
     return $.ajax({
         url: STUDENTCLASS_API_URL,
         method: "GET",
+        data: params,
         dataType: "json",
         headers: getStudentClassHeaders(),
     });
@@ -22,6 +28,7 @@ function getStudentClasses() {
 // ==========================================
 // GET ONE
 // ==========================================
+
 function getStudentClass(id) {
     return $.ajax({
         url: STUDENTCLASS_API_URL + "/" + id,
@@ -34,7 +41,8 @@ function getStudentClass(id) {
 // ==========================================
 // CREATE
 // ==========================================
-function storeStudentClass(data) {
+
+function createStudentClass(data) {
     return $.ajax({
         url: STUDENTCLASS_API_URL,
         method: "POST",
@@ -49,7 +57,9 @@ function storeStudentClass(data) {
 // ==========================================
 // UPDATE
 // ==========================================
+
 function updateStudentClass(id, data) {
+    data.delete("_method");
     data.append("_method", "PUT");
 
     return $.ajax({
@@ -66,6 +76,7 @@ function updateStudentClass(id, data) {
 // ==========================================
 // DELETE
 // ==========================================
+
 function deleteStudentClass(id) {
     return $.ajax({
         url: STUDENTCLASS_API_URL + "/" + id,
@@ -78,6 +89,7 @@ function deleteStudentClass(id) {
 // ==========================================
 // BULK ASSIGN
 // ==========================================
+
 function storeBulkStudentClass(data) {
     return $.ajax({
         url: STUDENTCLASS_API_URL + "/bulk",

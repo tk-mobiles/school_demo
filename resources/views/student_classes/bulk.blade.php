@@ -1,178 +1,29 @@
 @extends('layouts.app')
 
-@section('title', 'ចាត់សិស្សច្រើនចូលថ្នាក់')
-
-@push('styles')
-<style>
-    .bulk-page {
-        color: #344767;
-    }
-
-    .bulk-page .page-title {
-        font-weight: 700;
-        color: #344767;
-    }
-
-    .bulk-page .page-subtitle {
-        color: #8392a5;
-        font-size: 14px;
-    }
-
-    .bulk-page .form-card,
-    .bulk-page .student-card {
-        border: 0;
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    .bulk-page .form-label {
-        font-weight: 600;
-        color: #344767;
-        font-size: 14px;
-    }
-
-    .bulk-page .form-control,
-    .bulk-page .form-select {
-        min-height: 42px;
-        border-radius: 8px;
-        font-size: 14px;
-    }
-
-    .bulk-page .student-list {
-        max-height: 520px;
-        overflow-y: auto;
-    }
-
-    .bulk-page .student-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 16px;
-        border-bottom: 1px solid #edf0f5;
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .bulk-page .student-item:last-child {
-        border-bottom: 0;
-    }
-
-    .bulk-page .student-item:hover {
-        background: #f8faff;
-    }
-
-    .bulk-page .student-item.selected {
-        background: #f0f5ff;
-    }
-
-    .bulk-page .student-checkbox {
-        width: 17px;
-        height: 17px;
-        flex-shrink: 0;
-        cursor: pointer;
-    }
-
-    .bulk-page .student-photo {
-        width: 45px;
-        height: 55px;
-        object-fit: contain;
-        border-radius: 6px;
-        border: 1px solid #e5e7eb;
-        background: #fff;
-        flex-shrink: 0;
-    }
-
-    .bulk-page .student-info {
-        min-width: 0;
-        flex: 1;
-    }
-
-    .bulk-page .student-name {
-        font-size: 14px;
-        font-weight: 600;
-        color: #344767;
-        overflow-wrap: anywhere;
-    }
-
-    .bulk-page .student-code {
-        color: #8392a5;
-        font-size: 12px;
-    }
-
-    .bulk-page .selected-count {
-        background: #e8f0ff;
-        color: #2563eb;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .bulk-page .student-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .bulk-page .empty-students {
-        padding: 45px 15px;
-        text-align: center;
-        color: #8392a5;
-    }
-
-    .bulk-page .empty-students i {
-        font-size: 40px;
-    }
-
-    .bulk-page .required {
-        color: #dc3545;
-    }
-
-    @media (max-width: 768px) {
-        .bulk-page .page-header {
-            align-items: flex-start !important;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .bulk-page .page-header .btn {
-            width: 100%;
-        }
-
-        .bulk-page .student-list {
-            max-height: 450px;
-        }
-    }
-
-</style>
-@endpush
-
+@section('title', 'ចាត់ថ្នាក់សិស្សជាក្រុម')
 
 @section('content')
 
-<div class="container-fluid py-4 bulk-page">
+<div class="container-fluid bulk-page py-4">
 
     {{-- PAGE HEADER --}}
-    <div class="d-flex justify-content-between align-items-center mb-4 page-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
         <div>
-            <h3 class="page-title mb-1">
+            <h3 class="fw-bold mb-1">
                 <i class="bi bi-people-fill text-primary me-2"></i>
-                ចាត់សិស្សច្រើនចូលថ្នាក់
+                ចាត់ថ្នាក់សិស្សជាក្រុម
             </h3>
 
-            <p class="page-subtitle mb-0">
-                ជ្រើសរើសសិស្សច្រើននាក់ ដើម្បីចាត់ចូល
-                {{ $classTypeCode === 'KH' ? 'ថ្នាក់ខ្មែរ' : 'ថ្នាក់អារ៉ាប់' }}
-                ក្នុងពេលតែមួយ។
+            <p class="text-muted mb-0">
+                ជ្រើសរើសសិស្សដើម្បីចាត់ចូលថ្នាក់តាមឆ្នាំសិក្សា
             </p>
         </div>
 
         <a href="{{ route('studentclass.index', [
             'class_type' => $classTypeCode,
-            'academic_year_id' => $selectedAcademicYearId
+            'academic_year_id' => $selectedAcademicYearId,
+            'schoolclass_id' => $selectedSchoolClassId
         ]) }}" class="btn btn-outline-secondary">
 
             <i class="bi bi-arrow-left me-1"></i>
@@ -183,75 +34,50 @@
     </div>
 
 
-    {{-- VALIDATION ERRORS --}}
-    @if ($errors->any())
-    <div class="alert alert-danger">
-        <div class="fw-bold mb-2">
-            សូមពិនិត្យព័ត៌មានខាងក្រោម៖
-        </div>
+    {{-- FILTER FORM --}}
+    <form action="{{ route('studentclass.bulkCreate') }}" method="GET" id="bulkFilterForm">
 
-        <ul class="mb-0">
-            @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-    @endif
-
-
-    {{-- BULK FORM --}}
-    <form action="{{ route('studentclass.bulkStore') }}" method="POST" id="bulkStudentForm">
-
-        @csrf
-
-        {{-- CLASS TYPE --}}
         <input type="hidden" name="class_type" value="{{ $classTypeCode }}">
 
+        <div class="card border-0 shadow-sm mb-4">
 
-        {{-- CLASS AND ACADEMIC YEAR --}}
-        <div class="card form-card mb-4">
-
-            <div class="card-header bg-white border-0 pt-4 px-4">
-
-                <h5 class="fw-bold mb-1">
-                    <i class="bi bi-gear-fill text-primary me-2"></i>
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-funnel me-2"></i>
                     ព័ត៌មានការចាត់ថ្នាក់
                 </h5>
-
-                <small class="text-muted">
-                    ជ្រើសរើសឆ្នាំសិក្សា និងថ្នាក់ដែលត្រូវចាត់សិស្សចូល
-                </small>
-
             </div>
 
-
-            <div class="card-body px-4 pb-4">
+            <div class="card-body">
 
                 <div class="row g-3">
 
-                    {{-- ACADEMIC YEAR --}}
-                    <div class="col-lg-6 col-md-6">
+                    {{-- CLASS TYPE --}}
+                    <div class="col-md-4">
 
-                        <label for="academicYear" class="form-label">
-                            <i class="bi bi-calendar3 me-1 text-primary"></i>
-                            ឆ្នាំសិក្សា
-                            <span class="required">*</span>
+                        <label class="form-label fw-semibold">
+                            ប្រភេទថ្នាក់
                         </label>
 
-                        <select name="academic_year_id" id="academicYear" class="form-select" required>
+                        <input type="text" class="form-control bg-light" value="{{ $classTypes->firstWhere('code', $classTypeCode)?->name ?? $classTypeCode }}" readonly>
 
-                            <option value="">
-                                -- ជ្រើសរើសឆ្នាំសិក្សា --
-                            </option>
+                    </div>
 
-                            @foreach($academicYears as $year)
 
-                            <option value="{{ $year->academic_year_id }}" {{ old('academic_year_id', $selectedAcademicYearId) == $year->academic_year_id ? 'selected' : '' }}>
+                    {{-- ACADEMIC YEAR --}}
+                    <div class="col-md-4">
+
+                        <label for="academic_year_id" class="form-label fw-semibold">
+                            ឆ្នាំសិក្សា
+                        </label>
+
+                        <select name="academic_year_id" id="academic_year_id" class="form-select" required>
+
+                            @foreach ($academicYears as $year)
+
+                            <option value="{{ $year->academic_year_id }}" {{ (string) $selectedAcademicYearId === (string) $year->academic_year_id ? 'selected' : '' }}>
+
                                 {{ $year->year_name }}
-
-                                @if($year->status == 1)
-                                (ឆ្នាំសកម្ម)
-                                @endif
 
                             </option>
 
@@ -263,34 +89,23 @@
 
 
                     {{-- SCHOOL CLASS --}}
-                    <div class="col-lg-6 col-md-6">
+                    <div class="col-md-4">
 
-                        <label for="schoolClass" class="form-label">
-
-                            <i class="bi bi-book-fill me-1 text-primary"></i>
-
-                            {{ $classTypeCode === 'KH' ? 'ថ្នាក់ខ្មែរ' : 'ថ្នាក់អារ៉ាប់' }}
-
-                            <span class="required">*</span>
-
+                        <label for="schoolclass_id" class="form-label fw-semibold">
+                            ថ្នាក់រៀន
                         </label>
 
-                        <select name="schoolclass_id" id="schoolClass" class="form-select" required>
+                        <select name="schoolclass_id" id="schoolclass_id" class="form-select" required>
 
-                            <option value="">
-                                -- ជ្រើសរើសថ្នាក់ --
-                            </option>
+                            @foreach ($schoolClasses as $schoolClass)
 
-                            @foreach($schoolClasses as $class)
+                            <option value="{{ $schoolClass->schoolclass_id }}" {{ (string) $selectedSchoolClassId === (string) $schoolClass->schoolclass_id ? 'selected' : '' }}>
 
-                            <option value="{{ $class->schoolclass_id }}" {{ old('schoolclass_id') == $class->schoolclass_id ? 'selected' : '' }}>
+                                {{ $schoolClass->class_name }}
 
-                                {{ $class->class_name }}
-
-                                @if($class->classLevel)
-                                -
-                                {{ $class->classLevel->level_name_kh
-                                            ?? $class->classLevel->level_name
+                                @if ($schoolClass->classLevel)
+                                - {{ $schoolClass->classLevel->level_name_kh
+                                            ?? $schoolClass->classLevel->level_name
                                             ?? '' }}
                                 @endif
 
@@ -300,14 +115,6 @@
 
                         </select>
 
-                        @if($schoolClasses->isEmpty())
-
-                        <small class="text-danger d-block mt-2">
-                            មិនមានថ្នាក់សកម្មសម្រាប់ប្រភេទនេះទេ។
-                        </small>
-
-                        @endif
-
                     </div>
 
                 </div>
@@ -316,52 +123,78 @@
 
         </div>
 
+    </form>
 
-        {{-- STUDENT SELECTION --}}
-        <div class="card student-card">
 
-            {{-- STUDENT HEADER --}}
-            <div class="card-header bg-white border-0 pt-4 px-4">
+    {{-- BULK FORM --}}
+    <form id="bulkStudentForm" action="{{ route('studentclass.bulkStore') }}" method="POST">
 
-                <div class="student-toolbar">
+        @csrf
+
+        <input type="hidden" name="class_type" value="{{ $classTypeCode }}">
+
+        <input type="hidden" name="academic_year_id" value="{{ $selectedAcademicYearId }}">
+
+        <input type="hidden" name="schoolclass_id" value="{{ $selectedSchoolClassId }}">
+
+
+        {{-- STUDENT LIST CARD --}}
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white py-3">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
                     <div>
-
                         <h5 class="fw-bold mb-1">
-                            <i class="bi bi-person-check-fill text-primary me-2"></i>
-                            ជ្រើសរើសសិស្ស
+                            <i class="bi bi-person-lines-fill me-2"></i>
+                            បញ្ជីសិស្ស
                         </h5>
 
                         <small class="text-muted">
-                            ជ្រើសរើសសិស្សម្នាក់ ឬច្រើននាក់
+                            ជ្រើសរើសសិស្សដែលមិនទាន់បានចាត់ថ្នាក់
                         </small>
-
                     </div>
 
-                    <span class="selected-count">
+                    <div class="d-flex flex-wrap gap-2">
 
-                        បានជ្រើសរើស
-                        <span id="selectedCount">0</span>
-                        នាក់
+                        <span class="badge bg-primary fs-6">
+                            បានជ្រើសរើស:
+                            <span id="selectedCount">0</span>
+                        </span>
 
-                    </span>
+                        <span class="badge bg-success fs-6">
+                            មិនទាន់ចាត់ថ្នាក់:
+                            <span id="unassignedCount">
+                                {{ $students->count() - $assignedStudentIds->count() }}
+                            </span>
+                        </span>
+
+                        <span class="badge bg-secondary fs-6">
+                            បានចាត់ថ្នាក់រួច:
+                            <span id="assignedCount">
+                                {{ $assignedStudentIds->count() }}
+                            </span>
+                        </span>
+
+                    </div>
 
                 </div>
 
             </div>
 
 
-            {{-- SEARCH AND SELECT ALL --}}
-            <div class="card-body px-4 pb-3">
+            <div class="card-body">
 
-                <div class="row g-3 align-items-center">
+                {{-- SEARCH AND ACTIONS --}}
+                <div class="row g-3 mb-3">
 
-                    <div class="col-md-7">
+                    <div class="col-md-6">
 
                         <div class="input-group">
 
                             <span class="input-group-text bg-white">
-                                <i class="bi bi-search text-muted"></i>
+                                <i class="bi bi-search"></i>
                             </span>
 
                             <input type="text" id="studentSearch" class="form-control" placeholder="ស្វែងរកតាមលេខកូដ ឬឈ្មោះសិស្ស...">
@@ -371,21 +204,21 @@
                     </div>
 
 
-                    <div class="col-md-5">
+                    <div class="col-md-6">
 
-                        <div class="d-flex gap-2">
+                        <div class="d-flex justify-content-md-end gap-2">
 
-                            <button type="button" id="selectAllBtn" class="btn btn-outline-primary btn-sm">
+                            <button type="button" id="selectAllBtn" class="btn btn-outline-primary">
 
-                                <i class="bi bi-check-all me-1"></i>
+                                <i class="bi bi-check2-square me-1"></i>
                                 ជ្រើសរើសទាំងអស់
 
                             </button>
 
-                            <button type="button" id="unselectAllBtn" class="btn btn-outline-secondary btn-sm">
+                            <button type="button" id="unselectAllBtn" class="btn btn-outline-secondary">
 
-                                <i class="bi bi-x-circle me-1"></i>
-                                ដកជម្រើសទាំងអស់
+                                <i class="bi bi-square me-1"></i>
+                                ដោះជ្រើសទាំងអស់
 
                             </button>
 
@@ -395,116 +228,122 @@
 
                 </div>
 
-            </div>
+
+                {{-- STUDENT LIST --}}
+                <div id="studentList" class="student-list">
+
+                    @php
+                    $sortedStudents = $students
+                    ->sortBy(function ($student) use ($assignedStudentIds) {
+                    return $assignedStudentIds->contains($student->id) ? 1 : 0;
+                    })
+                    ->values();
+                    @endphp
+
+                    @forelse ($sortedStudents as $student)
+
+                    @php
+                    $isAssigned = $assignedStudentIds->contains($student->id);
+                    @endphp
+
+                    <div class="student-item {{ $isAssigned ? 'already-assigned' : '' }}" data-search="{{ strtolower(
+                                ($student->student_code ?? '') . ' ' .
+                                ($student->name_kh ?? '') . ' ' .
+                                ($student->name_arab ?? '')
+                             ) }}">
+
+                        <label class="student-card">
+
+                            <div class="student-checkbox">
+
+                                <input type="checkbox" class="form-check-input student-checkbox-input" name="student_ids[]" value="{{ $student->id }}" {{ $isAssigned ? 'disabled' : '' }}>
+
+                            </div>
 
 
-            {{-- STUDENT LIST --}}
-            <div class="student-list" id="studentList">
+                            <div class="student-information">
 
-                @forelse($students as $student)
+                                <div class="student-name">
+                                    {{ $student->name_kh ?? '-' }}
+                                </div>
 
-                <label class="student-item" data-search="{{ strtolower(
-                            ($student->student_code ?? '') . ' ' .
-                            ($student->name_kh ?? '') . ' ' .
-                            ($student->name_arab ?? '')
-                        ) }}">
+                                <div class="student-meta">
+
+                                    <span>
+                                        <i class="bi bi-person-badge me-1"></i>
+                                        {{ $student->student_code ?? '-' }}
+                                    </span>
+
+                                    @if ($student->name_arab)
+                                    <span class="ms-2">
+                                        {{ $student->name_arab }}
+                                    </span>
+                                    @endif
+
+                                </div>
+
+                            </div>
 
 
-                    <input type="checkbox" class="form-check-input student-checkbox" name="student_ids[]" value="{{ $student->id }}" {{ in_array($student->id, old('student_ids', [])) ? 'checked' : '' }}>
+                            <div class="student-status">
 
-                    {{-- STUDENT PHOTO --}}
-                    <img src="{{ $student->image
-                                ? \Illuminate\Support\Facades\Storage::url($student->image)
-                                : asset('images/student_default.png') }}" alt="Student" class="student-photo" onerror="this.onerror=null;this.src='{{ asset('images/student_default.png') }}';">
+                                @if ($isAssigned)
 
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    បានចាត់ថ្នាក់រួច
+                                </span>
 
-                    {{-- STUDENT INFORMATION --}}
-                    <div class="student-info">
+                                @else
 
-                        <div class="student-name">
-                            {{ $student->name_kh ?? '-' }}
-                        </div>
+                                <span class="badge bg-success">
+                                    មិនទាន់ចាត់ថ្នាក់
+                                </span>
 
-                        @if(!empty($student->name_arab))
+                                @endif
 
-                        <div class="text-muted small">
-                            {{ $student->name_arab }}
-                        </div>
+                            </div>
 
-                        @endif
-
-                        <div class="student-code">
-                            {{ $student->student_code ?? '-' }}
-                        </div>
+                        </label>
 
                     </div>
 
-                    <i class="bi bi-person-check text-primary"></i>
+                    @empty
 
-                </label>
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-people display-4 d-block mb-3"></i>
+                        មិនទាន់មានទិន្នន័យសិស្សទេ។
+                    </div>
 
-                @empty
-
-                <div class="empty-students">
-
-                    <i class="bi bi-people"></i>
-
-                    <p class="mt-2 mb-0">
-                        មិនមានទិន្នន័យសិស្សទេ។
-                    </p>
+                    @endforelse
 
                 </div>
 
-                @endforelse
 
+                {{-- NO SEARCH RESULT --}}
+                <div id="noSearchResult" class="text-center text-muted py-5 d-none">
 
-                <div class="empty-students d-none" id="noSearchResult">
-
-                    <i class="bi bi-search"></i>
-
-                    <p class="mt-2 mb-0">
-                        រកមិនឃើញសិស្សដែលត្រូវនឹងការស្វែងរកទេ។
-                    </p>
+                    <i class="bi bi-search display-5 d-block mb-2"></i>
+                    មិនមានសិស្សដែលត្រូវនឹងការស្វែងរកទេ។
 
                 </div>
 
-            </div>
 
-
-            {{-- FOOTER --}}
-            <div class="card-footer bg-white border-0 px-4 py-3">
-
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                {{-- FOOTER --}}
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4 pt-3 border-top">
 
                     <div class="text-muted small">
-
                         <i class="bi bi-info-circle me-1"></i>
-
-                        សិស្សដែលបានចាត់ចូល
-                        {{ $classTypeCode === 'KH' ? 'ថ្នាក់ខ្មែរ' : 'ថ្នាក់អារ៉ាប់' }}
-                        រួចហើយក្នុងឆ្នាំសិក្សានេះ នឹងត្រូវបានរំលងដោយស្វ័យប្រវត្តិ។
-
+                        សិស្សដែលបានចាត់ថ្នាក់រួចក្នុងប្រភេទថ្នាក់ និងឆ្នាំសិក្សានេះ
+                        មិនអាចជ្រើសរើសម្ដងទៀតបានទេ។
                     </div>
 
+                    <button type="submit" id="btnBulkAssign" class="btn btn-primary px-4">
 
-                    <div class="d-flex gap-2">
+                        <i class="bi bi-person-plus-fill me-1"></i>
+                        ចាត់ថ្នាក់សិស្សដែលបានជ្រើសរើស
 
-                        <a href="{{ route('studentclass.index', [
-                                'class_type' => $classTypeCode,
-                                'academic_year_id' => $selectedAcademicYearId
-                            ]) }}" class="btn btn-light">
-                            បោះបង់
-                        </a>
-
-
-                        <button type="submit" id="saveAllBtn" class="btn btn-primary" {{ $schoolClasses->isEmpty() || $students->isEmpty() ? 'disabled' : '' }}>
-
-                            <i class="bi bi-save me-1"></i>
-                            រក្សាទុកការចាត់ថ្នាក់
-
-                        </button>
-
-                    </div>
+                    </button>
 
                 </div>
 
@@ -519,107 +358,224 @@
 @endsection
 
 
-{{-- JAVASCRIPT --}}
+@push('styles')
+
+<style>
+    .bulk-page {
+        min-height: 100vh;
+    }
+
+    .student-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .student-item {
+        width: 100%;
+    }
+
+    .student-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        transition: all .2s ease;
+        margin-bottom: 0;
+    }
+
+    .student-card:hover {
+        border-color: #4e73df;
+        background: #f8faff;
+    }
+
+    .student-checkbox {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .student-checkbox-input {
+        width: 19px;
+        height: 19px;
+        cursor: pointer;
+    }
+
+    .student-information {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .student-name {
+        font-weight: 600;
+        font-size: 15px;
+        color: #343a40;
+        margin-bottom: 4px;
+    }
+
+    .student-meta {
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .student-status {
+        white-space: nowrap;
+    }
+
+    .student-item.selected .student-card {
+        border-color: #4e73df;
+        background: #f0f4ff;
+    }
+
+    .student-item.already-assigned .student-card {
+        background: #f8f9fa;
+        cursor: not-allowed;
+        opacity: .75;
+    }
+
+    .student-item.already-assigned .student-checkbox-input {
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 576px) {
+
+        .student-card {
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .student-status .badge {
+            font-size: 10px;
+        }
+
+        .student-name {
+            font-size: 14px;
+        }
+
+        .student-meta {
+            font-size: 11px;
+        }
+
+    }
+
+</style>
+
+@endpush
+
+
 @push('scripts')
 
 <script src="{{ asset('js/api/studentclass_api.js') }}"></script>
 <script src="{{ asset('js/cud/studentclass_cud.js') }}"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    $(document).ready(function() {
 
-        const searchInput = document.getElementById('studentSearch');
-
-        const studentItems = Array.from(
-            document.querySelectorAll('.student-item')
-        );
-
-        const checkboxes = Array.from(
-            document.querySelectorAll('.student-checkbox')
-        );
-
-        const selectedCount = document.getElementById('selectedCount');
-        const selectAllBtn = document.getElementById('selectAllBtn');
-        const unselectAllBtn = document.getElementById('unselectAllBtn');
-        const noSearchResult = document.getElementById('noSearchResult');
-
-
+        // ==========================================
         // UPDATE SELECTED COUNT
+        // ==========================================
+
         function updateSelectedCount() {
 
-            const count = checkboxes.filter(function(checkbox) {
-                return checkbox.checked;
-            }).length;
+            var selectedCount = $(
+                '#studentList input[name="student_ids[]"]:checked:not(:disabled)'
+            ).length;
 
-            selectedCount.textContent = count;
+            $('#selectedCount').text(selectedCount);
 
-            checkboxes.forEach(function(checkbox) {
+            $('.student-item').each(function() {
 
-                const item = checkbox.closest('.student-item');
+                var checkbox = $(this).find(
+                    'input[name="student_ids[]"]'
+                );
 
-                if (item) {
-                    item.classList.toggle('selected', checkbox.checked);
-                }
+                $(this).toggleClass(
+                    'selected'
+                    , checkbox.is(':checked')
+                );
 
             });
+
         }
 
 
+        // ==========================================
+        // UPDATE FILTER FORM
+        // ==========================================
+
+        $('#academic_year_id, #schoolclass_id').on('change', function() {
+
+            $('#bulkFilterForm').trigger('submit');
+
+        });
+
+
+        // ==========================================
         // CHECKBOX CHANGE
-        checkboxes.forEach(function(checkbox) {
+        // ==========================================
 
-            checkbox.addEventListener('change', updateSelectedCount);
+        $('#studentList').on(
+            'change'
+            , 'input[name="student_ids[]"]'
+            , function() {
 
-        });
+                updateSelectedCount();
 
-
-        // SELECT ALL VISIBLE
-        selectAllBtn.addEventListener('click', function() {
-
-            studentItems.forEach(function(item) {
-
-                if (item.style.display !== 'none') {
-
-                    const checkbox = item.querySelector('.student-checkbox');
-
-                    if (checkbox) {
-                        checkbox.checked = true;
-                    }
-
-                }
-
-            });
-
-            updateSelectedCount();
-
-        });
+            }
+        );
 
 
-        // UNSELECT ALL
-        unselectAllBtn.addEventListener('click', function() {
+        // ==========================================
+        // SELECT ALL VISIBLE STUDENTS
+        // ==========================================
 
-            checkboxes.forEach(function(checkbox) {
-                checkbox.checked = false;
-            });
+        $('#selectAllBtn').on('click', function() {
+
+            $('#studentList .student-item:visible')
+                .find('input[name="student_ids[]"]:enabled')
+                .prop('checked', true);
 
             updateSelectedCount();
 
         });
 
 
-        // SEARCH STUDENTS
-        searchInput.addEventListener('input', function() {
+        // ==========================================
+        // UNSELECT ALL STUDENTS
+        // ==========================================
 
-            const keyword = this.value.toLowerCase().trim();
+        $('#unselectAllBtn').on('click', function() {
 
-            let visibleCount = 0;
+            $('#studentList input[name="student_ids[]"]:enabled')
+                .prop('checked', false);
 
-            studentItems.forEach(function(item) {
+            updateSelectedCount();
 
-                const searchText = item.dataset.search || '';
-                const matched = searchText.includes(keyword);
+        });
 
-                item.style.display = matched ? 'flex' : 'none';
+
+        // ==========================================
+        // LIVE SEARCH
+        // ==========================================
+
+        $('#studentSearch').on('input', function() {
+
+            var searchValue = $.trim($(this).val()).toLowerCase();
+
+            var visibleCount = 0;
+
+            $('.student-item').each(function() {
+
+                var searchText = $(this).attr('data-search') || '';
+
+                var matched = searchText.indexOf(searchValue) !== -1;
+
+                $(this).toggle(matched);
 
                 if (matched) {
                     visibleCount++;
@@ -627,15 +583,18 @@
 
             });
 
-            noSearchResult.classList.toggle(
+            $('#noSearchResult').toggleClass(
                 'd-none'
-                , visibleCount > 0 || studentItems.length === 0
+                , visibleCount > 0 || $('.student-item').length === 0
             );
 
         });
 
 
-        // INITIAL COUNT
+        // ==========================================
+        // INITIALIZE
+        // ==========================================
+
         updateSelectedCount();
 
     });

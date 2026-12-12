@@ -30,10 +30,7 @@
     </div>
 
 
-    {{-- ================================================= --}}
     {{-- STUDENT INFORMATION --}}
-    {{-- ================================================= --}}
-
     <div class="card details-panel mb-3">
 
         <div class="panel-heading">
@@ -57,9 +54,9 @@
 
                         <div class="photo-preview-box">
 
-                            <img src="{{ $student->image
-                                ? asset('storage/' . $student->image)
-                                : asset('images/student_default.png') }}" alt="Student Photo" onerror="this.onerror=null; this.src='{{ asset('images/student_default.png') }}';">
+                            <img id="studentDetailPhoto" src="{{ $student->image
+                                    ? asset('storage/' . $student->image)
+                                    : asset('images/student_default.png') }}" data-default="{{ asset('images/student_default.png') }}" alt="Student Photo">
 
                         </div>
 
@@ -195,9 +192,7 @@
     </div>
 
 
-    {{-- ================================================= --}}
     {{-- CLASSROOM INFORMATION --}}
-    {{-- ================================================= --}}
 
     @php
 
@@ -222,7 +217,7 @@
         <div class="card-body">
 
             {{-- ACADEMIC YEAR SELECTOR --}}
-            <form method="GET" action="{{ route('students.show', $student->id) }}" class="academic-year-form mb-4">
+            <form method="GET" action="{{ route('students.show', $student->id) }}" class="academic-year-form mb-4" id="academicYearForm">
 
                 <div class="row align-items-end g-3">
 
@@ -233,14 +228,12 @@
                             Academic Year
                         </label>
 
-                        <select name="academic_year_id" id="academic_year_id" class="form-select" onchange="this.form.submit()">
+                        <select name="academic_year_id" id="academic_year_id" class="form-select">
 
                             @forelse($academicYears as $year)
 
                             <option value="{{ $year->academic_year_id }}" {{ (string) $selectedAcademicYearId === (string) $year->academic_year_id ? 'selected' : '' }}>
-
                                 {{ $year->year_name }}
-
                             </option>
 
                             @empty
@@ -270,7 +263,6 @@
 
                         <div class="class-card-content">
 
-                            {{-- LOGO + TITLE IN ONE ROW --}}
                             <div class="class-card-header">
 
                                 <div class="class-card-icon">
@@ -338,7 +330,6 @@
 
                         <div class="class-card-content">
 
-                            {{-- LOGO + TITLE IN ONE ROW --}}
                             <div class="class-card-header">
 
                                 <div class="class-card-icon">
@@ -404,10 +395,7 @@
     </div>
 
 
-    {{-- ================================================= --}}
     {{-- PARENT INFORMATION --}}
-    {{-- ================================================= --}}
-
     <div class="card details-panel mb-3">
 
         <div class="panel-heading">
@@ -452,10 +440,7 @@
     </div>
 
 
-    {{-- ================================================= --}}
     {{-- SYSTEM INFORMATION --}}
-    {{-- ================================================= --}}
-
     <div class="card details-panel mb-3">
 
         <div class="panel-heading">
@@ -506,10 +491,7 @@
 @endsection
 
 
-{{-- ================================================= --}}
 {{-- STYLES --}}
-{{-- ================================================= --}}
-
 @push('styles')
 
 <style>
@@ -759,7 +741,7 @@
     }
 
 
-    /* LOGO + TITLE IN ONE ROW */
+    /* LOGO + TITLE */
     .class-card-header {
         display: flex;
         align-items: center;
@@ -908,5 +890,39 @@
     }
 
 </style>
+
+@endpush
+
+
+{{-- SCRIPTS --}}
+@push('scripts')
+
+<script>
+    $(document).ready(function() {
+
+        // ==========================================
+        // ACADEMIC YEAR CHANGE
+        // ==========================================
+        $('#academic_year_id').on('change', function() {
+
+            $('#academicYearForm').trigger('submit');
+
+        });
+
+
+        // ==========================================
+        // STUDENT PHOTO FALLBACK
+        // ==========================================
+        $('#studentDetailPhoto').on('error', function() {
+
+            const defaultImage = $(this).data('default');
+
+            $(this).attr('src', defaultImage);
+
+        });
+
+    });
+
+</script>
 
 @endpush

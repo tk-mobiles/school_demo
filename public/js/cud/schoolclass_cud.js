@@ -54,9 +54,8 @@ $(document).on("submit", "#schoolclassCreateForm", function (e) {
 $(document).on("submit", "#schoolclassEditForm", function (e) {
     e.preventDefault();
 
-    const form = this;
     const id = $("#schoolclass_id").val();
-    const data = new FormData(form);
+    const data = new FormData(this);
     const button = $("#btnUpdateSchoolClass");
 
     button
@@ -102,10 +101,20 @@ $(document).on("submit", "#schoolclassEditForm", function (e) {
 // =========================
 // DELETE SCHOOL CLASS
 // =========================
-function removeSchoolClass(id) {
+
+// jQuery click event
+$(document).on("click", ".btn-delete-schoolclass", function () {
+    const id = $(this).data("id");
+    const name = $(this).data("name");
+
+    removeSchoolClass(id, name);
+});
+
+// Delete function
+function removeSchoolClass(id, name) {
     Swal.fire({
         title: "តើអ្នកចង់លុបថ្នាក់នេះមែនទេ?",
-        text: "ទិន្នន័យដែលបានលុបមិនអាចយកមកវិញបានទេ!",
+        text: "ឈ្មោះថ្នាក់៖ " + name,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",

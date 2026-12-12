@@ -2,26 +2,98 @@
 
 @section('title', 'កែប្រែការចាត់ថ្នាក់សិស្ស')
 
+@push('styles')
+<style>
+    .student-class-edit-page {
+        color: #344767;
+    }
+
+    .student-class-edit-page .page-title {
+        color: #344767;
+        font-weight: 700;
+    }
+
+    .student-class-edit-page .page-subtitle {
+        color: #8392a5;
+        font-size: 14px;
+    }
+
+    .student-class-edit-page .edit-card {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .student-class-edit-page .form-label {
+        color: #344767;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .student-class-edit-page .form-control,
+    .student-class-edit-page .form-select {
+        min-height: 43px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .student-class-edit-page .required {
+        color: #dc3545;
+    }
+
+    .student-class-edit-page .class-type-display {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        background: #e8f0ff;
+        color: #2563eb;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .student-class-edit-page .form-text {
+        font-size: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .student-class-edit-page .page-header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .student-class-edit-page .page-header .btn {
+            width: 100%;
+        }
+    }
+
+</style>
+@endpush
+
+
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4 student-class-edit-page">
 
     {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 page-header">
 
         <div>
-            <h3 class="fw-bold mb-1">
+            <h3 class="page-title mb-1">
                 <i class="bi bi-pencil-square text-primary me-2"></i>
                 កែប្រែការចាត់ថ្នាក់សិស្ស
             </h3>
 
-            <p class="text-muted mb-0">
+            <p class="page-subtitle mb-0">
                 កែប្រែព័ត៌មានសិស្ស ថ្នាក់រៀន និងឆ្នាំសិក្សា
             </p>
         </div>
 
         <a href="{{ route('studentclass.index', [
-            'class_type' => $classTypeCode
+            'class_type' => $classTypeCode,
+            'academic_year_id' => $studentClass->academic_year_id
         ]) }}" class="btn btn-outline-secondary">
 
             <i class="bi bi-arrow-left me-1"></i>
@@ -33,23 +105,40 @@
 
 
     {{-- FORM CARD --}}
-    <div class="card border-0 shadow-sm">
+    <div class="card edit-card">
 
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-white border-0 pt-4 px-4">
 
-            <h5 class="fw-bold mb-0">
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-gear-fill text-primary me-2"></i>
                 ព័ត៌មានការចាត់ថ្នាក់
             </h5>
+
+            <small class="text-muted">
+                សូមពិនិត្យព័ត៌មានមុនពេលរក្សាទុកការកែប្រែ
+            </small>
 
         </div>
 
 
-        <div class="card-body">
+        <div class="card-body px-4 pb-4">
 
-            {{-- ALERT --}}
+            {{-- AJAX ALERT --}}
             <div id="studentClassAlert"></div>
 
+            {{-- VALIDATION ERRORS --}}
+            <div id="studentClassFormErrors" class="alert alert-danger d-none">
 
+                <div class="fw-bold mb-2">
+                    សូមពិនិត្យព័ត៌មានខាងក្រោម៖
+                </div>
+
+                <ul class="mb-0" id="studentClassErrorList"></ul>
+
+            </div>
+
+
+            {{-- EDIT FORM --}}
             <form id="studentClassEditForm">
 
                 @csrf
@@ -58,12 +147,12 @@
                 <input type="hidden" id="student_class_id" name="student_class_id" value="{{ $studentClass->student_class_id }}">
 
 
-                {{-- CLASS TYPE BUTTON --}}
+                {{-- CLASS TYPE --}}
                 <div class="mb-4">
 
-                    <label class="form-label fw-semibold">
+                    <label class="form-label">
                         ប្រភេទថ្នាក់
-                        <span class="text-danger">*</span>
+                        <span class="required">*</span>
                     </label>
 
                     @php
@@ -76,13 +165,17 @@
                     @if($selectedClassType)
 
                     <div>
-                        <button type="button" class="btn btn-primary" disabled>
+                        <div class="class-type-display">
 
-                            <i class="bi bi-book me-1"></i>
+                            <i class="bi bi-book-fill"></i>
 
                             {{ $selectedClassType->name }}
 
-                        </button>
+                        </div>
+                    </div>
+
+                    <div class="form-text text-muted">
+                        ប្រភេទថ្នាក់មិនអាចប្ដូរបានទេក្នុងការកែប្រែនេះ។
                     </div>
 
                     @else
@@ -101,12 +194,13 @@
                     {{-- STUDENT --}}
                     <div class="col-md-12">
 
-                        <label class="form-label fw-semibold">
+                        <label for="student_id" class="form-label">
+                            <i class="bi bi-person-fill text-primary me-1"></i>
                             ជ្រើសរើសសិស្ស
-                            <span class="text-danger">*</span>
+                            <span class="required">*</span>
                         </label>
 
-                        <select name="student_id" class="form-select" required>
+                        <select name="student_id" id="student_id" class="form-select" required>
 
                             <option value="">
                                 -- ជ្រើសរើសសិស្ស --
@@ -129,15 +223,20 @@
 
                         </select>
 
+                        <div class="invalid-feedback"></div>
+
                     </div>
 
 
                     {{-- SCHOOL CLASS --}}
                     <div class="col-md-6">
 
-                        <label class="form-label fw-semibold">
+                        <label for="schoolclass_id" class="form-label">
+
+                            <i class="bi bi-book text-primary me-1"></i>
                             ថ្នាក់រៀន
-                            <span class="text-danger">*</span>
+                            <span class="required">*</span>
+
                         </label>
 
                         <select name="schoolclass_id" id="schoolclass_id" class="form-select" required>
@@ -166,18 +265,23 @@
 
                         </select>
 
+                        <div class="invalid-feedback"></div>
+
                     </div>
 
 
                     {{-- ACADEMIC YEAR --}}
                     <div class="col-md-6">
 
-                        <label class="form-label fw-semibold">
+                        <label for="academic_year_id" class="form-label">
+
+                            <i class="bi bi-calendar3 text-primary me-1"></i>
                             ឆ្នាំសិក្សា
-                            <span class="text-danger">*</span>
+                            <span class="required">*</span>
+
                         </label>
 
-                        <select name="academic_year_id" class="form-select" required>
+                        <select name="academic_year_id" id="academic_year_id" class="form-select" required>
 
                             <option value="">
                                 -- ជ្រើសរើសឆ្នាំសិក្សា --
@@ -189,11 +293,17 @@
 
                                 {{ $year->year_name }}
 
+                                @if($year->status == 1)
+                                (ឆ្នាំសកម្ម)
+                                @endif
+
                             </option>
 
                             @endforeach
 
                         </select>
+
+                        <div class="invalid-feedback"></div>
 
                     </div>
 
@@ -204,14 +314,16 @@
                 <div class="d-flex justify-content-end gap-2 mt-4">
 
                     <a href="{{ route('studentclass.index', [
-                        'class_type' => $classTypeCode
+                        'class_type' => $classTypeCode,
+                        'academic_year_id' => $studentClass->academic_year_id
                     ]) }}" class="btn btn-light border">
 
+                        <i class="bi bi-x-circle me-1"></i>
                         បោះបង់
 
                     </a>
 
-                    <button type="submit" id="btnUpdateStudentClass" class="btn btn-primary">
+                    <button type="submit" id="btnUpdateStudentClass" class="btn btn-primary" {{ !$selectedClassType ? 'disabled' : '' }}>
 
                         <i class="bi bi-save me-1"></i>
                         រក្សាទុកការកែប្រែ
@@ -231,12 +343,10 @@
 @endsection
 
 
+{{-- JAVASCRIPT --}}
 @push('scripts')
 
-{{-- API --}}
 <script src="{{ asset('js/api/studentclass_api.js') }}"></script>
-
-{{-- CREATE / UPDATE / DELETE --}}
 <script src="{{ asset('js/cud/studentclass_cud.js') }}"></script>
 
 @endpush

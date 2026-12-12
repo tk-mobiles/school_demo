@@ -1,4 +1,3 @@
-
 const API_URL = "/api/students";
 
 // =========================
@@ -6,9 +5,8 @@ const API_URL = "/api/students";
 // =========================
 
 function getCsrfToken() {
-    return $('meta[name="csrf-token"]').attr('content');
+    return $('meta[name="csrf-token"]').attr("content");
 }
-
 
 // =========================
 // COMMON AJAX HEADERS
@@ -17,10 +15,9 @@ function getCsrfToken() {
 function getHeaders() {
     return {
         "X-CSRF-TOKEN": getCsrfToken(),
-        "Accept": "application/json"
+        Accept: "application/json",
     };
 }
-
 
 // =========================
 // GET ALL STUDENTS
@@ -31,10 +28,9 @@ function getStudents() {
         url: API_URL,
         method: "GET",
         dataType: "json",
-        headers: getHeaders()
+        headers: getHeaders(),
     });
 }
-
 
 // =========================
 // GET STUDENT BY ID
@@ -45,10 +41,9 @@ function getStudent(id) {
         url: API_URL + "/" + id,
         method: "GET",
         dataType: "json",
-        headers: getHeaders()
+        headers: getHeaders(),
     });
 }
-
 
 // =========================
 // CREATE STUDENT
@@ -62,16 +57,17 @@ function storeStudent(data) {
         processData: false,
         contentType: false,
         dataType: "json",
-        headers: getHeaders()
+        headers: getHeaders(),
     });
 }
-
 
 // =========================
 // UPDATE STUDENT
 // =========================
 
 function updateStudent(id, data) {
+    // Remove previous method spoofing if exists
+    data.delete("_method");
 
     // Laravel Method Spoofing
     data.append("_method", "PUT");
@@ -83,10 +79,9 @@ function updateStudent(id, data) {
         processData: false,
         contentType: false,
         dataType: "json",
-        headers: getHeaders()
+        headers: getHeaders(),
     });
 }
-
 
 // =========================
 // DELETE STUDENT
@@ -97,6 +92,6 @@ function deleteStudent(id) {
         url: API_URL + "/" + id,
         method: "DELETE",
         dataType: "json",
-        headers: getHeaders()
+        headers: getHeaders(),
     });
 }

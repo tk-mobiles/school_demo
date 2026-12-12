@@ -13,6 +13,7 @@
                 <i class="bi bi-pencil-square text-primary me-2"></i>
                 កែប្រែព័ត៌មានថ្នាក់រៀន
             </h3>
+
             <small class="text-muted">
                 កែប្រែព័ត៌មានថ្នាក់រៀនដែលមានស្រាប់
             </small>
@@ -36,7 +37,8 @@
 
         <div class="card-body p-4">
 
-            <div id="schoolclassAlert"></div>
+            {{-- ALERT --}}
+            <div id="schoolclassAlert" class="alert alert-danger d-none"></div>
 
             <form id="schoolclassEditForm">
 
@@ -54,6 +56,8 @@
                         </label>
 
                         <input type="text" name="class_name" class="form-control" value="{{ $schoolClass->class_name }}" maxlength="100" required>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     {{-- CLASS TYPE --}}
@@ -71,6 +75,8 @@
                             </option>
                             @endforeach
                         </select>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     {{-- CLASS LEVEL --}}
@@ -88,6 +94,8 @@
                             </option>
                             @endforeach
                         </select>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     {{-- STATUS --}}
@@ -105,6 +113,8 @@
                                 អសកម្ម
                             </option>
                         </select>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                 </div>
