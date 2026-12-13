@@ -1,70 +1,338 @@
 @extends('layouts.app')
 
+@section('title', 'Teacher List')
+
 @section('content')
 
-<div class="container">
-    <button class="btn btn-primary mb-3" id="btnAdd">
-        Add Teacher
-    </button>
+<div class="container-fluid py-4">
 
-    <table class="table table-bordered table-striped">
+    {{-- Header --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0" id="pageTitle" data-kh="បញ្ជីគ្រូ" data-ar="قائمة المعلمين">បញ្ជីគ្រូ</h3>
 
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Gender</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>Address</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+        <a href="{{ route('teachers.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>
+            <span id="addTeacherText" data-kh="បន្ថែមគ្រូ" data-ar="إضافة معلم">បន្ថែមគ្រូ</span>
+        </a>
+    </div>
 
-        <tbody id="data">
+    {{-- Search and Filters --}}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
 
-            @foreach ($teachers as $teacher)
+            {{-- Language Buttons --}}
+            <div class="d-flex justify-content-end gap-2 mb-3">
+                <button type="button" id="btnKhmer" class="btn btn-primary">
+                    <i class="bi bi-translate"></i> ភាសាខ្មែរ
+                </button>
 
-            <tr>
-                <td>{{ $teacher->id }}</td>
-                <td>{{ $teacher->name }}</td>
-                <td>{{ $teacher->gender }}</td>
-                <td>{{ $teacher->phone }}</td>
-                <td>{{ $teacher->email }}</td>
-                <td>{{ $teacher->address }}</td>
+                <button type="button" id="btnArabic" class="btn btn-outline-primary">
+                    <i class="bi bi-translate"></i> ភាសាអារ៉ាប់
+                </button>
+            </div>
 
-                <td>
+            <div class="row g-3">
+                {{-- Search --}}
+                <div class="col-md-4">
+                    <label class="form-label" id="searchLabel" data-kh="ស្វែងរកគ្រូ" data-ar="بحث عن معلم">ស្វែងរកគ្រូ</label>
+                    <input type="text"
+                           id="searchInput"
+                           class="form-control"
+                           data-kh-placeholder="ស្វែងរកតាមលេខកូដ ឬឈ្មោះ..."
+                           data-ar-placeholder="ابحث بالرمز أو الاسم..."
+                           placeholder="ស្វែងរកតាមលេខកូដ ឬឈ្មោះ..."
+                           autocomplete="off">
+                </div>
+            </div>
 
-                    <button class="btn btn-warning btn-sm" onclick="openEdit({{ $teacher->id }})">
-                        Edit
-                    </button>
+        </div>
+    </div>
 
-                    <button class="btn btn-danger btn-sm" onclick="removeTeacher({{ $teacher->id }})">
-                        Delete
-                    </button>
+    {{-- Teacher Table --}}
+    <div class="card shadow-sm">
+        <div class="card-body">
 
-                </td>
-            </tr>
+            <div class="table-responsive">
 
-            @endforeach
+                <table class="table table-bordered table-hover align-middle text-nowrap" id="teacherTable" style="width: max-content; min-width: 100%;">
 
-        </tbody>
+                    <thead class="table-primary">
+                        <tr>
+                            {{-- 1. ល.រ --}}
+                            <th data-kh="ល.រ" data-ar="الرقم">ល.រ</th>
 
-    </table>
+                            {{-- 2. រូបភាព --}}
+                            <th data-kh="រូបភាព" data-ar="الصورة">រូបភាព</th>
+
+                            {{-- 3. លេខកូដគ្រូ --}}
+                            <th data-kh="លេខកូដគ្រូ" data-ar="رمز المعلم">លេខកូដគ្រូ</th>
+
+                            {{-- 4. ឈ្មោះខ្មែរ / الاسم العربي --}}
+                            <th class="khmer-column" data-kh="ឈ្មោះខ្មែរ" data-ar="الاسم الخميري">ឈ្មោះខ្មែរ</th>
+                            <th class="arabic-column d-none text-end" dir="rtl" data-kh="ឈ្មោះអារ៉ាប់" data-ar="الاسم العربي">الاسم العربي</th>
+
+                            {{-- 5. ថ្ងៃខែឆ្នាំកំណើត --}}
+                            <th data-kh="ថ្ងៃខែឆ្នាំកំណើត" data-ar="تاريخ الميلاد">ថ្ងៃខែឆ្នាំកំណើត</th>
+
+                            {{-- 6. ទីកន្លែងកំណើត --}}
+                            <th data-kh="ទីកន្លែងកំណើត" data-ar="مكان الميلاد">ទីកន្លែងកំណើត</th>
+
+                            {{-- 7. កម្រិតវប្បធម៌ --}}
+                            <th data-kh="កម្រិតវប្បធម៌" data-ar="المستوى الثقافي">កម្រិតវប្បធម៌</th>
+
+                            {{-- 8. កាលបរិច្ឆេទចូលបម្រើការងារ --}}
+                            <th data-kh="កាលបរិច្ឆេទចូលបម្រើការងារ" data-ar="تاريخ بدء العمل">កាលបរិច្ឆេទចូលបម្រើការងារ</th>
+
+                            {{-- 9. ចំនួនឆ្នាំបម្រើការអប់រំ --}}
+                            <th data-kh="ចំនួនឆ្នាំបម្រើការអប់រំ" data-ar="سنوات الخدمة التعليمية">ចំនួនឆ្នាំបម្រើការអប់រំ</th>
+
+                            {{-- 10. មុខនាទី --}}
+                            <th data-kh="មុខនាទី" data-ar="المنصب">មុខនាទី</th>
+
+                            {{-- 11. ទូរស័ព្ទ --}}
+                            <th data-kh="ទូរស័ព្ទ" data-ar="رقم الهاتف">ទូរស័ព្ទ</th>
+
+                            {{-- 12. Action --}}
+                            <th data-kh="សកម្មភាព" data-ar="الإجراءات">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="teacherTableBody">
+
+                        @forelse($teachers as $teacher)
+                            @php
+                                $defaultPhoto = asset('images/teacher_default.png');
+                                $rawImage = $teacher->image ?? null;
+                                $cleanPath = $rawImage ? ltrim(preg_replace('#^(storage/|public/)#', '', $rawImage), '/') : null;
+                                $photoUrl = $cleanPath ? asset('storage/' . $cleanPath) : $defaultPhoto;
+                                $rowNumber = method_exists($teachers, 'firstItem')
+                                    ? ($teachers->firstItem() + $loop->index)
+                                    : $loop->iteration;
+                                $workDate = $teacher->start_work_date ?? $teacher->joined_date ?? $teacher->hire_date ?? null;
+                                $parsedWorkDate = $workDate ? \Carbon\Carbon::parse($workDate) : null;
+                                $serviceYears = $teacher->service_years
+                                    ?? $teacher->years_of_service
+                                    ?? ($parsedWorkDate ? $parsedWorkDate->diffInYears(now()) : null);
+                            @endphp
+
+                            <tr class="teacher-row">
+
+                                {{-- 1. No --}}
+                                <td>{{ $rowNumber }}</td>
+
+                                {{-- 2. Photo --}}
+                                <td class="text-center">
+                                    <div class="teacher-image-box">
+                                        <img src="{{ $photoUrl }}"
+                                             alt="Teacher Photo"
+                                             data-default="{{ $defaultPhoto }}"
+                                             onerror="this.onerror=null; if (this.src !== this.dataset.default) { this.src = this.dataset.default; } else { this.removeAttribute('src'); this.classList.add('d-none'); }">
+                                    </div>
+                                </td>
+
+                                {{-- 3. Teacher Code --}}
+                                <td>{{ $teacher->teacher_code ?? $teacher->code ?? '-' }}</td>
+
+                                {{-- 4. Khmer Name & Arabic Name --}}
+                                <td class="khmer-column">{{ $teacher->name_kh ?? '-' }}</td>
+                                <td class="arabic-column d-none text-end" dir="rtl" style="font-family: Arial, sans-serif;">
+                                    {{ $teacher->name_arab ?? $teacher->name_ar ?? '-' }}
+                                </td>
+
+                                {{-- 5. DOB --}}
+                                <td>{{ $teacher->dob ? \Carbon\Carbon::parse($teacher->dob)->format('d-m-Y') : '-' }}</td>
+
+                                {{-- 6. POB --}}
+                                <td class="record-text"
+                                    data-kh="{{ $teacher->pob_kh ?? $teacher->pob ?? '-' }}"
+                                    data-ar="{{ $teacher->pob_arab ?? $teacher->pob_ar ?? $teacher->pob_kh ?? '-' }}">
+                                    {{ $teacher->pob_kh ?? $teacher->pob ?? '-' }}
+                                </td>
+
+                                {{-- 7. Education Level --}}
+                                <td class="record-text"
+                                    data-kh="{{ $teacher->education_level_kh ?? $teacher->education_level ?? $teacher->culture_level ?? '-' }}"
+                                    data-ar="{{ $teacher->education_level_ar ?? $teacher->education_level ?? '-' }}">
+                                    {{ $teacher->education_level_kh ?? $teacher->education_level ?? $teacher->culture_level ?? '-' }}
+                                </td>
+
+                                {{-- 8. Start Work Date --}}
+                                <td>{{ $parsedWorkDate ? $parsedWorkDate->format('d-m-Y') : '-' }}</td>
+
+                                {{-- 9. Years of Service in Education --}}
+                                <td>{{ $serviceYears !== null ? $serviceYears : '-' }}</td>
+
+                                {{-- 10. Position / Role --}}
+                                <td class="record-text"
+                                    data-kh="{{ $teacher->position_kh ?? $teacher->position ?? $teacher->role ?? '-' }}"
+                                    data-ar="{{ $teacher->position_ar ?? $teacher->position ?? '-' }}">
+                                    {{ $teacher->position_kh ?? $teacher->position ?? $teacher->role ?? '-' }}
+                                </td>
+
+                                {{-- 11. Phone --}}
+                                <td>{{ $teacher->phone ?? '-' }}</td>
+
+                                {{-- 12. Action --}}
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ route('teachers.show', $teacher->id) }}" class="btn btn-info btn-sm" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        <a href="{{ route('teachers.edit', $teacher->id) }}" class="btn btn-warning btn-sm" title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="removeTeacher({{ $teacher->id }}, @js($teacher->name_kh))" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="13" class="text-center text-muted py-3">
+                                    មិនមានទិន្នន័យគ្រូទេ។
+                                </td>
+                            </tr>
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {{-- No Search Result --}}
+            <div id="noSearchResult" class="text-center text-muted py-3" style="display: none;">
+                រកមិនឃើញទិន្នន័យគ្រូទេ។
+            </div>
+
+            {{-- Pagination --}}
+            @if(method_exists($teachers, 'total'))
+            <div id="teacherPagination" class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-3">
+
+                <div class="text-muted" id="paginationText">
+                    Showing {{ $teachers->firstItem() ?? 0 }}
+                    to {{ $teachers->lastItem() ?? 0 }}
+                    of {{ $teachers->total() }} teachers
+                </div>
+
+                <div>
+                    {{ $teachers->links('pagination::bootstrap-5') }}
+                </div>
+
+            </div>
+            @endif
+
+        </div>
+    </div>
 
 </div>
 
 @endsection
 
+@push('styles')
+<style>
+    .teacher-image-box {
+        width: 45px;
+        height: 67.5px;
+        overflow: hidden;
+        margin: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+    }
 
-@section('scripts')
+    .teacher-image-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+</style>
+@endpush
 
-<meta name="csrf-token" content="{{ csrf_token() }}">
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@push('scripts')
 
 <script src="{{ asset('js/api/teacher_api.js') }}"></script>
 <script src="{{ asset('js/cud/teacher_cud.js') }}"></script>
 
-@endsection
+<script>
+    $(document).ready(function() {
+
+        function applyLanguage(lang) {
+            const isArabic = lang === 'ar';
+
+            $('.khmer-column').toggleClass('d-none', isArabic);
+            $('.arabic-column').toggleClass('d-none', !isArabic);
+
+            const attr = isArabic ? 'data-ar' : 'data-kh';
+            const placeholderAttr = isArabic ? 'data-ar-placeholder' : 'data-kh-placeholder';
+
+            $('#pageTitle, #addTeacherText, #searchLabel, #teacherTable thead th, .record-text, .status-text').each(function() {
+                const text = $(this).attr(attr);
+                if (text !== undefined) {
+                    $(this).text(text);
+                }
+            });
+
+            const searchPlaceholder = $('#searchInput').attr(placeholderAttr);
+            if (searchPlaceholder !== undefined) {
+                $('#searchInput').attr('placeholder', searchPlaceholder);
+            }
+
+            $('#teacherTable').attr('dir', isArabic ? 'rtl' : 'ltr');
+
+            $('#btnKhmer')
+                .toggleClass('btn-primary', !isArabic)
+                .toggleClass('btn-outline-primary', isArabic);
+
+            $('#btnArabic')
+                .toggleClass('btn-primary', isArabic)
+                .toggleClass('btn-outline-primary', !isArabic);
+        }
+
+        $('#btnKhmer').on('click', function() {
+            applyLanguage('kh');
+        });
+
+        $('#btnArabic').on('click', function() {
+            applyLanguage('ar');
+        });
+
+        function filterTeachers() {
+            const search = $('#searchInput').val().toLowerCase().trim();
+            let visibleCount = 0;
+
+            $('#teacherTableBody .teacher-row').each(function() {
+                const row = $(this);
+                const teacherCode = row.find('td').eq(2).text().toLowerCase().trim();
+                const khmerName = row.find('.khmer-column').text().toLowerCase().trim();
+                const arabicName = row.find('.arabic-column').text().toLowerCase().trim();
+
+                const matchSearch =
+                    search === '' ||
+                    teacherCode.includes(search) ||
+                    khmerName.includes(search) ||
+                    arabicName.includes(search);
+
+                row.toggle(matchSearch);
+                if (matchSearch) {
+                    visibleCount++;
+                }
+            });
+
+            const hasFilter = search !== '';
+            $('#teacherPagination').toggle(!hasFilter);
+            $('#noSearchResult').toggle(hasFilter && visibleCount === 0);
+        }
+
+        $('#searchInput').on('input', filterTeachers);
+
+        applyLanguage('kh');
+
+    });
+</script>
+
+@endpush
