@@ -8,59 +8,55 @@ use Illuminate\Validation\Rule;
 
 class StudentTypeController extends Controller
 {
-    // =====================
-    // INDEX
-    // =====================
     public function index()
     {
-        $studentTypes = StudentType::all();
-
-        return view('categorys.index', compact('studentTypes'));
+        return view('student_types.index');
     }
 
-    // =====================
-    // API INDEX
-    // =====================
     public function apiIndex()
     {
-        return response()->json(
-            StudentType::orderBy('student_type_id', 'desc')->get()
-        );
+        $studentTypes = StudentType::orderBy('student_type_id', 'desc')->get();
+
+        return response()->json($studentTypes);
     }
 
-    // =====================
-    // SHOW
-    // =====================
     public function show($id)
     {
-        $studentType = StudentType::findOrFail($id);
+        $studentType = StudentType::where('student_type_id', $id)->firstOrFail();
 
         return response()->json($studentType);
     }
 
-    // =====================
-    // STORE
-    // =====================
     public function store(Request $request)
     {
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+        ]);
+
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:student_types,name',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('student_types', 'name'),
+            ],
         ]);
 
         $studentType = StudentType::create($validated);
 
         return response()->json([
             'message' => 'Student Type created successfully',
-            'data' => $studentType
+            'data' => $studentType,
         ], 201);
     }
 
-    // =====================
-    // UPDATE
-    // =====================
     public function update(Request $request, $id)
     {
-        $studentType = StudentType::findOrFail($id);
+        $studentType = StudentType::where('student_type_id', $id)->firstOrFail();
+
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+        ]);
 
         $validated = $request->validate([
             'name' => [
@@ -76,27 +72,24 @@ class StudentTypeController extends Controller
 
         return response()->json([
             'message' => 'Student Type updated successfully',
-            'data' => $studentType
+            'data' => $studentType,
         ]);
     }
 
-    // =====================
-    // DESTROY
-    // =====================
     public function destroy($id)
     {
-        $studentType = StudentType::findOrFail($id);
+        $studentType = StudentType::where('student_type_id', $id)->firstOrFail();
 
         if ($studentType->students()->exists()) {
             return response()->json([
-                'message' => 'Cannot delete this Student Type because it is being used by students.'
+                'message' => 'Cannot delete this Student Type because it is being used by students.',
             ], 409);
         }
 
         $studentType->delete();
 
         return response()->json([
-            'message' => 'Student Type deleted successfully'
+            'message' => 'Student Type deleted successfully',
         ]);
     }
 }

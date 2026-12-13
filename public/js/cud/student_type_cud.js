@@ -1,21 +1,19 @@
-
 $(document).ready(function () {
-
-    loadStudentTypes();
 
     // =====================
     // LOAD STUDENT TYPES
     // =====================
-    function loadStudentTypes() {
+    window.loadStudentTypes = function () {
 
         getStudentTypes()
             .done(function (data) {
 
+                const list = Array.isArray(data) ? data : (data.data || []);
                 let rows = "";
 
-                if (data.length === 0) {
+                if (list.length === 0) {
                     rows = `
-                        <tr>
+                        <tr class="empty-row">
                             <td colspan="3" class="text-center text-muted">
                                 No student types found
                             </td>
@@ -23,20 +21,27 @@ $(document).ready(function () {
                     `;
                 } else {
 
-                    data.forEach(function (item, index) {
+                    list.forEach(function (item, index) {
+                        const id = item.student_type_id ?? item.id;
+                        const safeName = escapeCategoryText(item.name);
 
                         rows += `
-                            <tr>
+                            <tr class="data-row">
                                 <td>${index + 1}</td>
-                                <td>${escapeCategoryText(item.name)}</td>
+                                <td>${safeName}</td>
                                 <td>
-                                    <button class="btn btn-sm btn-warning"
-                                            onclick="editStudentType(${item.student_type_id})">
+                                    <button type="button"
+                                            class="btn btn-sm btn-warning btn-edit-type"
+                                            data-id="${escapeCategoryText(id)}"
+                                            title="Edit">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
 
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="removeStudentType(${item.student_type_id}, ${JSON.stringify(item.name).replace(/</g, '\\u003c')})">
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger btn-delete-type"
+                                            data-id="${escapeCategoryText(id)}"
+                                            data-name="${safeName}"
+                                            title="Delete">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </td>
@@ -47,19 +52,23 @@ $(document).ready(function () {
                 }
 
                 $("#studentTypeTable").html(rows);
+                applySearchFilter();
 
             })
-            .fail(function () {
+            .fail(function (xhr) {
+                const msg = xhr.responseJSON?.message || "Failed to load student types";
                 $("#studentTypeTable").html(`
-                    <tr>
+                    <tr class="empty-row">
                         <td colspan="3" class="text-center text-danger">
-                            Failed to load student types
+                            ${escapeCategoryText(msg)}
                         </td>
                     </tr>
                 `);
             });
 
-    }
+    };
+
+    window.loadStudentTypes();
 
 
     // =====================
@@ -85,16 +94,16 @@ $(document).ready(function () {
 
         e.preventDefault();
 
-        let id = $("#student_type_id").val();
-        let data = $(this).serialize();
-        let button = $("#btnSaveStudentType");
+        const id = $("#student_type_id").val();
+        const data = $(this).serialize();
+        const button = $("#btnSaveStudentType");
 
         button.prop("disabled", true);
         button.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
 
         $("#studentTypeErrors").addClass("d-none").text("");
 
-        let request = id
+        const request = id
             ? updateStudentType(id, data)
             : storeStudentType(data);
 
@@ -114,7 +123,7 @@ $(document).ready(function () {
                     showConfirmButton: false
                 });
 
-                loadStudentTypes();
+                window.loadStudentTypes();
 
             })
             .fail(function (xhr) {
@@ -135,29 +144,35 @@ $(document).ready(function () {
     // =====================
     // SEARCH
     // =====================
-    $("#searchStudentType").on("keyup", function () {
+    function applySearchFilter() {
+        const value = ($("#searchStudentType").val() || "").toLowerCase().trim();
 
-        let value = $(this).val().toLowerCase();
-
-        $("#studentTypeTable tr").filter(function () {
-            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        $("#studentTypeTable tr.data-row").each(function () {
+            const match = $(this).text().toLowerCase().indexOf(value) > -1;
+            $(this).toggle(match);
         });
+    }
 
-    });
+    $("#searchStudentType").on("keyup input", applySearchFilter);
 
 
     // =====================
     // EDIT
     // =====================
-    window.editStudentType = function (id) {
+    $(document).on("click", ".btn-edit-type", function () {
+
+        const id = $(this).data("id");
+        if (!id) return;
 
         getStudentType(id)
-            .done(function (item) {
+            .done(function (response) {
+
+                const item = response?.data ?? response;
 
                 resetStudentTypeForm();
 
-                $("#student_type_id").val(item.student_type_id);
-                $("#student_type_name").val(item.name);
+                $("#student_type_id").val(item.student_type_id ?? item.id);
+                $("#student_type_name").val(item.name ?? "");
 
                 $("#studentTypeModalTitle").text("Edit Student Type");
 
@@ -165,15 +180,28 @@ $(document).ready(function () {
                     document.getElementById("studentTypeModal")
                 ).show();
 
+            })
+            .fail(function (xhr) {
+
+                Swal.fire({
+                    title: "Error",
+                    text: xhr.responseJSON?.message || "Failed to load student type",
+                    icon: "error"
+                });
+
             });
 
-    };
+    });
 
 
     // =====================
     // DELETE
     // =====================
-    window.removeStudentType = function (id, name) {
+    $(document).on("click", ".btn-delete-type", function () {
+
+        const id = $(this).data("id");
+        const name = $(this).data("name") || "this student type";
+        if (!id) return;
 
         Swal.fire({
             title: "Are you sure?",
@@ -200,7 +228,7 @@ $(document).ready(function () {
                             showConfirmButton: false
                         });
 
-                        loadStudentTypes();
+                        window.loadStudentTypes();
 
                     })
                     .fail(function (xhr) {
@@ -217,7 +245,7 @@ $(document).ready(function () {
 
         });
 
-    };
+    });
 
 
     // =====================

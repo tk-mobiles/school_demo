@@ -6,7 +6,6 @@
 
 <div class="container-fluid teacher-create-page py-3">
 
-    {{-- Page Header --}}
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="page-title mb-0">
             <i class="bi bi-person-plus-fill me-2"></i>
@@ -19,15 +18,10 @@
         </a>
     </div>
 
-    {{-- Errors --}}
     <div id="teacherFormErrors" class="alert alert-danger d-none mb-3"></div>
 
     <form id="teacherCreateForm" action="{{ route('teachers.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
-
-        {{-- ================================================= --}}
-        {{-- TEACHER INFORMATION --}}
-        {{-- ================================================= --}}
 
         <div class="card teacher-panel mb-3">
 
@@ -40,7 +34,6 @@
 
                 <div class="teacher-main-layout">
 
-                    {{-- Teacher Photo --}}
                     <div class="teacher-photo-card">
 
                         <div class="photo-heading">
@@ -58,10 +51,8 @@
                                      alt="Teacher Photo">
                             </div>
 
-                            {{-- Hidden File Input --}}
-                            <input type="file" name="image" id="image" class="d-none" accept="image/jpeg,image/png,image/jpg">
+                            <input type="file" name="image" id="image" class="d-none" accept="image/*">
 
-                            {{-- Upload Buttons --}}
                             <div class="photo-buttons">
 
                                 <label for="image" class="btn btn-upload">
@@ -76,7 +67,6 @@
 
                             </div>
 
-                            {{-- Selected File --}}
                             <div class="selected-file">
 
                                 <i class="bi bi-check-circle-fill text-success"></i>
@@ -88,18 +78,16 @@
                             </div>
 
                             <div class="photo-note">
-                                JPG, JPEG, PNG. Max 10MB.
+                                Any image format. Max 10MB.
                             </div>
 
                         </div>
                     </div>
 
-                    {{-- Teacher Details --}}
                     <div class="teacher-fields">
 
                         <div class="row g-3">
 
-                            {{-- Teacher Code (លេខកូដគ្រូ) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Teacher Code (លេខកូដគ្រូ)
@@ -108,7 +96,6 @@
                                 <input type="text" name="teacher_code" class="form-control" value="{{ $teacherCode ?? '' }}" readonly>
                             </div>
 
-                            {{-- Khmer Name (ឈ្មោះខ្មែរ) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Khmer Name (ឈ្មោះខ្មែរ) <span class="text-danger">*</span>
@@ -117,7 +104,6 @@
                                 <input type="text" name="name_kh" class="form-control" placeholder="បញ្ចូលឈ្មោះជាភាសាខ្មែរ" required>
                             </div>
 
-                            {{-- Arabic Name (ឈ្មោះអារ៉ាប់) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Arabic Name (الاسم العربي)
@@ -126,7 +112,6 @@
                                 <input type="text" name="name_arab" class="form-control" placeholder="أدخل الاسم بالعربية" dir="rtl">
                             </div>
 
-                            {{-- Date of Birth (ថ្ងៃខែឆ្នាំកំណើត) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Date of Birth (ថ្ងៃខែឆ្នាំកំណើត)
@@ -135,7 +120,6 @@
                                 <input type="text" name="dob" id="dob" class="form-control" placeholder="Select Date of Birth" autocomplete="off">
                             </div>
 
-                            {{-- Place of Birth Khmer (ទីកន្លែងកំណើត) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Place of Birth - Khmer (ទីកន្លែងកំណើត)
@@ -144,7 +128,6 @@
                                 <input type="text" name="pob_kh" class="form-control" placeholder="ទីកន្លែងកំណើត">
                             </div>
 
-                            {{-- Place of Birth Arabic --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Place of Birth - Arabic (مكان الميلاد)
@@ -153,7 +136,6 @@
                                 <input type="text" name="pob_arab" class="form-control" placeholder="مكان الميلاد" dir="rtl">
                             </div>
 
-                            {{-- Education Level (កម្រិតវប្បធម៌) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Education Level (កម្រិតវប្បធម៌) <span class="text-danger">*</span>
@@ -162,7 +144,6 @@
                                 <input type="text" name="education_level" class="form-control" placeholder="ឧ. បរិញ្ញាបត្រ, ទី១២..." required>
                             </div>
 
-                            {{-- Start Work Date (កាលបរិច្ឆេទចូលបម្រើការងារ) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Start Work Date (កាលបរិច្ឆេទចូលបម្រើការងារ) <span class="text-danger">*</span>
@@ -171,7 +152,6 @@
                                 <input type="date" name="start_work_date" id="startWorkDate" class="form-control" value="{{ date('Y-m-d') }}" required>
                             </div>
 
-                            {{-- Years of Service in Education (ចំនួនឆ្នាំបម្រើការអប់រំ) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Years of Service in Education (ចំនួនឆ្នាំបម្រើការអប់រំ)
@@ -180,7 +160,6 @@
                                 <input type="number" name="service_years" id="serviceYears" class="form-control" min="0" max="60" step="1" placeholder="0">
                             </div>
 
-                            {{-- Position / Role (មុខនាទី) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Position / Role (មុខនាទី) <span class="text-danger">*</span>
@@ -189,7 +168,6 @@
                                 <input type="text" name="position" class="form-control" placeholder="ឧ. គ្រូបង្រៀន, នាយករង..." required>
                             </div>
 
-                            {{-- Phone (ទូរស័ព្ទ) --}}
                             <div class="col-md-6 col-xl-4">
                                 <label class="form-label">
                                     Phone (ទូរស័ព្ទ)
@@ -198,7 +176,6 @@
                                 <input type="text" name="phone" class="form-control" placeholder="លេខទូរស័ព្ទ">
                             </div>
 
-                            {{-- Address Khmer --}}
                             <div class="col-md-6 col-xl-6">
                                 <label class="form-label">
                                     Address - Khmer (អាសយដ្ឋាន)
@@ -207,7 +184,6 @@
                                 <textarea name="address_kh" class="form-control address-input" rows="2" placeholder="អាសយដ្ឋានបច្ចុប្បន្ន"></textarea>
                             </div>
 
-                            {{-- Address Arabic --}}
                             <div class="col-md-6 col-xl-6">
                                 <label class="form-label">
                                     Address - Arabic (العنوان)
@@ -222,10 +198,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- ================================================= --}}
-        {{-- FORM BUTTONS --}}
-        {{-- ================================================= --}}
 
         <div class="form-actions">
 
@@ -246,25 +218,18 @@
 
 @endsection
 
-
-{{-- ================================================= --}}
-{{-- STYLES --}}
-{{-- ================================================= --}}
-
 @push('styles')
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="{{ asset('css/dob.css') }}">
 
 <style>
-    /* Page Background */
     .teacher-create-page {
         background: #f1f5fc;
         min-height: 100%;
         border-radius: 8px;
     }
 
-    /* Page Header */
     .page-title {
         font-size: 28px;
         font-weight: 800;
@@ -289,7 +254,6 @@
         color: #fff;
     }
 
-    /* Main Panels */
     .teacher-panel {
         border: 1px solid #dce5f3;
         border-radius: 11px;
@@ -298,7 +262,6 @@
         background: #fff;
     }
 
-    /* Blue Panel Header */
     .panel-heading {
         display: flex;
         align-items: center;
@@ -317,7 +280,6 @@
         padding: 18px 20px;
     }
 
-    /* Teacher Main Layout */
     .teacher-main-layout {
         display: grid;
         grid-template-columns: 270px minmax(0, 1fr);
@@ -325,7 +287,6 @@
         align-items: stretch;
     }
 
-    /* Photo Card */
     .teacher-photo-card {
         border: 1px solid #dce5f3;
         border-radius: 9px;
@@ -347,7 +308,6 @@
         text-align: center;
     }
 
-    /* Photo Preview */
     .photo-preview-box {
         width: 192px;
         height: 256px;
@@ -364,7 +324,6 @@
         display: block;
     }
 
-    /* Upload Buttons */
     .photo-buttons {
         display: flex;
         justify-content: center;
@@ -403,7 +362,6 @@
         color: #fff;
     }
 
-    /* Selected File Name */
     .selected-file {
         display: flex;
         align-items: center;
@@ -435,7 +393,6 @@
         padding-top: 8px;
     }
 
-    /* Form Labels */
     #teacherCreateForm .form-label {
         display: block;
         font-size: 14px;
@@ -444,7 +401,6 @@
         margin-bottom: 5px;
     }
 
-    /* Inputs */
     #teacherCreateForm .form-control,
     #teacherCreateForm .form-select {
         width: 100%;
@@ -474,12 +430,10 @@
         resize: vertical;
     }
 
-    /* Teacher Fields */
     .teacher-fields {
         min-width: 0;
     }
 
-    /* Form Actions */
     .form-actions {
         display: flex;
         justify-content: flex-end;
@@ -522,7 +476,6 @@
         cursor: not-allowed;
     }
 
-    /* Tablet */
     @media (max-width: 991.98px) {
         .teacher-main-layout {
             grid-template-columns: 220px minmax(0, 1fr);
@@ -543,7 +496,6 @@
         }
     }
 
-    /* Mobile */
     @media (max-width: 767.98px) {
         .page-title {
             font-size: 21px;
@@ -584,11 +536,6 @@
 
 @endpush
 
-
-{{-- ================================================= --}}
-{{-- SCRIPTS - JQUERY ONLY --}}
-{{-- ================================================= --}}
-
 @push('scripts')
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -599,12 +546,12 @@
 <script>
     $(document).ready(function() {
 
-        // =========================
-        // IMAGE CONFIGURATION
-        // =========================
         const defaultImage = $('#imagePreview').attr('data-original');
         const maxFileSize = 10 * 1024 * 1024;
-        const allowedTypes = ['image/jpeg', 'image/png'];
+
+        function isValidImageFile(file) {
+            return Boolean(file && file.type && file.type.startsWith('image/'));
+        }
 
         function resetImage() {
             $('#image').val('');
@@ -625,10 +572,10 @@
                 return;
             }
 
-            if ($.inArray(file.type, allowedTypes) === -1) {
+            if (!isValidImageFile(file)) {
                 $('#teacherFormErrors')
                     .removeClass('d-none')
-                    .html('<strong>Invalid image format.</strong> Please select JPG, JPEG or PNG.');
+                    .html('<strong>Invalid file format.</strong> Please select a valid image file.');
                 resetImage();
                 return;
             }
@@ -665,9 +612,6 @@
             $(this).attr('src', defaultImage);
         });
 
-        // =========================
-        // AUTO-CALCULATE SERVICE YEARS
-        // =========================
         $('#startWorkDate').on('change', function() {
             const val = $(this).val();
             if (!val) return;
@@ -685,20 +629,17 @@
             $('#serviceYears').val(Math.max(0, years));
         }).trigger('change');
 
-        // =========================
-        // FORM SUBMIT VALIDATION
-        // =========================
         $('#teacherCreateForm').on('submit', function(event) {
             const fileInput = $('#image')[0];
 
             if (fileInput.files.length > 0) {
                 const file = fileInput.files[0];
 
-                if ($.inArray(file.type, allowedTypes) === -1) {
+                if (!isValidImageFile(file)) {
                     event.preventDefault();
                     $('#teacherFormErrors')
                         .removeClass('d-none')
-                        .html('Please select a JPG, JPEG or PNG image.');
+                        .html('Please select a valid image file.');
                     return false;
                 }
 

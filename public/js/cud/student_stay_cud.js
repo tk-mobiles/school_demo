@@ -1,70 +1,74 @@
-
 $(document).ready(function () {
-
-    loadStudentStays();
 
     // =====================
     // LOAD STUDENT STAYS
     // =====================
-    function loadStudentStays() {
+    window.loadStudentStays = function () {
 
         getStudentStays()
             .done(function (data) {
 
+                const list = Array.isArray(data) ? data : (data.data || []);
                 let rows = "";
 
-                if (data.length === 0) {
-
+                if (list.length === 0) {
                     rows = `
-                        <tr>
+                        <tr class="empty-row">
                             <td colspan="3" class="text-center text-muted">
                                 No student stays found
                             </td>
                         </tr>
                     `;
-
                 } else {
 
-                    data.forEach(function (item, index) {
+                    list.forEach(function (item, index) {
+                        const id = item.student_stay_id ?? item.id;
+                        const safeName = escapeStayText(item.name);
 
                         rows += `
-                            <tr>
+                            <tr class="data-row">
                                 <td>${index + 1}</td>
-                                <td>${escapeCategoryText(item.name)}</td>
+                                <td>${safeName}</td>
                                 <td>
-                                    <button class="btn btn-sm btn-warning"
-                                            onclick="editStudentStay(${item.student_stay_id})">
+                                    <button type="button"
+                                            class="btn btn-sm btn-warning btn-edit-stay"
+                                            data-id="${escapeStayText(id)}"
+                                            title="Edit">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
 
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="removeStudentStay(${item.student_stay_id}, ${JSON.stringify(item.name).replace(/</g, '\\u003c')})">
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger btn-delete-stay"
+                                            data-id="${escapeStayText(id)}"
+                                            data-name="${safeName}"
+                                            title="Delete">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </td>
                             </tr>
                         `;
-
                     });
 
                 }
 
                 $("#studentStayTable").html(rows);
+                applySearchFilter();
 
             })
-            .fail(function () {
-
+            .fail(function (xhr) {
+                const msg = xhr.responseJSON?.message || "Failed to load student stays";
                 $("#studentStayTable").html(`
-                    <tr>
+                    <tr class="empty-row">
                         <td colspan="3" class="text-center text-danger">
-                            Failed to load student stays
+                            ${escapeStayText(msg)}
                         </td>
                     </tr>
                 `);
-
             });
 
-    }
+    };
+
+    window.loadStudentStays();
 
 
     // =====================
@@ -90,16 +94,16 @@ $(document).ready(function () {
 
         e.preventDefault();
 
-        let id = $("#student_stay_id").val();
-        let data = $(this).serialize();
-        let button = $("#btnSaveStudentStay");
+        const id = $("#student_stay_id").val();
+        const data = $(this).serialize();
+        const button = $("#btnSaveStudentStay");
 
         button.prop("disabled", true);
         button.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
 
         $("#studentStayErrors").addClass("d-none").text("");
 
-        let request = id
+        const request = id
             ? updateStudentStay(id, data)
             : storeStudentStay(data);
 
@@ -119,7 +123,7 @@ $(document).ready(function () {
                     showConfirmButton: false
                 });
 
-                loadStudentStays();
+                window.loadStudentStays();
 
             })
             .fail(function (xhr) {
@@ -140,29 +144,35 @@ $(document).ready(function () {
     // =====================
     // SEARCH
     // =====================
-    $("#searchStudentStay").on("keyup", function () {
+    function applySearchFilter() {
+        const value = ($("#searchStudentStay").val() || "").toLowerCase().trim();
 
-        let value = $(this).val().toLowerCase();
-
-        $("#studentStayTable tr").filter(function () {
-            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        $("#studentStayTable tr.data-row").each(function () {
+            const match = $(this).text().toLowerCase().indexOf(value) > -1;
+            $(this).toggle(match);
         });
+    }
 
-    });
+    $("#searchStudentStay").on("keyup input", applySearchFilter);
 
 
     // =====================
     // EDIT
     // =====================
-    window.editStudentStay = function (id) {
+    $(document).on("click", ".btn-edit-stay", function () {
+
+        const id = $(this).data("id");
+        if (!id) return;
 
         getStudentStay(id)
-            .done(function (item) {
+            .done(function (response) {
+
+                const item = response?.data ?? response;
 
                 resetStudentStayForm();
 
-                $("#student_stay_id").val(item.student_stay_id);
-                $("#student_stay_name").val(item.name);
+                $("#student_stay_id").val(item.student_stay_id ?? item.id);
+                $("#student_stay_name").val(item.name ?? "");
 
                 $("#studentStayModalTitle").text("Edit Student Stay");
 
@@ -170,15 +180,28 @@ $(document).ready(function () {
                     document.getElementById("studentStayModal")
                 ).show();
 
+            })
+            .fail(function (xhr) {
+
+                Swal.fire({
+                    title: "Error",
+                    text: xhr.responseJSON?.message || "Failed to load student stay",
+                    icon: "error"
+                });
+
             });
 
-    };
+    });
 
 
     // =====================
     // DELETE
     // =====================
-    window.removeStudentStay = function (id, name) {
+    $(document).on("click", ".btn-delete-stay", function () {
+
+        const id = $(this).data("id");
+        const name = $(this).data("name") || "this student stay";
+        if (!id) return;
 
         Swal.fire({
             title: "Are you sure?",
@@ -205,7 +228,7 @@ $(document).ready(function () {
                             showConfirmButton: false
                         });
 
-                        loadStudentStays();
+                        window.loadStudentStays();
 
                     })
                     .fail(function (xhr) {
@@ -222,7 +245,7 @@ $(document).ready(function () {
 
         });
 
-    };
+    });
 
 
     // =====================
@@ -251,7 +274,8 @@ $(document).ready(function () {
     }
 
 
-    function escapeCategoryText(value) {
+    // Escape text before inserting into HTML
+    function escapeStayText(value) {
         return $("<div>").text(value ?? "").html();
     }
 

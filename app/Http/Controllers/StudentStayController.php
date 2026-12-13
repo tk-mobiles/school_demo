@@ -8,59 +8,55 @@ use Illuminate\Validation\Rule;
 
 class StudentStayController extends Controller
 {
-    // =====================
-    // INDEX
-    // =====================
     public function index()
     {
-        $studentStays = StudentStay::all();
-
-        return view('categorys.index', compact('studentStays'));
+        return view('student_stays.index');
     }
 
-    // =====================
-    // API INDEX
-    // =====================
     public function apiIndex()
     {
-        return response()->json(
-            StudentStay::orderBy('student_stay_id', 'desc')->get()
-        );
+        $studentStays = StudentStay::orderBy('student_stay_id', 'desc')->get();
+
+        return response()->json($studentStays);
     }
 
-    // =====================
-    // SHOW
-    // =====================
     public function show($id)
     {
-        $studentStay = StudentStay::findOrFail($id);
+        $studentStay = StudentStay::where('student_stay_id', $id)->firstOrFail();
 
         return response()->json($studentStay);
     }
 
-    // =====================
-    // STORE
-    // =====================
     public function store(Request $request)
     {
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+        ]);
+
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:student_stays,name',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('student_stays', 'name'),
+            ],
         ]);
 
         $studentStay = StudentStay::create($validated);
 
         return response()->json([
             'message' => 'Student Stay created successfully',
-            'data' => $studentStay
+            'data' => $studentStay,
         ], 201);
     }
 
-    // =====================
-    // UPDATE
-    // =====================
     public function update(Request $request, $id)
     {
-        $studentStay = StudentStay::findOrFail($id);
+        $studentStay = StudentStay::where('student_stay_id', $id)->firstOrFail();
+
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+        ]);
 
         $validated = $request->validate([
             'name' => [
@@ -76,27 +72,24 @@ class StudentStayController extends Controller
 
         return response()->json([
             'message' => 'Student Stay updated successfully',
-            'data' => $studentStay
+            'data' => $studentStay,
         ]);
     }
 
-    // =====================
-    // DESTROY
-    // =====================
     public function destroy($id)
     {
-        $studentStay = StudentStay::findOrFail($id);
+        $studentStay = StudentStay::where('student_stay_id', $id)->firstOrFail();
 
         if ($studentStay->students()->exists()) {
             return response()->json([
-                'message' => 'Cannot delete this Student Stay because it is being used by students.'
+                'message' => 'Cannot delete this Student Stay because it is being used by students.',
             ], 409);
         }
 
         $studentStay->delete();
 
         return response()->json([
-            'message' => 'Student Stay deleted successfully'
+            'message' => 'Student Stay deleted successfully',
         ]);
     }
 }

@@ -1,58 +1,69 @@
+(function (window, $) {
+    'use strict';
 
-const STUDENT_STAY_API_URL = "/api/student-stays";
+    const token = $('meta[name="csrf-token"]').attr('content');
+    if (token) {
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': token,
+                'Accept': 'application/json'
+            }
+        });
+    }
 
-function getStudentStayHeaders() {
-    return {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
+    function getBaseUrl() {
+        return $('#studentStayPage').data('base-url') || '/api/student-stays';
+    }
+
+    function getListUrl() {
+        return $('#studentStayPage').data('list-url') || getBaseUrl();
+    }
+
+    function getStoreUrl() {
+        return $('#studentStayPage').data('store-url') || getBaseUrl();
+    }
+
+    window.getStudentStays = function () {
+        return $.ajax({
+            url: getListUrl(),
+            type: 'GET'
+        });
     };
-}
 
-// GET ALL
-function getStudentStays() {
-    return $.ajax({
-        url: STUDENT_STAY_API_URL,
-        method: "GET",
-        dataType: "json"
-    });
-}
+    window.getStudentStay = function (id) {
+        return $.ajax({
+            url: `${getBaseUrl()}/${id}`,
+            type: 'GET'
+        });
+    };
 
-// GET BY ID
-function getStudentStay(id) {
-    return $.ajax({
-        url: STUDENT_STAY_API_URL + "/" + id,
-        method: "GET",
-        dataType: "json"
-    });
-}
+    window.storeStudentStay = function (data) {
+        return $.ajax({
+            url: getStoreUrl(),
+            type: 'POST',
+            data: data
+        });
+    };
 
-// CREATE
-function storeStudentStay(data) {
-    return $.ajax({
-        url: STUDENT_STAY_API_URL,
-        method: "POST",
-        data: data,
-        dataType: "json",
-        headers: getStudentStayHeaders()
-    });
-}
+    window.updateStudentStay = function (id, data) {
+        const payload = typeof data === 'string'
+            ? `${data}&_method=PUT`
+            : { ...(data || {}), _method: 'PUT' };
 
-// UPDATE
-function updateStudentStay(id, data) {
-    return $.ajax({
-        url: STUDENT_STAY_API_URL + "/" + id,
-        method: "POST",
-        data: data + "&_method=PUT",
-        dataType: "json",
-        headers: getStudentStayHeaders()
-    });
-}
+        return $.ajax({
+            url: `${getBaseUrl()}/${id}`,
+            type: 'POST',
+            data: payload
+        });
+    };
 
-// DELETE
-function deleteStudentStay(id) {
-    return $.ajax({
-        url: STUDENT_STAY_API_URL + "/" + id,
-        method: "DELETE",
-        dataType: "json",
-        headers: getStudentStayHeaders()
-    });
-}
+    window.deleteStudentStay = function (id) {
+        return $.ajax({
+            url: `${getBaseUrl()}/${id}`,
+            type: 'POST',
+            data: {
+                _method: 'DELETE'
+            }
+        });
+    };
+})(window, jQuery);
