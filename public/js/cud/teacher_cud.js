@@ -1,162 +1,211 @@
 $(document).ready(function () {
+    // =====================
+    // INITIALIZE FORM
+    // =====================
+    initializeTeacherForm();
 
-    $("#btnAdd").click(function () {
-        openCreate();
+    // =====================
+    // FORM VALIDATION
+    // =====================
+    $("#teacherCreateForm, #teacherEditForm").on("submit", function (e) {
+        let form = this;
+
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            form.reportValidity();
+            return false;
+        }
     });
-
 });
 
 // =====================
-// CREATE
+// ERROR MESSAGE
 // =====================
-function openCreate() {
-    $.get("/teachers/create", function (html) {
+function getTeacherError(error, defaultMessage) {
+    if (error.responseJSON?.errors) {
+        return Object.values(error.responseJSON.errors).flat().join("\n");
+    }
 
-        Swal.fire({
-            title: "Create Teacher",
-            html: html,
-            showCancelButton: true,
-            confirmButtonText: "Save",
-
-            preConfirm: async () => {
-
-                let data = {
-                    name: $("#name").val(),
-                    gender: $("#gender").val(),
-                    phone: $("#phone").val(),
-                    email: $("#email").val(),
-                    address: $("#address").val(),
-                };
-
-                try {
-
-                    await storeTeacher(data);
-
-                    Swal.fire({
-                        toast: true,
-                        icon: "success",
-                        title: "Saved",
-                        timer: 1500,
-                        showConfirmButton: false,
-                    });
-
-                    // Refresh table from Blade
-                    setTimeout(() => {
-                        location.reload();
-                    }, 1500);
-
-                    return false;
-
-                } catch (error) {
-
-                    Swal.showValidationMessage(
-                        error.responseJSON?.message || "Save failed"
-                    );
-
-                    return false;
-                }
-            },
-        });
-
-    });
+    return error.responseJSON?.message || defaultMessage;
 }
 
-
 // =====================
-// EDIT
+// INITIALIZE FORM
 // =====================
-function openEdit(id) {
+function initializeTeacherForm() {
+    // =====================
+    // FLATPICKR
+    // =====================
+    if (typeof flatpickr !== "undefined" && $("#dob").length) {
+        if ($("#dob")[0]._flatpickr) {
+            $("#dob")[0]._flatpickr.destroy();
+        }
 
-    $.get("/teachers/" + id + "/edit", function (html) {
+        flatpickr("#dob", {
+            dateFormat: "Y-m-d",
+            allowInput: true,
+        });
+    }
 
-        Swal.fire({
-            title: "Edit Teacher",
-            html: html,
+    // =====================
+    // IMAGE PREVIEW
+    // =====================
+    $("#image")
+        .off("change.teacher")
+        .on("change.teacher", function () {
+            let file = this.files[0];
 
-            customClass: {
-                popup: "edit-teacher-popup",
-            },
+            if (!file) {
+                return;
+            }
 
-            showCancelButton: true,
-            confirmButtonText: "Update",
+            let allowedTypes = ["image/jpeg", "image/png"];
 
-            preConfirm: async () => {
+            if (!allowedTypes.includes(file.type)) {
+                Swal.fire(
+                    "Invalid Image",
+                    "Only JPG, JPEG and PNG images are allowed.",
+                    "warning",
+                );
 
-                let data = {
-                    name: $("#edit_name").val(),
-                    gender: $("#edit_gender").val(),
-                    phone: $("#edit_phone").val(),
-                    email: $("#edit_email").val(),
-                    address: $("#edit_address").val(),
-                };
+                this.value = "";
+                return;
+            }
 
-                try {
+            if (file.size > 10 * 1024 * 1024) {
+                Swal.fire(
+                    "Invalid Image",
+                    "Image size must not exceed 10MB.",
+                    "warning",
+                );
 
-                    await updateTeacher(id, data);
+                this.value = "";
+                return;
+            }
 
-                    Swal.fire({
-                        toast: true,
-                        icon: "success",
-                        title: "Updated",
-                        timer: 1500,
-                        showConfirmButton: false,
-                    });
+            let reader = new FileReader();
 
-                    // Refresh table from Blade
-                    setTimeout(() => {
-                        location.reload();
-                    }, 1500);
+            reader.onload = function (e) {
+                $("#imagePreview").attr("src", e.target.result);
+            };
 
-                    return false;
+            reader.readAsDataURL(file);
 
-                } catch (error) {
+            let sizeKB = (file.size / 1024).toFixed(0);
 
-                    Swal.showValidationMessage(
-                        error.responseJSON?.message || "Update failed"
-                    );
+            $("#selectedFileName")
+                .text(file.name + " (" + sizeKB + " KB)")
+                .attr("title", file.name);
 
-                    return false;
-                }
-            },
+            // មានរូបថ្មី មិនត្រូវលុបរូបចាស់
+            $("#removeImage").val("0");
         });
 
-    });
-}
+    // =====================
+    // RESET IMAGE
+    // =====================
+    $("#btnResetImage")
+        .off("click.teacher")
+        .on("click.teacher", function () {
+            let defaultImage = $("#imagePreview").attr("data-default");
 
+            $("#image").val("");
+
+            $("#imagePreview").attr("src", defaultImage);
+
+            $("#selectedFileName")
+                .text("No file selected")
+                .attr("title", "No file selected");
+
+            // Edit Page: សម្គាល់ថាត្រូវលុបរូបចាស់
+            if ($("#removeImage").length) {
+                $("#removeImage").val("1");
+            }
+        });
+
+    // =====================
+    // CALCULATE SERVICE YEARS
+    // =====================
+    $("#startWorkDate")
+        .off("change.teacher")
+        .on("change.teacher", function () {
+            let startDate = $(this).val();
+
+            if (!startDate) {
+                $("#serviceYears").val("");
+                return;
+            }
+
+            let start = new Date(startDate + "T00:00:00");
+            let today = new Date();
+
+            if (isNaN(start.getTime())) {
+                return;
+            }
+
+            let years = today.getFullYear() - start.getFullYear();
+
+            let monthDifference = today.getMonth() - start.getMonth();
+
+            if (
+                monthDifference < 0 ||
+                (monthDifference === 0 && today.getDate() < start.getDate())
+            ) {
+                years--;
+            }
+
+            $("#serviceYears").val(Math.max(0, years));
+        });
+
+    // គណនាតែនៅ Create ប៉ុណ្ណោះ
+    if ($("#teacherCreateForm").length) {
+        $("#startWorkDate").trigger("change");
+    }
+}
 
 // =====================
 // DELETE
 // =====================
-function removeTeacher(id) {
-
+function removeTeacher(id, name = "") {
     Swal.fire({
-        title: "Delete?",
+        title: "Delete Teacher?",
+
+        text: name
+            ? "Are you sure you want to delete " + name + "?"
+            : "Are you sure you want to delete this teacher?",
+
         icon: "warning",
+
         showCancelButton: true,
+
         confirmButtonText: "Delete",
-        cancelButtonText: "Cancel"
-    }).then((r) => {
 
-        if (r.isConfirmed) {
+        cancelButtonText: "Cancel",
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            deleteTeacher(id)
+                .done(function () {
+                    Swal.fire({
+                        toast: true,
+                        position: "top-end",
+                        icon: "success",
+                        title: "Teacher Deleted",
+                        timer: 1500,
+                        showConfirmButton: false,
+                    });
 
-            deleteTeacher(id).done(() => {
+                    setTimeout(function () {
+                        location.reload();
+                    }, 1500);
+                })
 
-                Swal.fire({
-                    toast: true,
-                    icon: "success",
-                    title: "Deleted",
-                    timer: 1500,
-                    showConfirmButton: false,
+                .fail(function (error) {
+                    Swal.fire(
+                        "Error",
+                        getTeacherError(error, "Delete failed."),
+                        "error",
+                    );
                 });
-
-                // Refresh table from Blade
-                setTimeout(() => {
-                    location.reload();
-                }, 1500);
-
-            });
-
         }
-
     });
 }

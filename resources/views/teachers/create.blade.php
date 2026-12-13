@@ -4,43 +4,55 @@
 
 @section('content')
 
+@php
+$defaultTeacherImage = asset('images/teacher_default.png');
+@endphp
+
 <div class="container-fluid teacher-create-page py-3">
 
-    {{-- Page Header --}}
+    {{-- PAGE HEADER --}}
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="page-title mb-0">
             <i class="bi bi-person-plus-fill me-2"></i>
-            Add New Teacher
+            Add Teacher
         </h2>
 
         <a href="{{ route('teachers.index') }}" class="btn btn-back">
-            <i class="bi bi-arrow-left me-2"></i>
+            <i class="bi bi-arrow-left me-1"></i>
             Back
         </a>
     </div>
 
-    {{-- Errors --}}
-    <div id="teacherFormErrors" class="alert alert-danger d-none mb-3"></div>
+    {{-- VALIDATION ERRORS --}}
+    @if ($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show">
+        <strong>Please check the following errors:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
 
-    <form id="teacherCreateForm" action="{{ route('teachers.store') }}" method="POST" enctype="multipart/form-data">
-        @csrf
+    {{-- TEACHER FORM --}}
+    <div class="card details-panel mb-3">
 
-        {{-- ================================================= --}}
-        {{-- TEACHER INFORMATION --}}
-        {{-- ================================================= --}}
+        <div class="panel-heading">
+            <i class="bi bi-person-fill me-2"></i>
+            Teacher Information
+        </div>
 
-        <div class="card teacher-panel mb-3">
+        <div class="card-body">
 
-            <div class="panel-heading">
-                <i class="bi bi-person-fill me-2"></i>
-                Teacher Information
-            </div>
+            <form id="teacherCreateForm" action="{{ route('teachers.store') }}" method="POST" enctype="multipart/form-data">
 
-            <div class="card-body">
+                @csrf
 
                 <div class="teacher-main-layout">
 
-                    {{-- Teacher Photo --}}
+                    {{-- TEACHER PHOTO --}}
                     <div class="teacher-photo-card">
 
                         <div class="photo-heading">
@@ -51,220 +63,227 @@
                         <div class="photo-card-body">
 
                             <div class="photo-preview-box">
-                                <img id="imagePreview"
-                                     src="{{ asset('images/teacher_default.png') }}"
-                                     data-original="{{ asset('images/teacher_default.png') }}"
-                                     data-default="{{ asset('images/teacher_default.png') }}"
-                                     alt="Teacher Photo">
+                                <img id="imagePreview" src="{{ $defaultTeacherImage }}" data-default="{{ $defaultTeacherImage }}" alt="Teacher Photo">
                             </div>
 
-                            {{-- Hidden File Input --}}
-                            <input type="file" name="image" id="image" class="d-none" accept="image/jpeg,image/png,image/jpg">
+                            <div class="teacher-photo-name" id="teacherPhotoName">
+                                {{ old('name_kh', 'New Teacher') }}
+                            </div>
 
-                            {{-- Upload Buttons --}}
-                            <div class="photo-buttons">
+                            <div class="teacher-code">
+                                {{ $teacherCode ?? '' }}
+                            </div>
 
-                                <label for="image" class="btn btn-upload">
-                                    <i class="bi bi-cloud-arrow-up-fill me-1"></i>
-                                    Upload Photo
+                            <div class="mt-3">
+
+                                <label for="image" class="btn btn-upload w-100">
+                                    <i class="bi bi-upload me-1"></i>
+                                    Choose Photo
                                 </label>
 
-                                <button type="button" id="btnResetImage" class="btn btn-remove">
-                                    <i class="bi bi-trash-fill me-1"></i>
-                                    Remove
+                                <input type="file" name="image" id="image" class="d-none" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+                                <button type="button" id="btnResetImage" class="btn btn-reset-image w-100 mt-2">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                    Reset Photo
                                 </button>
 
-                            </div>
-
-                            {{-- Selected File --}}
-                            <div class="selected-file">
-
-                                <i class="bi bi-check-circle-fill text-success"></i>
-
-                                <span id="selectedFileName" title="No file selected">
+                                <div id="selectedFileName" class="selected-file-name mt-2">
                                     No file selected
-                                </span>
+                                </div>
 
-                            </div>
-
-                            <div class="photo-note">
-                                JPG, JPEG, PNG. Max 10MB.
                             </div>
 
                         </div>
                     </div>
 
-                    {{-- Teacher Details --}}
+                    {{-- TEACHER DETAILS --}}
                     <div class="teacher-fields">
 
                         <div class="row g-3">
 
-                            {{-- Teacher Code (លេខកូដគ្រូ) --}}
+                            {{-- TEACHER CODE --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
+                                <label for="teacherCode" class="detail-label">
                                     Teacher Code (លេខកូដគ្រូ)
                                 </label>
 
-                                <input type="text" name="teacher_code" class="form-control" value="{{ $teacherCode ?? '' }}" readonly>
+                                <input type="text" name="teacher_code" id="teacherCode" class="form-control" value="{{ old('teacher_code', $teacherCode ?? '') }}" readonly>
                             </div>
 
-                            {{-- Khmer Name (ឈ្មោះខ្មែរ) --}}
+                            {{-- KHMER NAME --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
-                                    Khmer Name (ឈ្មោះខ្មែរ) <span class="text-danger">*</span>
+                                <label for="nameKh" class="detail-label">
+                                    Khmer Name (ឈ្មោះខ្មែរ)
+                                    <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="text" name="name_kh" class="form-control" placeholder="បញ្ចូលឈ្មោះជាភាសាខ្មែរ" required>
+                                <input type="text" name="name_kh" id="nameKh" class="form-control" value="{{ old('name_kh') }}" required>
                             </div>
 
-                            {{-- Arabic Name (ឈ្មោះអារ៉ាប់) --}}
+                            {{-- ARABIC NAME --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
+                                <label for="nameArab" class="detail-label">
                                     Arabic Name (الاسم العربي)
                                 </label>
 
-                                <input type="text" name="name_arab" class="form-control" placeholder="أدخل الاسم بالعربية" dir="rtl">
+                                <input type="text" name="name_arab" id="nameArab" class="form-control text-end" dir="rtl" value="{{ old('name_arab') }}">
                             </div>
 
-                            {{-- Date of Birth (ថ្ងៃខែឆ្នាំកំណើត) --}}
+                            {{-- DOB --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
+                                <label for="dob" class="detail-label">
                                     Date of Birth (ថ្ងៃខែឆ្នាំកំណើត)
                                 </label>
 
-                                <input type="text" name="dob" id="dob" class="form-control" placeholder="Select Date of Birth" autocomplete="off">
+                                <input type="text" name="dob" id="dob" class="form-control" value="{{ old('dob') }}" placeholder="YYYY-MM-DD">
                             </div>
 
-                            {{-- Place of Birth Khmer (ទីកន្លែងកំណើត) --}}
+                            {{-- PLACE OF BIRTH KHMER --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
+                                <label for="pobKh" class="detail-label">
                                     Place of Birth - Khmer (ទីកន្លែងកំណើត)
                                 </label>
 
-                                <input type="text" name="pob_kh" class="form-control" placeholder="ទីកន្លែងកំណើត">
+                                <input type="text" name="pob_kh" id="pobKh" class="form-control" value="{{ old('pob_kh') }}">
                             </div>
 
-                            {{-- Place of Birth Arabic --}}
+                            {{-- PLACE OF BIRTH ARABIC --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
+                                <label for="pobArab" class="detail-label">
                                     Place of Birth - Arabic (مكان الميلاد)
                                 </label>
 
-                                <input type="text" name="pob_arab" class="form-control" placeholder="مكان الميلاد" dir="rtl">
+                                <input type="text" name="pob_arab" id="pobArab" class="form-control text-end" dir="rtl" value="{{ old('pob_arab') }}">
                             </div>
 
-                            {{-- Education Level (កម្រិតវប្បធម៌) --}}
+                            {{-- EDUCATION LEVEL --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
-                                    Education Level (កម្រិតវប្បធម៌) <span class="text-danger">*</span>
+                                <label for="educationLevel" class="detail-label">
+                                    Education Level (កម្រិតវប្បធម៌)
+                                    <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="text" name="education_level" class="form-control" placeholder="ឧ. បរិញ្ញាបត្រ, ទី១២..." required>
+                                <input type="text" name="education_level" id="educationLevel" class="form-control" value="{{ old('education_level') }}" required>
                             </div>
 
-                            {{-- Start Work Date (កាលបរិច្ឆេទចូលបម្រើការងារ) --}}
+                            {{-- START WORK DATE --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
-                                    Start Work Date (កាលបរិច្ឆេទចូលបម្រើការងារ) <span class="text-danger">*</span>
+                                <label for="startWorkDate" class="detail-label">
+                                    Start Work Date (កាលបរិច្ឆេទចូលបម្រើការងារ)
+                                    <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="date" name="start_work_date" id="startWorkDate" class="form-control" value="{{ date('Y-m-d') }}" required>
+                                <input type="date" name="start_work_date" id="startWorkDate" class="form-control" value="{{ old('start_work_date') }}" required>
                             </div>
 
-                            {{-- Years of Service in Education (ចំនួនឆ្នាំបម្រើការអប់រំ) --}}
+                            {{-- SERVICE YEARS --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
-                                    Years of Service in Education (ចំនួនឆ្នាំបម្រើការអប់រំ)
+                                <label for="serviceYears" class="detail-label">
+                                    Years in Education (ចំនួនឆ្នាំបម្រើការអប់រំ)
                                 </label>
 
-                                <input type="number" name="service_years" id="serviceYears" class="form-control" min="0" max="60" step="1" placeholder="0">
+                                <input type="number" name="service_years" id="serviceYears" class="form-control" value="{{ old('service_years', 0) }}" min="0" readonly>
                             </div>
 
-                            {{-- Position / Role (មុខនាទី) --}}
+                            {{-- POSITION --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
-                                    Position / Role (មុខនាទី) <span class="text-danger">*</span>
+                                <label for="position" class="detail-label">
+                                    Position / Role (មុខនាទី)
+                                    <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="text" name="position" class="form-control" placeholder="ឧ. គ្រូបង្រៀន, នាយករង..." required>
+                                <input type="text" name="position" id="position" class="form-control" value="{{ old('position') }}" required>
                             </div>
 
-                            {{-- Phone (ទូរស័ព្ទ) --}}
+                            {{-- PHONE --}}
                             <div class="col-md-6 col-xl-4">
-                                <label class="form-label">
+                                <label for="phone" class="detail-label">
                                     Phone (ទូរស័ព្ទ)
                                 </label>
 
-                                <input type="text" name="phone" class="form-control" placeholder="លេខទូរស័ព្ទ">
+                                <input type="text" name="phone" id="phone" class="form-control" value="{{ old('phone') }}">
                             </div>
 
-                            {{-- Address Khmer --}}
-                            <div class="col-md-6 col-xl-6">
-                                <label class="form-label">
+                            {{-- STATUS --}}
+                            <div class="col-md-6 col-xl-4">
+                                <label for="status" class="detail-label">
+                                    Status
+                                </label>
+
+                                <select name="status" id="status" class="form-select">
+                                    <option value="1" {{ old('status', '1') == '1' ? 'selected' : '' }}>
+                                        Active
+                                    </option>
+
+                                    <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>
+                                        Inactive
+                                    </option>
+                                </select>
+                            </div>
+
+                            {{-- ADDRESS KHMER --}}
+                            <div class="col-md-6">
+                                <label for="addressKh" class="detail-label">
                                     Address - Khmer (អាសយដ្ឋាន)
                                 </label>
 
-                                <textarea name="address_kh" class="form-control address-input" rows="2" placeholder="អាសយដ្ឋានបច្ចុប្បន្ន"></textarea>
+                                <textarea name="address_kh" id="addressKh" class="form-control" rows="3">{{ old('address_kh') }}</textarea>
                             </div>
 
-                            {{-- Address Arabic --}}
-                            <div class="col-md-6 col-xl-6">
-                                <label class="form-label">
+                            {{-- ADDRESS ARABIC --}}
+                            <div class="col-md-6">
+                                <label for="addressArab" class="detail-label">
                                     Address - Arabic (العنوان)
                                 </label>
 
-                                <textarea name="address_arab" class="form-control address-input" rows="2" placeholder="العنوان الحالي" dir="rtl"></textarea>
+                                <textarea name="address_arab" id="addressArab" class="form-control text-end" dir="rtl" rows="3">{{ old('address_arab') }}</textarea>
                             </div>
 
                         </div>
                     </div>
 
                 </div>
-            </div>
+
+                {{-- BOTTOM BUTTONS --}}
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{{ route('teachers.index') }}" class="btn btn-back">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-save">
+                        <i class="bi bi-save me-1"></i>
+                        Save Teacher
+                    </button>
+
+                </div>
+
+            </form>
+
         </div>
+    </div>
 
-        {{-- ================================================= --}}
-        {{-- FORM BUTTONS --}}
-        {{-- ================================================= --}}
-
-        <div class="form-actions">
-
-            <a href="{{ route('teachers.index') }}" class="btn btn-cancel">
-                <i class="bi bi-slash-circle me-1"></i>
-                Cancel
-            </a>
-
-            <button type="submit" id="btnSave" class="btn btn-save">
-                <i class="bi bi-floppy-fill me-1"></i>
-                Save Teacher
-            </button>
-
-        </div>
-
-    </form>
 </div>
 
 @endsection
 
 
-{{-- ================================================= --}}
-{{-- STYLES --}}
-{{-- ================================================= --}}
-
+{{-- =====================
+     STYLES
+===================== --}}
 @push('styles')
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="{{ asset('css/dob.css') }}">
 
 <style>
-    /* Page Background */
     .teacher-create-page {
         background: #f1f5fc;
         min-height: 100%;
         border-radius: 8px;
     }
 
-    /* Page Header */
     .page-title {
         font-size: 28px;
         font-weight: 800;
@@ -275,22 +294,7 @@
         color: #2464c5;
     }
 
-    .btn-back {
-        background: #6c7a90;
-        color: #fff;
-        border: none;
-        border-radius: 9px;
-        padding: 10px 17px;
-        font-weight: 600;
-    }
-
-    .btn-back:hover {
-        background: #536176;
-        color: #fff;
-    }
-
-    /* Main Panels */
-    .teacher-panel {
+    .details-panel {
         border: 1px solid #dce5f3;
         border-radius: 11px;
         overflow: hidden;
@@ -298,7 +302,6 @@
         background: #fff;
     }
 
-    /* Blue Panel Header */
     .panel-heading {
         display: flex;
         align-items: center;
@@ -313,25 +316,22 @@
         font-size: 20px;
     }
 
-    .teacher-panel .card-body {
+    .details-panel .card-body {
         padding: 18px 20px;
     }
 
-    /* Teacher Main Layout */
     .teacher-main-layout {
         display: grid;
         grid-template-columns: 270px minmax(0, 1fr);
         gap: 20px;
-        align-items: stretch;
+        align-items: start;
     }
 
-    /* Photo Card */
     .teacher-photo-card {
         border: 1px solid #dce5f3;
         border-radius: 9px;
         overflow: hidden;
         background: #fff;
-        align-self: start;
     }
 
     .photo-heading {
@@ -343,15 +343,14 @@
     }
 
     .photo-card-body {
-        padding: 7px 9px 10px;
+        padding: 10px;
         text-align: center;
     }
 
-    /* Photo Preview */
     .photo-preview-box {
         width: 192px;
         height: 256px;
-        margin: 0 auto 8px;
+        margin: 0 auto 10px;
         border-radius: 7px;
         overflow: hidden;
         background: #f3f6fa;
@@ -364,79 +363,24 @@
         display: block;
     }
 
-    /* Upload Buttons */
-    .photo-buttons {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        width: 100%;
-    }
-
-    .photo-buttons .btn {
-        flex: 1;
-        padding: 9px 5px;
-        font-size: 12px;
+    .teacher-photo-name {
+        color: #101d3b;
+        font-size: 16px;
         font-weight: 700;
-        white-space: nowrap;
-        border-radius: 7px;
+        margin-bottom: 3px;
+        overflow-wrap: anywhere;
     }
 
-    .btn-upload {
-        background: #1477ef;
-        color: #fff;
-        border: 1px solid #1477ef;
+    .teacher-code {
+        color: #64748b;
+        font-size: 13px;
     }
 
-    .btn-upload:hover {
-        background: #075fce;
-        color: #fff;
-    }
-
-    .btn-remove {
-        background: #e83c4b;
-        color: #fff;
-        border: 1px solid #e83c4b;
-    }
-
-    .btn-remove:hover {
-        background: #c92335;
-        color: #fff;
-    }
-
-    /* Selected File Name */
-    .selected-file {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 10px;
-        padding: 7px 3px;
-        border-bottom: 1px solid #edf0f5;
-        font-size: 12px;
-        color: #15213d;
+    .teacher-fields {
         min-width: 0;
     }
 
-    .selected-file i {
-        flex-shrink: 0;
-        font-size: 15px;
-    }
-
-    .selected-file span {
-        max-width: 180px;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    .photo-note {
-        color: #64748b;
-        font-size: 11px;
-        padding-top: 8px;
-    }
-
-    /* Form Labels */
-    #teacherCreateForm .form-label {
+    .detail-label {
         display: block;
         font-size: 14px;
         font-weight: 700;
@@ -444,86 +388,78 @@
         margin-bottom: 5px;
     }
 
-    /* Inputs */
-    #teacherCreateForm .form-control,
-    #teacherCreateForm .form-select {
-        width: 100%;
+    .teacher-create-page .form-control,
+    .teacher-create-page .form-select {
         min-height: 41px;
-        border: 1px solid #cbd7e8;
-        border-radius: 8px;
         padding: 8px 11px;
+        border: 1px solid #d6e0ee;
+        border-radius: 8px;
+        background-color: #f8fafc;
+        color: #334155;
         font-size: 14px;
-        color: #14213e;
-        background-color: #fff;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, .02);
     }
 
-    #teacherCreateForm .form-control:focus,
-    #teacherCreateForm .form-select:focus {
-        border-color: #4389e8;
-        box-shadow: 0 0 0 3px rgba(37, 112, 220, .12);
+    .teacher-create-page textarea.form-control {
+        min-height: 90px;
     }
 
-    #teacherCreateForm input[readonly] {
-        background: #eef1f6;
+    .teacher-create-page .form-control:focus,
+    .teacher-create-page .form-select:focus {
+        border-color: #6b9ce5;
+        box-shadow: 0 0 0 .2rem rgba(36, 100, 197, .12);
+        background: #fff;
+    }
+
+    .btn-back,
+    .btn-save,
+    .btn-upload,
+    .btn-reset-image {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-weight: 600;
+    }
+
+    .btn-back {
+        background: #6c7a90;
+        color: #fff;
+    }
+
+    .btn-back:hover {
+        background: #536176;
+        color: #fff;
+    }
+
+    .btn-save,
+    .btn-upload {
+        background: #2362bd;
+        color: #fff;
+    }
+
+    .btn-save:hover,
+    .btn-upload:hover {
+        background: #1c59b3;
+        color: #fff;
+    }
+
+    .btn-reset-image {
+        background: #e8edf5;
         color: #475569;
     }
 
-    #teacherCreateForm textarea.form-control {
-        min-height: 72px;
-        resize: vertical;
+    .btn-reset-image:hover {
+        background: #d9e2ef;
+        color: #334155;
     }
 
-    /* Teacher Fields */
-    .teacher-fields {
-        min-width: 0;
+    .selected-file-name {
+        color: #64748b;
+        font-size: 12px;
+        overflow-wrap: anywhere;
     }
 
-    /* Form Actions */
-    .form-actions {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 0 12px;
-    }
-
-    .form-actions .btn {
-        min-width: 145px;
-        padding: 11px 17px;
-        border-radius: 9px;
-        font-weight: 700;
-    }
-
-    .btn-cancel {
-        color: #34425d;
-        background: #fff;
-        border: 1px solid #cbd7e8;
-    }
-
-    .btn-cancel:hover {
-        background: #edf2fa;
-        color: #17213a;
-    }
-
-    .btn-save {
-        color: #fff;
-        background: #1477ef;
-        border: 1px solid #1477ef;
-    }
-
-    .btn-save:hover {
-        color: #fff;
-        background: #075fce;
-    }
-
-    .btn-save:disabled {
-        opacity: .7;
-        cursor: not-allowed;
-    }
-
-    /* Tablet */
     @media (max-width: 991.98px) {
+
         .teacher-main-layout {
             grid-template-columns: 220px minmax(0, 1fr);
             gap: 15px;
@@ -534,17 +470,10 @@
             height: 230px;
         }
 
-        .photo-buttons {
-            flex-direction: column;
-        }
-
-        .photo-buttons .btn {
-            width: 100%;
-        }
     }
 
-    /* Mobile */
     @media (max-width: 767.98px) {
+
         .page-title {
             font-size: 21px;
         }
@@ -564,155 +493,45 @@
             height: 215px;
         }
 
-        .photo-buttons {
-            flex-direction: row;
-        }
-
-        .photo-buttons .btn {
-            width: auto;
-        }
-
-        .teacher-panel .card-body {
+        .details-panel .card-body {
             padding: 12px;
         }
 
-        .form-actions .btn {
-            min-width: 110px;
-        }
     }
+
 </style>
 
 @endpush
 
 
-{{-- ================================================= --}}
-{{-- SCRIPTS - JQUERY ONLY --}}
-{{-- ================================================= --}}
-
+{{-- =====================
+     SCRIPTS
+===================== --}}
 @push('scripts')
 
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="{{ asset('js/form/dob.js') }}"></script>
-<script src="{{ asset('js/api/teacher_api.js') }}"></script>
 <script src="{{ asset('js/cud/teacher_cud.js') }}"></script>
 
 <script>
     $(document).ready(function() {
 
-        // =========================
-        // IMAGE CONFIGURATION
-        // =========================
-        const defaultImage = $('#imagePreview').attr('data-original');
-        const maxFileSize = 10 * 1024 * 1024;
-        const allowedTypes = ['image/jpeg', 'image/png'];
+        // =====================
+        // TEACHER NAME PREVIEW
+        // =====================
+        $('#nameKh').on('input', function() {
+            let name = $(this).val().trim();
 
-        function resetImage() {
-            $('#image').val('');
-            $('#imagePreview').attr('src', defaultImage);
-            $('#selectedFileName')
-                .text('No file selected')
-                .attr('title', 'No file selected');
-            $('#teacherFormErrors')
-                .addClass('d-none')
-                .empty();
+            $('#teacherPhotoName').text(name || 'New Teacher');
+        });
+
+        // =====================
+        // INITIALIZE FORM
+        // =====================
+        if (typeof initializeTeacherForm === 'function') {
+            initializeTeacherForm();
         }
 
-        $('#image').on('change', function() {
-            const file = this.files[0];
-
-            if (!file) {
-                resetImage();
-                return;
-            }
-
-            if ($.inArray(file.type, allowedTypes) === -1) {
-                $('#teacherFormErrors')
-                    .removeClass('d-none')
-                    .html('<strong>Invalid image format.</strong> Please select JPG, JPEG or PNG.');
-                resetImage();
-                return;
-            }
-
-            if (file.size > maxFileSize) {
-                $('#teacherFormErrors')
-                    .removeClass('d-none')
-                    .html('<strong>Image is too large.</strong> Maximum image size is 10MB.');
-                resetImage();
-                return;
-            }
-
-            $('#teacherFormErrors')
-                .addClass('d-none')
-                .empty();
-
-            const sizeKB = (file.size / 1024).toFixed(0);
-            $('#selectedFileName')
-                .text(file.name + ' (' + sizeKB + ' KB)')
-                .attr('title', file.name);
-
-            const reader = new FileReader();
-            $(reader).on('load', function(event) {
-                $('#imagePreview').attr('src', event.target.result);
-            });
-            reader.readAsDataURL(file);
-        });
-
-        $('#btnResetImage').on('click', function() {
-            resetImage();
-        });
-
-        $('#imagePreview').on('error', function() {
-            $(this).attr('src', defaultImage);
-        });
-
-        // =========================
-        // AUTO-CALCULATE SERVICE YEARS
-        // =========================
-        $('#startWorkDate').on('change', function() {
-            const val = $(this).val();
-            if (!val) return;
-
-            const start = new Date(val + 'T00:00:00');
-            if (isNaN(start.getTime())) return;
-
-            const now = new Date();
-            let years = now.getFullYear() - start.getFullYear();
-            const monthDiff = now.getMonth() - start.getMonth();
-            if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < start.getDate())) {
-                years--;
-            }
-
-            $('#serviceYears').val(Math.max(0, years));
-        }).trigger('change');
-
-        // =========================
-        // FORM SUBMIT VALIDATION
-        // =========================
-        $('#teacherCreateForm').on('submit', function(event) {
-            const fileInput = $('#image')[0];
-
-            if (fileInput.files.length > 0) {
-                const file = fileInput.files[0];
-
-                if ($.inArray(file.type, allowedTypes) === -1) {
-                    event.preventDefault();
-                    $('#teacherFormErrors')
-                        .removeClass('d-none')
-                        .html('Please select a JPG, JPEG or PNG image.');
-                    return false;
-                }
-
-                if (file.size > maxFileSize) {
-                    event.preventDefault();
-                    $('#teacherFormErrors')
-                        .removeClass('d-none')
-                        .html('Image size must not exceed 10MB.');
-                    return false;
-                }
-            }
-        });
-
     });
+
 </script>
 
 @endpush
