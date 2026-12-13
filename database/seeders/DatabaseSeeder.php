@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
 
          User::create([
             'name' => 'admin',
-            'email' => 'admin@gmail.com',
+            'email' => ' ',
             'password'=> Hash::make ('12345678')
         ]);
 
