@@ -9,9 +9,25 @@ use Illuminate\Validation\Rule;
 
 class TeacherController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // =====================
+    // GENERATE TEACHER CODE
+    // =====================
+    private function generateTeacherCode()
+    {
+        $lastTeacher = Teacher::withTrashed()
+            ->latest('id')
+            ->first();
+
+        $nextNumber = $lastTeacher
+            ? ($lastTeacher->id + 1)
+            : 1;
+
+        return 'TCH-'.str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+    }
+
+    // =====================
+    // INDEX
+    // =====================
     public function index(Request $request)
     {
         $teachers = Teacher::latest()->paginate(15);
@@ -23,53 +39,68 @@ class TeacherController extends Controller
         return view('teachers.index', compact('teachers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    // =====================
+    // CREATE
+    // =====================
+    public function create(Request $request)
     {
-        $lastTeacher = Teacher::latest('id')->first();
-        $nextNumber = $lastTeacher ? ($lastTeacher->id + 1) : 1;
-        $teacherCode = 'TCH-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        $teacherCode = $this->generateTeacherCode();
 
         return view('teachers.create', compact('teacherCode'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // =====================
+    // STORE
+    // =====================
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'teacher_code' => ['nullable', 'string', 'max:50', 'unique:teachers,teacher_code'],
+            'teacher_code' => [
+                'nullable',
+                'string',
+                'max:50',
+                'unique:teachers,teacher_code',
+            ],
+
             'name' => ['nullable', 'string', 'max:255'],
             'name_kh' => ['required', 'string', 'max:255'],
             'name_arab' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'string', 'max:20'],
+
             'dob' => ['nullable', 'date'],
             'pob_kh' => ['nullable', 'string', 'max:255'],
             'pob_arab' => ['nullable', 'string', 'max:255'],
-            'education_level' => ['nullable', 'string', 'max:255'],
-            'start_work_date' => ['nullable', 'date'],
+
+            'education_level' => ['required', 'string', 'max:255'],
+            'start_work_date' => ['required', 'date'],
             'service_years' => ['nullable', 'integer', 'min:0', 'max:60'],
-            'position' => ['nullable', 'string', 'max:255'],
+
+            'position' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
+
             'address' => ['nullable', 'string'],
             'address_kh' => ['nullable', 'string'],
             'address_arab' => ['nullable', 'string'],
+
             'status' => ['nullable', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:10240',
+            ],
         ]);
 
         if (empty($validated['teacher_code'])) {
-            $lastTeacher = Teacher::latest('id')->first();
-            $nextNumber = $lastTeacher ? ($lastTeacher->id + 1) : 1;
-            $validated['teacher_code'] = 'TCH-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+            $validated['teacher_code'] = $this->generateTeacherCode();
         }
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('teachers', 'public');
+            $validated['image'] = $request
+                ->file('image')
+                ->store('teachers', 'public');
         }
 
         $validated['service_years'] = $validated['service_years'] ?? 0;
@@ -79,6 +110,7 @@ class TeacherController extends Controller
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
+                'success' => true,
                 'message' => 'Teacher created successfully.',
                 'data' => $teacher,
             ], 201);
@@ -89,9 +121,9 @@ class TeacherController extends Controller
             ->with('success', 'Teacher created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // =====================
+    // SHOW
+    // =====================
     public function show(Request $request, Teacher $teacher)
     {
         if ($request->expectsJson() || $request->is('api/*')) {
@@ -101,17 +133,17 @@ class TeacherController extends Controller
         return view('teachers.show', compact('teacher'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Teacher $teacher)
+    // =====================
+    // EDIT
+    // =====================
+    public function edit(Request $request, Teacher $teacher)
     {
         return view('teachers.edit', compact('teacher'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // =====================
+    // UPDATE
+    // =====================
     public function update(Request $request, Teacher $teacher)
     {
         $validated = $request->validate([
@@ -119,40 +151,83 @@ class TeacherController extends Controller
                 'sometimes',
                 'string',
                 'max:50',
-                Rule::unique('teachers', 'teacher_code')->ignore($teacher->id),
+                Rule::unique('teachers', 'teacher_code')
+                    ->ignore($teacher->id),
             ],
+
             'name' => ['nullable', 'string', 'max:255'],
-            'name_kh' => ['sometimes', 'required', 'string', 'max:255'],
+            'name_kh' => ['required', 'string', 'max:255'],
             'name_arab' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'string', 'max:20'],
+
             'dob' => ['nullable', 'date'],
             'pob_kh' => ['nullable', 'string', 'max:255'],
             'pob_arab' => ['nullable', 'string', 'max:255'],
-            'education_level' => ['nullable', 'string', 'max:255'],
-            'start_work_date' => ['nullable', 'date'],
+
+            'education_level' => ['required', 'string', 'max:255'],
+            'start_work_date' => ['required', 'date'],
             'service_years' => ['nullable', 'integer', 'min:0', 'max:60'],
-            'position' => ['nullable', 'string', 'max:255'],
+
+            'position' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
+
             'address' => ['nullable', 'string'],
             'address_kh' => ['nullable', 'string'],
             'address_arab' => ['nullable', 'string'],
+
             'status' => ['nullable', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
+
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:10240',
+            ],
         ]);
 
-        if ($request->hasFile('image')) {
-            if ($teacher->image && Storage::disk('public')->exists($teacher->image)) {
+        // =====================
+        // REMOVE OLD IMAGE
+        // =====================
+        if ($request->boolean('remove_image')) {
+
+            if (
+                $teacher->image &&
+                Storage::disk('public')->exists($teacher->image)
+            ) {
                 Storage::disk('public')->delete($teacher->image);
             }
 
-            $validated['image'] = $request->file('image')->store('teachers', 'public');
+            $validated['image'] = null;
         }
+
+        // =====================
+        // UPLOAD NEW IMAGE
+        // =====================
+        elseif ($request->hasFile('image')) {
+
+            if (
+                $teacher->image &&
+                Storage::disk('public')->exists($teacher->image)
+            ) {
+                Storage::disk('public')->delete($teacher->image);
+            }
+
+            $validated['image'] = $request
+                ->file('image')
+                ->store('teachers', 'public');
+        }
+
+        unset($validated['remove_image']);
+
+        $validated['service_years'] = $validated['service_years'] ?? 0;
 
         $teacher->update($validated);
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
+                'success' => true,
                 'message' => 'Teacher updated successfully.',
                 'data' => $teacher->fresh(),
             ]);
@@ -163,25 +238,20 @@ class TeacherController extends Controller
             ->with('success', 'Teacher updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Request $request, Teacher $teacher)
+    // DELETE TEACHER
+    // =====================
+    public function destroy($id)
     {
-        if ($teacher->image && Storage::disk('public')->exists($teacher->image)) {
-            Storage::disk('public')->delete($teacher->image);
-        }
+        $teacher = Teacher::findOrFail($id);
 
+        // Soft Delete Teacher
         $teacher->delete();
 
-        if ($request->expectsJson() || $request->is('api/*')) {
-            return response()->json([
-                'message' => 'Teacher deleted successfully.',
-            ]);
-        }
+        // Keep image so it can be used if teacher is restored
 
-        return redirect()
-            ->route('teachers.index')
-            ->with('success', 'Teacher deleted successfully.');
+        return response()->json([
+            'success' => true,
+            'message' => 'Teacher deleted successfully.',
+        ]);
     }
 }

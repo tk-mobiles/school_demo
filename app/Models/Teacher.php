@@ -3,14 +3,25 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Teacher extends Model
 {
-    /*
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    use SoftDeletes;
+
+    // =====================
+    // TABLE
+    // =====================
+    protected $table = 'teachers';
+
+    // =====================
+    // PRIMARY KEY
+    // =====================
+    protected $primaryKey = 'id';
+
+    // =====================
+    // FILLABLE
+    // =====================
     protected $fillable = [
         'teacher_code',
         'name',
@@ -33,11 +44,9 @@ class Teacher extends Model
         'status',
     ];
 
-    /* 
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    // =====================
+    // CASTS
+    // =====================
     protected function casts(): array
     {
         return [
@@ -45,6 +54,7 @@ class Teacher extends Model
             'start_work_date' => 'date',
             'service_years' => 'integer',
             'status' => 'boolean',
+            'deleted_at' => 'datetime',
         ];
     }
 }
