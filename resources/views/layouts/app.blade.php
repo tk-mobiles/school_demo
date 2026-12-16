@@ -82,7 +82,25 @@
                             <span>បន្ថែមសិស្សថ្មី</span>
                         </a>
                     </li>
-
+                    <li>
+                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span>ប្រភេទសិស្ស</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span>ការស្នាក់នៅ</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span>ឆ្នាំសិក្សា</span>
+                        </a>
+                    </li>
+                    
                 </ul>
             </li>
 
