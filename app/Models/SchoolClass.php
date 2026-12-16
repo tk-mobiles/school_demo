@@ -61,6 +61,12 @@ class SchoolClass extends Model
         );
     }
 
-   
-    
+    public function classSubjects()
+    {
+        return $this->hasMany(
+            ClassSubject::class,
+            'schoolclass_id',
+            'schoolclass_id'
+        );
+    }
 }
