@@ -87,4 +87,13 @@ class Student extends Model
             'id'
         );
     }
+
+    public function scores()
+    {
+        return $this->hasMany(
+            Score::class,
+            'student_id',
+            'id'
+        );
+    }
 }
