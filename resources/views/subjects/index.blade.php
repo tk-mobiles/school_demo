@@ -35,6 +35,7 @@
                     </label>
                     <select id="classTypeFilter" class="form-select">
                         <option value="">All Class Types</option>
+
                         @foreach($classTypes as $type)
                         <option value="{{ $type->class_type_id }}">
                             {{ $type->name }}
@@ -67,16 +68,23 @@
 
     {{-- SUBJECT TABLE --}}
     <div class="card shadow-sm">
+
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0">
                 <i class="bi bi-list-ul"></i>
                 Subject List
             </h5>
+
+            <span class="badge bg-primary" id="subjectTotal">
+                0 Subjects
+            </span>
         </div>
 
         <div class="card-body">
             <div class="table-responsive">
+
                 <table class="table table-bordered table-hover align-middle mb-0">
+
                     <thead class="table-light">
                         <tr>
                             <th width="60" class="text-center">No.</th>
@@ -95,7 +103,9 @@
                             </td>
                         </tr>
                     </tbody>
+
                 </table>
+
             </div>
         </div>
     </div>

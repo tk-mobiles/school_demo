@@ -6,14 +6,12 @@ $(document).ready(function () {
     function showSubjectErrors(form, errors) {
         $.each(errors, function (field, messages) {
             form.find(`[name="${field}"]`).addClass("is-invalid");
-
             form.find(`[data-error="${field}"]`).text(messages[0]);
         });
     }
 
     function clearSubjectErrors(form, alertBox) {
         form.find(".is-invalid").removeClass("is-invalid");
-
         form.find("[data-error]").text("");
 
         alertBox
@@ -27,6 +25,189 @@ $(document).ready(function () {
             .removeClass("d-none alert-success alert-danger")
             .addClass(type === "success" ? "alert-success" : "alert-danger")
             .text(message);
+    }
+
+    // ==========================================
+    // LOAD SUBJECTS
+    // ==========================================
+
+    function loadSubjects() {
+        const filters = {
+            search: $("#subjectSearch").val() || "",
+            class_type_id: $("#classTypeFilter").val() || "",
+            status: $("#subjectStatusFilter").val() || "",
+        };
+
+        const tbody = $("#subjectTableBody");
+
+        tbody.html(`
+            <tr>
+                <td colspan="5" class="text-center py-4">
+                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                    Loading subjects...
+                </td>
+            </tr>
+        `);
+
+        getSubjects(filters)
+            .done(function (response) {
+                if (response.success) {
+                    displaySubjects(response.data || []);
+                } else {
+                    showSubjectTableMessage("Unable to load subjects.");
+                }
+            })
+
+            .fail(function (xhr) {
+                console.error("Subject Load Error:", xhr.responseText);
+
+                showSubjectTableMessage(
+                    xhr.responseJSON?.message || "Failed to load subjects.",
+                );
+            });
+    }
+
+    // ==========================================
+    // DISPLAY SUBJECTS
+    // ==========================================
+
+    function displaySubjects(subjects) {
+        const tbody = $("#subjectTableBody");
+
+        tbody.empty();
+
+        if (!subjects || subjects.length === 0) {
+            showSubjectTableMessage("No subjects found.");
+
+            $("#subjectTotal").text("0 Subjects");
+
+            return;
+        }
+
+        $("#subjectTotal").text(subjects.length + " Subjects");
+
+        $.each(subjects, function (index, subject) {
+            const row = $("<tr>");
+
+            // NO.
+            $("<td>")
+                .addClass("text-center")
+                .text(index + 1)
+                .appendTo(row);
+
+            // SUBJECT NAME
+            $("<td>")
+                .text(subject.subject_name || "")
+                .appendTo(row);
+
+            // CLASS TYPE
+            $("<td>")
+                .text(subject.class_type?.name || "N/A")
+                .appendTo(row);
+
+            // STATUS
+            const isActive =
+                subject.status === true ||
+                subject.status === 1 ||
+                subject.status === "1";
+
+            const statusBadge = isActive
+                ? '<span class="badge bg-success">Active</span>'
+                : '<span class="badge bg-secondary">Inactive</span>';
+
+            $("<td>").addClass("text-center").html(statusBadge).appendTo(row);
+
+            // ACTION
+            const actionCell = $("<td>").addClass("text-center");
+
+            const editButton = $("<a>")
+                .attr(
+                    "href",
+                    "/subjects/" +
+                        encodeURIComponent(subject.subject_id) +
+                        "/edit",
+                )
+                .addClass("btn btn-sm btn-warning me-1")
+                .attr("title", "Edit")
+                .html('<i class="bi bi-pencil-square"></i>');
+
+            const deleteButton = $("<button>")
+                .attr("type", "button")
+                .addClass("btn btn-sm btn-danger")
+                .attr("title", "Delete")
+                .html('<i class="bi bi-trash"></i>')
+                .on("click", function () {
+                    removeSubject(subject.subject_id);
+                });
+
+            actionCell.append(editButton, deleteButton);
+
+            row.append(actionCell);
+
+            tbody.append(row);
+        });
+    }
+
+    // ==========================================
+    // TABLE MESSAGE
+    // ==========================================
+
+    function showSubjectTableMessage(message) {
+        $("#subjectTableBody").html("");
+
+        const row = $("<tr>");
+
+        $("<td>")
+            .attr("colspan", 5)
+            .addClass("text-center text-muted py-4")
+            .text(message)
+            .appendTo(row);
+
+        $("#subjectTableBody").append(row);
+    }
+
+    // ==========================================
+    // SEARCH SUBJECT
+    // ==========================================
+
+    $("#subjectSearch").on("input", function () {
+        loadSubjects();
+    });
+
+    // ==========================================
+    // FILTER CLASS TYPE
+    // ==========================================
+
+    $("#classTypeFilter").on("change", function () {
+        loadSubjects();
+    });
+
+    // ==========================================
+    // FILTER STATUS
+    // ==========================================
+
+    $("#subjectStatusFilter").on("change", function () {
+        loadSubjects();
+    });
+
+    // ==========================================
+    // RESET FILTER
+    // ==========================================
+
+    $("#resetSubjectFilter").on("click", function () {
+        $("#subjectSearch").val("");
+        $("#classTypeFilter").val("");
+        $("#subjectStatusFilter").val("");
+
+        loadSubjects();
+    });
+
+    // ==========================================
+    // INITIAL LOAD
+    // ==========================================
+
+    if ($("#subjectTableBody").length) {
+        loadSubjects();
     }
 
     // ==========================================
@@ -217,18 +398,12 @@ function removeSubject(id) {
         return;
     }
 
-    // ==========================================
     // DELETE REQUEST
-    // ==========================================
-
     function executeDelete() {
         return deleteSubject(id);
     }
 
-    // ==========================================
     // FALLBACK CONFIRM
-    // ==========================================
-
     if (typeof Swal === "undefined") {
         if (!confirm("តើអ្នកពិតជាចង់លុបមុខវិជ្ជានេះមែនទេ?")) {
             return;
@@ -248,10 +423,7 @@ function removeSubject(id) {
         return;
     }
 
-    // ==========================================
     // SWEETALERT2 CONFIRM
-    // ==========================================
-
     Swal.fire({
         title: "តើអ្នកចង់លុបមែនទេ?",
 

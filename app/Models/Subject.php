@@ -34,6 +34,24 @@ class Subject extends Model
         );
     }
 
+    public function subSubjects()
+    {
+        return $this->hasMany(
+            SubSubject::class,
+            'subject_id',
+            'subject_id'
+        );
+    }
+
+    public function classSubjects()
+    {
+        return $this->hasMany(
+            ClassSubject::class,
+            'subject_id',
+            'subject_id'
+        );
+    }
+
     public function scores(): HasMany
     {
         return $this->hasMany(

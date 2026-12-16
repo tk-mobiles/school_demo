@@ -238,7 +238,7 @@
             {{-- SUBJECT MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#subjectSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('subjects.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#subjectSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('subjects.*', 'sub-subjects.*', 'class-subjects.*') ? 'true' : 'false' }}" class="menu-toggle">
 
                     <span>
                         <i class="bi bi-journal-bookmark-fill"></i>
@@ -248,8 +248,9 @@
                     <i class="bi bi-chevron-down menu-arrow"></i>
                 </a>
 
-                <ul class="collapse list-unstyled submenu {{ request()->routeIs('subjects.*') ? 'show' : '' }}" id="subjectSubMenu">
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('subjects.*', 'sub-subjects.*', 'class-subjects.*') ? 'show' : '' }}" id="subjectSubMenu">
 
+                    {{-- SUBJECTS --}}
                     <li>
                         <a href="{{ route('subjects.index') }}" class="{{ request()->routeIs('subjects.index') ? 'active' : '' }}">
                             <i class="bi bi-list-ul"></i>
@@ -261,6 +262,22 @@
                         <a href="{{ route('subjects.create') }}" class="{{ request()->routeIs('subjects.create') ? 'active' : '' }}">
                             <i class="bi bi-plus-circle-fill"></i>
                             <span>បន្ថែមមុខវិជ្ជាថ្មី</span>
+                        </a>
+                    </li>
+
+                    {{-- SUB SUBJECTS --}}
+                    <li>
+                        <a href="{{ route('sub-subjects.index') }}" class="{{ request()->routeIs('sub-subjects.*') ? 'active' : '' }}">
+                            <i class="bi bi-book-half"></i>
+                            <span>មុខវិជ្ជារង</span>
+                        </a>
+                    </li>
+
+                    {{-- CLASS SUBJECTS --}}
+                    <li>
+                        <a href="{{ route('class-subjects.index') }}" class="{{ request()->routeIs('class-subjects.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-bookmark"></i>
+                            <span>កំណត់មុខវិជ្ជាតាមថ្នាក់</span>
                         </a>
                     </li>
 
