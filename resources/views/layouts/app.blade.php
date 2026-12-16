@@ -203,6 +203,70 @@
                 </ul>
             </li>
 
+            {{-- SCORE MANAGEMENT --}}
+            <li class="menu-parent">
+
+                <a href="#scoreSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('scores.*') ? 'true' : 'false' }}" class="menu-toggle">
+
+                    <span>
+                        <i class="bi bi-journal-check"></i>
+                        <span>គ្រប់គ្រងពិន្ទុសិស្ស</span>
+                    </span>
+
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('scores.*') ? 'show' : '' }}" id="scoreSubMenu">
+
+                    <li>
+                        <a href="{{ route('scores.index') }}" class="{{ request()->routeIs('scores.index') ? 'active' : '' }}">
+                            <i class="bi bi-list-ul"></i>
+                            <span>បញ្ជីពិន្ទុសិស្ស</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('scores.create') }}" class="{{ request()->routeIs('scores.create') ? 'active' : '' }}">
+                            <i class="bi bi-pencil-square"></i>
+                            <span>បញ្ចូលពិន្ទុសិស្ស</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
+            {{-- SUBJECT MANAGEMENT --}}
+            <li class="menu-parent">
+
+                <a href="#subjectSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('subjects.*') ? 'true' : 'false' }}" class="menu-toggle">
+
+                    <span>
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                        <span>គ្រប់គ្រងមុខវិជ្ជា</span>
+                    </span>
+
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('subjects.*') ? 'show' : '' }}" id="subjectSubMenu">
+
+                    <li>
+                        <a href="{{ route('subjects.index') }}" class="{{ request()->routeIs('subjects.index') ? 'active' : '' }}">
+                            <i class="bi bi-list-ul"></i>
+                            <span>បញ្ជីមុខវិជ្ជាទាំងអស់</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('subjects.create') }}" class="{{ request()->routeIs('subjects.create') ? 'active' : '' }}">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span>បន្ថែមមុខវិជ្ជាថ្មី</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
             {{-- CATEGORY --}}
             <li>
                 <a href="{{ route('category.index') }}" class="{{ request()->routeIs('category.*') ? 'active' : '' }}">
@@ -364,17 +428,21 @@
 
             // UPDATE MENU ARROW WHEN COLLAPSE CHANGES
             $('.submenu').on('show.bs.collapse', function() {
+
                 const menuId = $(this).attr('id');
 
                 $('a[href="#' + menuId + '"]')
                     .attr('aria-expanded', 'true');
+
             });
 
             $('.submenu').on('hide.bs.collapse', function() {
+
                 const menuId = $(this).attr('id');
 
                 $('a[href="#' + menuId + '"]')
                     .attr('aria-expanded', 'false');
+
             });
 
         });
