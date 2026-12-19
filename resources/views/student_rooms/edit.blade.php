@@ -218,7 +218,7 @@
 <script src="{{ asset('js/api/studentroom_api.js') }}"></script>
 <script src="{{ asset('js/cud/studentroom_cud.js') }}"></script>
 
-<script>
+{{-- <script>
     window.STUDENT_ROOM_CONFIG = {
         mode: 'edit'
         , studentRoomId: @json($studentRoom - > student_room_id)
@@ -231,6 +231,6 @@
         StudentRoomCUD.initEditForm();
     });
 
-</script>
+</script> --}}
 
 @endpush
