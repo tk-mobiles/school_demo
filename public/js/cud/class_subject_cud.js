@@ -1,4 +1,9 @@
 $(document).ready(function () {
+    /*
+    |--------------------------------------------------------------------------
+    | COMMON FUNCTIONS
+    |--------------------------------------------------------------------------
+    */
 
     function showClassSubjectAlert(message, type = "success") {
         $("#classSubjectAlert")
@@ -11,13 +16,17 @@ $(document).ready(function () {
         let message = xhr.responseJSON?.message || "Something went wrong.";
 
         if (xhr.responseJSON?.errors) {
-            message = Object.values(xhr.responseJSON.errors)
-                .flat()
-                .join("\n");
+            message = Object.values(xhr.responseJSON.errors).flat().join("\n");
         }
 
         showClassSubjectAlert(message, "danger");
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOAD CLASS SUBJECTS
+    |--------------------------------------------------------------------------
+    */
 
     function loadClassSubjects() {
         if (!$("#classSubjectTableBody").length) return;
@@ -25,79 +34,104 @@ $(document).ready(function () {
         getClassSubjects({
             search: $("#classSubjectSearch").val(),
             schoolclass_id: $("#schoolClassFilter").val(),
-            subject_id: $("#classSubjectFilter").val(),
-            status: $("#classSubjectStatusFilter").val()
-        }).done(function (response) {
-            let rows = "";
+            status: $("#classSubjectStatusFilter").val(),
+        })
+            .done(function (response) {
+                let rows = "";
 
-            if (!response.length) {
-                rows = `
+                if (!response.length) {
+                    rows = `
                     <tr>
-                        <td colspan="5" class="text-center text-muted">
+                        <td colspan="4" class="text-center text-muted">
                             No class subjects found.
                         </td>
                     </tr>`;
-            } else {
-                $.each(response, function (index, item) {
-                    const className = item.school_class
-                        ? item.school_class.class_name
-                        : "-";
+                } else {
+                    $.each(response, function (index, item) {
+                        const className = item.class_name || "-";
 
-                    const subjectName = item.subject
-                        ? item.subject.subject_name
-                        : "-";
+                        const subjectNames =
+                            item.subjects && item.subjects.length
+                                ? item.subjects
+                                      .map(function (subject) {
+                                          return $("<div>")
+                                              .text(subject.subject_name || "-")
+                                              .html();
+                                      })
+                                      .join(", ")
+                                : "-";
 
-                    rows += `
+                        const classSubjectId = item.class_subject_id;
+
+                        rows += `
                         <tr>
                             <td>${index + 1}</td>
-                            <td>${$("<div>").text(className).html()}</td>
-                            <td>${$("<div>").text(subjectName).html()}</td>
+
                             <td>
-                                <span class="badge ${item.status ? "bg-success" : "bg-secondary"}">
-                                    ${item.status ? "Active" : "Inactive"}
-                                </span>
+                                ${$("<div>").text(className).html()}
                             </td>
+
                             <td>
-                                <a href="/class-subjects/${item.class_subject_id}/edit"
+                                ${subjectNames}
+                            </td>
+
+                            <td>
+                                <a href="/class-subjects/${classSubjectId}/edit"
                                    class="btn btn-sm btn-warning">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
-
-                                <button type="button"
-                                    class="btn btn-sm btn-danger"
-                                    onclick="removeClassSubject(${item.class_subject_id})">
-                                    <i class="bi bi-trash"></i>
-                                </button>
                             </td>
                         </tr>`;
-                });
-            }
+                    });
+                }
 
-            $("#classSubjectTableBody").html(rows);
-        }).fail(showClassSubjectErrors);
+                $("#classSubjectTableBody").html(rows);
+            })
+            .fail(showClassSubjectErrors);
     }
 
-    $("#classSubjectSearch, #schoolClassFilter, #classSubjectFilter, #classSubjectStatusFilter")
-        .on("keyup change", loadClassSubjects);
+    /*
+    |--------------------------------------------------------------------------
+    | FILTERS
+    |--------------------------------------------------------------------------
+    */
+
+    $("#classSubjectSearch, #schoolClassFilter, #classSubjectStatusFilter").on(
+        "keyup change",
+        loadClassSubjects,
+    );
 
     $("#resetClassSubjectFilter").on("click", function () {
         $("#classSubjectSearch").val("");
         $("#schoolClassFilter").val("");
-        $("#classSubjectFilter").val("");
         $("#classSubjectStatusFilter").val("");
+
         loadClassSubjects();
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE CLASS SUBJECT
+    |--------------------------------------------------------------------------
+    */
 
     $("#classSubjectCreateForm").on("submit", function (e) {
         e.preventDefault();
 
+        const form = $(this);
         const button = $("#btnSaveClassSubject");
+
         button.prop("disabled", true);
 
         storeClassSubject(new FormData(this))
             .done(function (response) {
-                alert(response.message);
-                window.location.href = "/class-subjects";
+                Swal.fire({
+                    icon: "success",
+                    title: "Success",
+                    text: response.message,
+                }).then(function () {
+                    window.location.href = "/class-subjects";
+                });
             })
             .fail(showClassSubjectErrors)
             .always(function () {
@@ -105,18 +139,35 @@ $(document).ready(function () {
             });
     });
 
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE CLASS SUBJECT
+    |--------------------------------------------------------------------------
+    */
+
     $("#classSubjectEditForm").on("submit", function (e) {
         e.preventDefault();
 
-        const id = $("#class_subject_id").val();
+        const form = $(this);
+        const id = form.data("id");
         const button = $("#btnUpdateClassSubject");
+
+        if (!id) {
+            showClassSubjectAlert("Class Subject ID not found.", "danger");
+            return;
+        }
 
         button.prop("disabled", true);
 
         updateClassSubject(id, new FormData(this))
             .done(function (response) {
-                alert(response.message);
-                window.location.href = "/class-subjects";
+                Swal.fire({
+                    icon: "success",
+                    title: "Updated",
+                    text: response.message,
+                }).then(function () {
+                    window.location.href = "/class-subjects";
+                });
             })
             .fail(showClassSubjectErrors)
             .always(function () {
@@ -124,20 +175,48 @@ $(document).ready(function () {
             });
     });
 
+    /*
+    |--------------------------------------------------------------------------
+    | INITIAL LOAD
+    |--------------------------------------------------------------------------
+    */
+
     loadClassSubjects();
 });
 
-function removeClassSubject(id) {
-    if (!confirm("Are you sure you want to delete this class subject?")) {
-        return;
-    }
+/*
+|--------------------------------------------------------------------------
+| DELETE CLASS SUBJECT
+|--------------------------------------------------------------------------
+*/
 
-    deleteClassSubject(id)
-        .done(function (response) {
-            alert(response.message);
-            $("#classSubjectSearch").trigger("change");
-        })
-        .fail(function (xhr) {
-            alert(xhr.responseJSON?.message || "Delete failed.");
-        });
+function removeClassSubject(id) {
+    Swal.fire({
+        title: "Are you sure?",
+        text: "This class subject will be deleted.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, delete it",
+        cancelButtonText: "Cancel",
+    }).then(function (result) {
+        if (!result.isConfirmed) return;
+
+        deleteClassSubject(id)
+            .done(function (response) {
+                Swal.fire({
+                    icon: "success",
+                    title: "Deleted",
+                    text: response.message,
+                });
+
+                $("#classSubjectSearch").trigger("change");
+            })
+            .fail(function (xhr) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: xhr.responseJSON?.message || "Delete failed.",
+                });
+            });
+    });
 }

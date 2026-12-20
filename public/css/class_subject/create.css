@@ -1,0 +1,104 @@
+
+/* CLASS SUBJECT CREATE */
+
+.class-subject-page {
+    padding: 20px 0;
+    color: #263445;
+}
+
+.class-subject-page .page-header {
+    margin-bottom: 22px;
+}
+
+.class-subject-page h4 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #17365d;
+}
+
+.class-subject-page .card {
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.class-subject-page .card-body {
+    padding: 25px;
+}
+
+.class-subject-page .form-label {
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.class-subject-page .form-control,
+.class-subject-page .form-select {
+    min-height: 43px;
+    border: 1px solid #d8e0e9;
+    border-radius: 6px;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.class-subject-page .form-control:focus,
+.class-subject-page .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13,110,253,.1);
+}
+
+.class-subject-page .class-subject-row {
+    background: #f8fafc;
+    border: 1px solid #e6ebf1;
+    border-radius: 8px;
+    padding: 15px 10px;
+    margin: 0 0 12px;
+}
+
+.class-subject-page #classSubjectRows {
+    margin-top: 12px;
+}
+
+.class-subject-page .btn {
+    border-radius: 6px;
+    font-size: 14px;
+    padding: 9px 16px;
+}
+
+.class-subject-page .btn-primary {
+    background: #07518b;
+    border-color: #07518b;
+}
+
+.class-subject-page .btn-primary:hover {
+    background: #063e6b;
+    border-color: #063e6b;
+}
+
+.class-subject-page .btnRemoveClassSubject {
+    min-height: 43px;
+}
+
+.class-subject-page .alert {
+    border-radius: 7px;
+    white-space: pre-line;
+}
+
+@media(max-width:768px) {
+    .class-subject-page .card-body {
+        padding: 16px;
+    }
+
+    .class-subject-page .class-subject-row {
+        padding: 12px;
+    }
+
+    .class-subject-page .class-subject-row > div {
+        margin-bottom: 10px;
+    }
+
+    .class-subject-page h4 {
+        font-size: 18px;
+    }
+}

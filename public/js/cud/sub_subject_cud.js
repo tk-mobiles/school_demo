@@ -1,138 +1,335 @@
 $(document).ready(function () {
-    function showSubSubjectAlert(message, type = "success") {
+    /*
+    |--------------------------------------------------------------------------
+    | COMMON FUNCTIONS
+    |--------------------------------------------------------------------------
+    */
+
+    function showAlert(message, type = "success") {
         $("#subSubjectAlert")
             .removeClass("d-none alert-success alert-danger alert-warning")
-            .addClass(`alert-${type}`)
+            .addClass("alert-" + type)
             .text(message);
     }
 
-    function showSubSubjectErrors(xhr) {
-        let message = xhr.responseJSON?.message || "Something went wrong.";
-
-        if (xhr.responseJSON?.errors) {
-            message = Object.values(xhr.responseJSON.errors).flat().join("\n");
-        }
-
-        showSubSubjectAlert(message, "danger");
+    function clearAlert() {
+        $("#subSubjectAlert")
+            .addClass("d-none")
+            .removeClass("alert-success alert-danger alert-warning")
+            .text("");
     }
 
-    function loadSubSubjects() {
-        if (!$("#subSubjectTableBody").length) return;
+    function updateRemoveButtons() {
+        let total = $(".sub-subject-row").length;
 
-        getSubSubjects({
-            search: $("#subSubjectSearch").val(),
-            subject_id: $("#subjectFilter").val(),
-            status: $("#subSubjectStatusFilter").val(),
-        })
-            .done(function (response) {
-                let rows = "";
-
-                if (!response.length) {
-                    rows = `
-                    <tr>
-                        <td colspan="5" class="text-center text-muted">
-                            No sub subjects found.
-                        </td>
-                    </tr>`;
-                } else {
-                    $.each(response, function (index, item) {
-                        const subjectName = item.subject
-                            ? item.subject.subject_name
-                            : "-";
-
-                        rows += `
-                        <tr>
-                            <td>${index + 1}</td>
-                            <td>${$("<div>").text(subjectName).html()}</td>
-                            <td>${$("<div>").text(item.sub_subject_name).html()}</td>
-                            <td>
-                                <span class="badge ${item.status ? "bg-success" : "bg-secondary"}">
-                                    ${item.status ? "Active" : "Inactive"}
-                                </span>
-                            </td>
-                            <td>
-                                <a href="/sub-subjects/${item.sub_subject_id}/edit"
-                                   class="btn btn-sm btn-warning">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
-
-                                <button type="button"
-                                    class="btn btn-sm btn-danger"
-                                    onclick="removeSubSubject(${item.sub_subject_id})">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>`;
-                    });
-                }
-
-                $("#subSubjectTableBody").html(rows);
-            })
-            .fail(showSubSubjectErrors);
+        $(".btnRemoveSubSubject").prop("disabled", total <= 1);
     }
 
-    $("#subSubjectSearch, #subjectFilter, #subSubjectStatusFilter").on(
-        "keyup change",
-        loadSubSubjects,
-    );
+    function clearErrors(form) {
+        form.find(".is-invalid").removeClass("is-invalid");
+        form.find(".invalid-feedback").remove();
+    }
 
-    $("#resetSubSubjectFilter").on("click", function () {
-        $("#subSubjectSearch").val("");
-        $("#subjectFilter").val("");
-        $("#subSubjectStatusFilter").val("");
-        loadSubSubjects();
+    function showValidationErrors(form, errors) {
+        $.each(errors, function (field, messages) {
+            let match = field.match(/^([a-z_]+)\.(\d+)$/);
+
+            if (match) {
+                let fieldName = match[1];
+                let index = parseInt(match[2]);
+
+                let input = form.find('[name="' + fieldName + '[]"]').eq(index);
+
+                input.addClass("is-invalid");
+
+                input.after(
+                    '<div class="invalid-feedback">' + messages[0] + "</div>",
+                );
+            } else {
+                let input = form.find('[name="' + field + '"]');
+
+                input.addClass("is-invalid");
+
+                input.after(
+                    '<div class="invalid-feedback">' + messages[0] + "</div>",
+                );
+            }
+        });
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADD ROW
+    |--------------------------------------------------------------------------
+    */
+
+    $("#btnAddSubSubjectRow").on("click", function () {
+        let isEdit = $("#subSubjectEditForm").length > 0;
+
+        // New row must have an empty ID when editing
+        let idInput = isEdit
+            ? '<input type="hidden" name="sub_subject_ids[]" value="">'
+            : "";
+
+        let row = `
+            <div class="sub-subject-row subsubject-row mb-3">
+
+                ${idInput}
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-7 mb-2">
+
+                        <label class="form-label subsubject-label">
+                            Sub Subject Name
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text"
+                               name="sub_subject_names[]"
+                               class="form-control subsubject-form-control"
+                               maxlength="150"
+                               required
+                               placeholder="Enter sub subject name">
+
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+
+                        <label class="form-label subsubject-label">
+                            Status
+                        </label>
+
+                        <select name="statuses[]"
+                                class="form-select subsubject-form-control"
+                                required>
+
+                            <option value="1" selected>Active</option>
+                            <option value="0">Inactive</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+
+                        <button type="button"
+                                class="btn btn-danger btn-subsubject-remove btnRemoveSubSubject w-100">
+
+                            <i class="bi bi-trash"></i>
+                            Remove
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+        $("#subSubjectRows").append(row);
+
+        updateRemoveButtons();
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | REMOVE ROW
+    |--------------------------------------------------------------------------
+    */
+
+    $(document).on("click", ".btnRemoveSubSubject", function () {
+        $(this).closest(".sub-subject-row").remove();
+
+        updateRemoveButtons();
+    });
+
+    updateRemoveButtons();
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE MULTIPLE
+    |--------------------------------------------------------------------------
+    */
 
     $("#subSubjectCreateForm").on("submit", function (e) {
         e.preventDefault();
 
-        const button = $("#btnSaveSubSubject");
-        button.prop("disabled", true);
+        let form = $(this);
+        let button = $("#btnSaveSubSubject");
 
-        storeSubSubject(new FormData(this))
+        clearAlert();
+        clearErrors(form);
+
+        let formData = new FormData(this);
+
+        button
+            .prop("disabled", true)
+            .html(
+                '<span class="spinner-border spinner-border-sm"></span> Saving...',
+            );
+
+        storeSubSubject(formData)
             .done(function (response) {
-                alert(response.message);
-                window.location.href = "/sub-subjects";
+                showAlert(
+                    response.message || "Sub Subjects saved successfully.",
+                    "success",
+                );
+
+                form[0].reset();
+
+                $("#subSubjectRows .sub-subject-row:not(:first)").remove();
+
+                let firstRow = $("#subSubjectRows .sub-subject-row:first");
+
+                firstRow.find('input[name="sub_subject_names[]"]').val("");
+
+                firstRow.find('select[name="statuses[]"]').val("1");
+
+                updateRemoveButtons();
+
+                setTimeout(function () {
+                    window.location.href = "/sub-subjects";
+                }, 1000);
             })
-            .fail(showSubSubjectErrors)
+
+            .fail(function (xhr) {
+                let response = xhr.responseJSON || {};
+
+                showAlert(
+                    response.message || "Failed to save Sub Subjects.",
+                    "danger",
+                );
+
+                if (xhr.status === 422 && response.errors) {
+                    showValidationErrors(form, response.errors);
+                }
+            })
+
             .always(function () {
-                button.prop("disabled", false);
+                button
+                    .prop("disabled", false)
+                    .html('<i class="bi bi-save"></i> Save All');
             });
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE MULTIPLE
+    |--------------------------------------------------------------------------
+    */
 
     $("#subSubjectEditForm").on("submit", function (e) {
         e.preventDefault();
 
-        const id = $("#sub_subject_id").val();
-        const button = $("#btnUpdateSubSubject");
+        let form = $(this);
 
-        button.prop("disabled", true);
+        // Get the real SubSubject ID from the form
+        let id = form.data("id");
 
-        updateSubSubject(id, new FormData(this))
+        let button = $("#btnUpdateSubSubject");
+
+        clearAlert();
+        clearErrors(form);
+
+        // Prevent undefined ID
+        if (!id || id === "undefined") {
+            showAlert(
+                "Sub Subject ID not found. Please refresh the page.",
+                "danger",
+            );
+
+            return;
+        }
+
+        let formData = new FormData(this);
+
+        button
+            .prop("disabled", true)
+            .html(
+                '<span class="spinner-border spinner-border-sm"></span> Updating...',
+            );
+
+        updateSubSubject(id, formData)
             .done(function (response) {
-                alert(response.message);
-                window.location.href = "/sub-subjects";
+                showAlert(
+                    response.message || "Sub Subjects updated successfully.",
+                    "success",
+                );
+
+                setTimeout(function () {
+                    window.location.href = "/sub-subjects";
+                }, 1000);
             })
-            .fail(showSubSubjectErrors)
+
+            .fail(function (xhr) {
+                let response = xhr.responseJSON || {};
+
+                showAlert(
+                    response.message || "Failed to update Sub Subjects.",
+                    "danger",
+                );
+
+                if (xhr.status === 422 && response.errors) {
+                    showValidationErrors(form, response.errors);
+                }
+            })
+
             .always(function () {
-                button.prop("disabled", false);
+                button
+                    .prop("disabled", false)
+                    .html('<i class="bi bi-save"></i> Update All');
             });
     });
 
-    loadSubSubjects();
-});
+    /*
+    |--------------------------------------------------------------------------
+    | DELETE ONE - INDEX PAGE
+    |--------------------------------------------------------------------------
+    */
 
-function removeSubSubject(id) {
-    if (!confirm("Are you sure you want to delete this sub subject?")) {
-        return;
-    }
+    window.removeSubSubject = function (id) {
+        if (!id) {
+            Swal.fire("Error", "Sub Subject ID not found.", "error");
+            return;
+        }
 
-    deleteSubSubject(id)
-        .done(function (response) {
-            alert(response.message);
-            $("#subSubjectSearch").trigger("change");
-        })
-        .fail(function (xhr) {
-            alert(xhr.responseJSON?.message || "Delete failed.");
+        Swal.fire({
+            title: "Are you sure?",
+            text: "This Sub Subject will be deleted.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#d33",
+        }).then(function (result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            deleteSubSubject(id)
+                .done(function (response) {
+                    Swal.fire(
+                        "Deleted!",
+                        response.message || "Sub Subject deleted successfully.",
+                        "success",
+                    );
+
+                    if (typeof loadSubSubjects === "function") {
+                        loadSubSubjects();
+                    } else {
+                        window.location.reload();
+                    }
+                })
+
+                .fail(function (xhr) {
+                    Swal.fire(
+                        "Error",
+                        xhr.responseJSON?.message || "Delete failed.",
+                        "error",
+                    );
+                });
         });
-}
+    };
+});
