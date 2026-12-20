@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Class Subject')
+@section('title', 'Edit Class Subjects')
 
 @section('content')
 <div class="container-fluid py-3">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4>Edit Class Subject</h4>
+        <h4>Edit Class Subjects</h4>
 
         <a href="{{ route('class-subjects.index') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> Back
@@ -18,58 +18,173 @@
 
             <div id="classSubjectAlert" class="alert d-none"></div>
 
-            <form id="classSubjectEditForm">
+            <form id="classSubjectEditForm" data-id="{{ $classSubject->class_subject_id }}">
+
                 @csrf
 
-                <input type="hidden" id="class_subject_id" value="{{ $classSubject->class_subject_id }}">
+                {{-- SCHOOL CLASS --}}
+                <div class="mb-4">
+                    <label class="form-label">
+                        School Class <span class="text-danger">*</span>
+                    </label>
 
-                <div class="mb-3">
-                    <label class="form-label">School Class <span class="text-danger">*</span></label>
-                    <select name="schoolclass_id" class="form-select" required>
-                        <option value="">Select Class</option>
-                        @foreach($schoolClasses as $class)
-                        <option value="{{ $class->schoolclass_id }}" {{ $classSubject->schoolclass_id == $class->schoolclass_id ? 'selected' : '' }}>
-                            {{ $class->class_name }}
-                        </option>
-                        @endforeach
-                    </select>
+                    <input type="text" class="form-control" value="{{ $classSubject->schoolClass->class_name ?? '-' }}" readonly>
+
+                    <input type="hidden" name="schoolclass_id" value="{{ $classSubject->schoolclass_id }}">
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Subject <span class="text-danger">*</span></label>
-                    <select name="subject_id" class="form-select" required>
-                        <option value="">Select Subject</option>
-                        @foreach($subjects as $subject)
-                        <option value="{{ $subject->subject_id }}" {{ $classSubject->subject_id == $subject->subject_id ? 'selected' : '' }}>
-                            {{ $subject->subject_name }}
-                        </option>
-                        @endforeach
-                    </select>
+                {{-- SUBJECT LIST --}}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0">
+                        Subjects <span class="text-danger">*</span>
+                    </label>
+
+                    <button type="button" id="btnAddClassSubject" class="btn btn-sm btn-success">
+                        <i class="bi bi-plus-circle"></i> Add Subject
+                    </button>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select" required>
-                        <option value="1" {{ $classSubject->status ? 'selected' : '' }}>Active</option>
-                        <option value="0" {{ !$classSubject->status ? 'selected' : '' }}>Inactive</option>
-                    </select>
+                <div id="classSubjectRows">
+
+                    @foreach($classSubjects as $classSubjectItem)
+
+                    <div class="row g-2 align-items-end class-subject-row mb-3">
+
+                        <div class="col-md-7">
+                            <label class="form-label">Subject</label>
+
+                            <select name="subject_ids[]" class="form-select" required>
+
+                                <option value="">Select Subject</option>
+
+                                @foreach($subjects as $subject)
+                                <option value="{{ $subject->subject_id }}" {{ $classSubjectItem->subject_id == $subject->subject_id ? 'selected' : '' }}>
+                                    {{ $subject->subject_name }}
+                                </option>
+                                @endforeach
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+
+                            <select name="statuses[]" class="form-select" required>
+                                <option value="1" {{ $classSubjectItem->status ? 'selected' : '' }}>
+                                    Active
+                                </option>
+
+                                <option value="0" {{ !$classSubjectItem->status ? 'selected' : '' }}>
+                                    Inactive
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-danger w-100 btnRemoveClassSubject">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </div>
+
+                    </div>
+
+                    @endforeach
+
                 </div>
 
-                <button type="submit" id="btnUpdateClassSubject" class="btn btn-primary">
-                    <i class="bi bi-save"></i> Update
-                </button>
+                {{-- BUTTONS --}}
+                <div class="mt-4">
 
-                <a href="{{ route('class-subjects.index') }}" class="btn btn-light">
-                    Cancel
-                </a>
+                    <button type="submit" id="btnUpdateClassSubject" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Update
+                    </button>
+
+                    <a href="{{ route('class-subjects.index') }}" class="btn btn-light">
+                        Cancel
+                    </a>
+
+                </div>
+
             </form>
 
         </div>
     </div>
 </div>
 @endsection
-
+<link rel="stylesheet" href="{{ asset('css/class_subject/edit.css') }}">
 @push('scripts')
+
 <script src="{{ asset('js/api/class_subject_api.js') }}"></script>
 <script src="{{ asset('js/cud/class_subject_cud.js') }}"></script>
+
+<script>
+    $(document).ready(function() {
+
+        // Add Subject Row
+        $("#btnAddClassSubject").on("click", function() {
+
+            let row = `
+            <div class="row g-2 align-items-end class-subject-row mb-3">
+
+                <div class="col-md-7">
+                    <label class="form-label">Subject</label>
+
+                    <select name="subject_ids[]" class="form-select" required>
+                        <option value="">Select Subject</option>
+
+                        @foreach($subjects as $subject)
+                            <option value="{{ $subject->subject_id }}">
+                                {{ $subject->subject_name }}
+                            </option>
+                        @endforeach
+
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+
+                    <select name="statuses[]" class="form-select" required>
+                        <option value="1" selected>Active</option>
+                        <option value="0">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="button"
+                            class="btn btn-danger w-100 btnRemoveClassSubject">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+            $("#classSubjectRows").append(row);
+
+            updateRemoveButtons();
+        });
+
+        // Remove Subject Row
+        $(document).on("click", ".btnRemoveClassSubject", function() {
+
+            $(this).closest(".class-subject-row").remove();
+
+            updateRemoveButtons();
+        });
+
+        // Update Remove Buttons
+        function updateRemoveButtons() {
+
+            let totalRows = $(".class-subject-row").length;
+
+            $(".btnRemoveClassSubject").prop("disabled", totalRows <= 1);
+        }
+
+        updateRemoveButtons();
+
+    });
+
+</script>
+
 @endpush

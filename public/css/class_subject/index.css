@@ -1,0 +1,110 @@
+
+/* CLASS SUBJECT INDEX */
+
+.class-subject-page {
+    padding: 20px 0;
+    color: #263445;
+}
+
+.class-subject-page .page-header {
+    margin-bottom: 22px;
+}
+
+.class-subject-page h4 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #17365d;
+}
+
+.class-subject-page .card {
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.class-subject-page .card-body {
+    padding: 22px;
+}
+
+.class-subject-page .filter-section {
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.class-subject-page .form-control,
+.class-subject-page .form-select {
+    min-height: 43px;
+    border: 1px solid #d8e0e9;
+    border-radius: 6px;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.class-subject-page .form-control:focus,
+.class-subject-page .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13,110,253,.1);
+}
+
+.class-subject-page .table-responsive {
+    border: 1px solid #e8edf3;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.class-subject-page .table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.class-subject-page .table thead th {
+    background: #f1f5f9;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 14px 15px;
+    white-space: nowrap;
+}
+
+.class-subject-page .table tbody td {
+    padding: 14px 15px;
+    font-size: 14px;
+    color: #475467;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.class-subject-page .table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.class-subject-page .btn {
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.class-subject-page .btn-warning,
+.class-subject-page .btn-danger {
+    padding: 6px 10px;
+}
+
+.class-subject-page .alert {
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+@media(max-width:768px) {
+    .class-subject-page .card-body {
+        padding: 15px;
+    }
+
+    .class-subject-page h4 {
+        font-size: 18px;
+    }
+
+    .class-subject-page .filter-section {
+        padding: 12px;
+    }
+}
