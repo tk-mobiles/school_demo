@@ -14,15 +14,38 @@ class ClassSubjectController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
+    | GET VALID CLASS TYPE
+    |--------------------------------------------------------------------------
+    */
+
+    private function getClassType(Request $request): string
+    {
+        $classType = strtoupper(
+            $request->query('class_type', 'KH')
+        );
+
+        if (!in_array($classType, ['KH', 'AR'])) {
+            $classType = 'KH';
+        }
+
+        return $classType;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | INDEX
     |--------------------------------------------------------------------------
     */
 
     public function index()
     {
-        $schoolClasses = SchoolClass::orderBy('class_name')->get();
+        $schoolClasses = SchoolClass::with('classType')
+            ->orderBy('class_name')
+            ->get();
 
-        $subjects = Subject::orderBy('subject_name')->get();
+        $subjects = Subject::with('classType')
+            ->orderBy('subject_name')
+            ->get();
 
         return view(
             'class_subjects.index',
@@ -36,19 +59,45 @@ class ClassSubjectController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function create()
+    public function create(Request $request)
     {
-        $schoolClasses = SchoolClass::where('status', 1)
+        $classType = $this->getClassType($request);
+
+        /*
+        |--------------------------------------------------------------------------
+        | SCHOOL CLASSES BY CLASS TYPE
+        |--------------------------------------------------------------------------
+        */
+
+        $schoolClasses = SchoolClass::with('classType')
+            ->where('status', 1)
+            ->whereHas('classType', function ($query) use ($classType) {
+                $query->where('code', $classType);
+            })
             ->orderBy('class_name')
             ->get();
 
-        $subjects = Subject::where('status', 1)
+        /*
+        |--------------------------------------------------------------------------
+        | SUBJECTS BY CLASS TYPE
+        |--------------------------------------------------------------------------
+        */
+
+        $subjects = Subject::with('classType')
+            ->where('status', 1)
+            ->whereHas('classType', function ($query) use ($classType) {
+                $query->where('code', $classType);
+            })
             ->orderBy('subject_name')
             ->get();
 
         return view(
             'class_subjects.create',
-            compact('schoolClasses', 'subjects')
+            compact(
+                'schoolClasses',
+                'subjects',
+                'classType'
+            )
         );
     }
 
@@ -60,30 +109,91 @@ class ClassSubjectController extends Controller
 
     public function edit($id)
     {
-        // Find selected assignment
-        $classSubject = ClassSubject::with('schoolClass')
-            ->findOrFail($id);
+        /*
+        |--------------------------------------------------------------------------
+        | FIND SELECTED ASSIGNMENT
+        |--------------------------------------------------------------------------
+        */
 
-        // Get all assignments belonging to the same class
-        $classSubjects = ClassSubject::with('subject')
+        $classSubject = ClassSubject::with([
+            'schoolClass.classType',
+            'subject.classType',
+        ])->findOrFail($id);
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET CLASS TYPE FROM SCHOOL CLASS
+        |--------------------------------------------------------------------------
+        */
+
+        $classType = strtoupper(
+            $classSubject->schoolClass->classType->code ?? 'KH'
+        );
+
+        if (!in_array($classType, ['KH', 'AR'])) {
+            abort(404, 'Invalid class type.');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET ALL ASSIGNMENTS FOR SAME CLASS
+        |--------------------------------------------------------------------------
+        */
+
+        $classSubjects = ClassSubject::with([
+            'schoolClass',
+            'subject.classType',
+        ])
             ->where(
                 'schoolclass_id',
                 $classSubject->schoolclass_id
             )
+            ->whereHas('subject.classType', function ($query) use ($classType) {
+                $query->where('code', $classType);
+            })
             ->orderBy('class_subject_id')
             ->get();
 
-        // Include active subjects and already assigned subjects
+        /*
+        |--------------------------------------------------------------------------
+        | GET ALREADY ASSIGNED SUBJECT IDS
+        |--------------------------------------------------------------------------
+        */
+
         $assignedSubjectIds = $classSubjects->pluck('subject_id');
 
-        $subjects = Subject::where('status', 1)
-            ->orWhereIn('subject_id', $assignedSubjectIds)
+        /*
+        |--------------------------------------------------------------------------
+        | ACTIVE SUBJECTS + ALREADY ASSIGNED SUBJECTS
+        |--------------------------------------------------------------------------
+        */
+
+        $subjects = Subject::with('classType')
+            ->whereHas('classType', function ($query) use ($classType) {
+                $query->where('code', $classType);
+            })
+            ->where(function ($query) use ($assignedSubjectIds) {
+
+                $query->where('status', 1);
+
+                if ($assignedSubjectIds->isNotEmpty()) {
+                    $query->orWhereIn(
+                        'subject_id',
+                        $assignedSubjectIds
+                    );
+                }
+            })
             ->orderBy('subject_name')
             ->get();
 
         return view(
             'class_subjects.edit',
-            compact('classSubject', 'classSubjects', 'subjects')
+            compact(
+                'classSubject',
+                'classSubjects',
+                'subjects',
+                'classType'
+            )
         );
     }
 
@@ -96,61 +206,134 @@ class ClassSubjectController extends Controller
     public function apiIndex(Request $request)
     {
         $query = ClassSubject::with([
-            'schoolClass',
-            'subject',
+            'schoolClass.classType',
+            'subject.classType',
         ]);
 
-        // Search
+        /*
+        |--------------------------------------------------------------------------
+        | SEARCH
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->filled('search')) {
+
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
+
                 $q->whereHas('schoolClass', function ($subQuery) use ($search) {
+
                     $subQuery->where(
                         'class_name',
                         'like',
                         "%{$search}%"
                     );
-                })->orWhereHas('subject', function ($subQuery) use ($search) {
+
+                });
+
+                $q->orWhereHas('subject', function ($subQuery) use ($search) {
+
                     $subQuery->where(
                         'subject_name',
                         'like',
                         "%{$search}%"
                     );
+
                 });
+
             });
         }
 
-        // Class filter
+        /*
+        |--------------------------------------------------------------------------
+        | CLASS FILTER
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->filled('schoolclass_id')) {
+
             $query->where(
                 'schoolclass_id',
                 $request->schoolclass_id
             );
         }
 
-        // Subject filter
+        /*
+        |--------------------------------------------------------------------------
+        | SUBJECT FILTER
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->filled('subject_id')) {
+
             $query->where(
                 'subject_id',
                 $request->subject_id
             );
         }
 
-        // Status filter
+        /*
+        |--------------------------------------------------------------------------
+        | STATUS FILTER
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->filled('status')) {
+
             $query->where(
                 'status',
                 $request->status
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | CLASS TYPE FILTER - KH / AR
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('class_type')) {
+
+            $classType = strtoupper($request->class_type);
+
+            if (!in_array($classType, ['KH', 'AR'])) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid class type.',
+                    'data' => [],
+                ], 422);
+            }
+
+            // Filter by subject class type.
+            $query->whereHas('subject.classType', function ($q) use ($classType) {
+                $q->where('code', $classType);
+            });
+
+            // Also ensure the assigned school class belongs to this type.
+            $query->whereHas('schoolClass.classType', function ($q) use ($classType) {
+                $q->where('code', $classType);
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET DATA
+        |--------------------------------------------------------------------------
+        */
+
         $classSubjects = $query
             ->orderBy('schoolclass_id')
             ->orderBy('class_subject_id')
             ->get();
 
-        // Group by class
+        /*
+        |--------------------------------------------------------------------------
+        | GROUP BY SCHOOL CLASS
+        |--------------------------------------------------------------------------
+        */
+
         $grouped = $classSubjects
             ->groupBy('schoolclass_id')
             ->map(function ($items) {
@@ -162,22 +345,35 @@ class ClassSubjectController extends Controller
 
                     'class_name' => $first->schoolClass->class_name ?? '',
 
-                    // Use first assignment ID for edit route
                     'class_subject_id' => $first->class_subject_id,
 
                     'subjects' => $items->map(function ($item) {
+
                         return [
                             'class_subject_id' => $item->class_subject_id,
+
                             'subject_id' => $item->subject_id,
+
                             'subject_name' => $item->subject->subject_name ?? '',
+
                             'status' => $item->status,
                         ];
+
                     })->values(),
                 ];
-            })
-            ->values();
 
-        return response()->json($grouped);
+            })->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE
+        |--------------------------------------------------------------------------
+        */
+
+        return response()->json([
+            'success' => true,
+            'data' => $grouped,
+        ]);
     }
 
     /*
@@ -189,17 +385,20 @@ class ClassSubjectController extends Controller
     public function apiShow($id)
     {
         $classSubject = ClassSubject::with([
-            'schoolClass',
-            'subject',
+            'schoolClass.classType',
+            'subject.classType',
         ])->find($id);
 
-        if (! $classSubject) {
+        if (!$classSubject) {
+
             return response()->json([
+                'success' => false,
                 'message' => 'Class Subject not found.',
             ], 404);
         }
 
         return response()->json([
+            'success' => true,
             'data' => $classSubject,
         ]);
     }
@@ -213,6 +412,7 @@ class ClassSubjectController extends Controller
     public function apiStore(Request $request)
     {
         $validated = $request->validate([
+
             'schoolclass_id' => [
                 'required',
                 'integer',
@@ -242,9 +442,20 @@ class ClassSubjectController extends Controller
                 'required',
                 'boolean',
             ],
+
         ]);
 
-        if (count($validated['subject_ids']) !== count($validated['statuses'])) {
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK ARRAY LENGTH
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            count($validated['subject_ids']) !==
+            count($validated['statuses'])
+        ) {
+
             throw ValidationException::withMessages([
                 'statuses' => [
                     'The number of statuses must match the number of subjects.',
@@ -253,20 +464,77 @@ class ClassSubjectController extends Controller
         }
 
         try {
+
             $classSubjects = DB::transaction(function () use ($validated) {
 
                 $schoolclassId = $validated['schoolclass_id'];
 
-                // Check duplicate assignments
+                /*
+                |--------------------------------------------------------------------------
+                | GET SCHOOL CLASS TYPE
+                |--------------------------------------------------------------------------
+                */
+
+                $schoolClass = SchoolClass::with('classType')
+                    ->where('schoolclass_id', $schoolclassId)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $classType = strtoupper(
+                    $schoolClass->classType->code ?? ''
+                );
+
+                if (!in_array($classType, ['KH', 'AR'])) {
+
+                    throw ValidationException::withMessages([
+                        'schoolclass_id' => [
+                            'Invalid school class type.',
+                        ],
+                    ]);
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | CHECK SUBJECT CLASS TYPE
+                |--------------------------------------------------------------------------
+                */
+
+                $validSubjectCount = Subject::whereIn(
+                    'subject_id',
+                    $validated['subject_ids']
+                )
+                    ->whereHas('classType', function ($query) use ($classType) {
+                        $query->where('code', $classType);
+                    })
+                    ->count();
+
+                if ($validSubjectCount !== count($validated['subject_ids'])) {
+
+                    throw ValidationException::withMessages([
+                        'subject_ids' => [
+                            'Selected subjects must belong to the same class type as the school class.',
+                        ],
+                    ]);
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | CHECK DUPLICATE ASSIGNMENTS
+                |--------------------------------------------------------------------------
+                */
+
                 $exists = ClassSubject::where(
                     'schoolclass_id',
                     $schoolclassId
-                )->whereIn(
-                    'subject_id',
-                    $validated['subject_ids']
-                )->exists();
+                )
+                    ->whereIn(
+                        'subject_id',
+                        $validated['subject_ids']
+                    )
+                    ->exists();
 
                 if ($exists) {
+
                     throw ValidationException::withMessages([
                         'subject_ids' => [
                             'One or more subjects are already assigned to this class.',
@@ -274,14 +542,24 @@ class ClassSubjectController extends Controller
                     ]);
                 }
 
+                /*
+                |--------------------------------------------------------------------------
+                | CREATE ASSIGNMENTS
+                |--------------------------------------------------------------------------
+                */
+
                 $created = [];
 
                 foreach ($validated['subject_ids'] as $index => $subjectId) {
 
                     $created[] = ClassSubject::create([
+
                         'schoolclass_id' => $schoolclassId,
+
                         'subject_id' => $subjectId,
+
                         'status' => $validated['statuses'][$index],
+
                     ]);
                 }
 
@@ -311,15 +589,19 @@ class ClassSubjectController extends Controller
 
     public function apiUpdate(Request $request, $id)
     {
-        $classSubject = ClassSubject::find($id);
+        $classSubject = ClassSubject::with('schoolClass.classType')
+            ->find($id);
 
-        if (! $classSubject) {
+        if (!$classSubject) {
+
             return response()->json([
+                'success' => false,
                 'message' => 'Class Subject not found.',
             ], 404);
         }
 
         $validated = $request->validate([
+
             'subject_ids' => [
                 'required',
                 'array',
@@ -343,9 +625,20 @@ class ClassSubjectController extends Controller
                 'required',
                 'boolean',
             ],
+
         ]);
 
-        if (count($validated['subject_ids']) !== count($validated['statuses'])) {
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK ARRAY LENGTH
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            count($validated['subject_ids']) !==
+            count($validated['statuses'])
+        ) {
+
             throw ValidationException::withMessages([
                 'statuses' => [
                     'The number of statuses must match the number of subjects.',
@@ -354,6 +647,7 @@ class ClassSubjectController extends Controller
         }
 
         try {
+
             $updatedSubjects = DB::transaction(function () use (
                 $validated,
                 $classSubject
@@ -361,24 +655,91 @@ class ClassSubjectController extends Controller
 
                 $schoolclassId = $classSubject->schoolclass_id;
 
-                // Lock existing assignments
+                /*
+                |--------------------------------------------------------------------------
+                | GET SCHOOL CLASS TYPE
+                |--------------------------------------------------------------------------
+                */
+
+                $schoolClass = SchoolClass::with('classType')
+                    ->where('schoolclass_id', $schoolclassId)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $classType = strtoupper(
+                    $schoolClass->classType->code ?? ''
+                );
+
+                if (!in_array($classType, ['KH', 'AR'])) {
+
+                    throw ValidationException::withMessages([
+                        'subject_ids' => [
+                            'Invalid school class type.',
+                        ],
+                    ]);
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | CHECK SUBJECT CLASS TYPE
+                |--------------------------------------------------------------------------
+                */
+
+                $validSubjectCount = Subject::whereIn(
+                    'subject_id',
+                    $validated['subject_ids']
+                )
+                    ->whereHas('classType', function ($query) use ($classType) {
+                        $query->where('code', $classType);
+                    })
+                    ->count();
+
+                if ($validSubjectCount !== count($validated['subject_ids'])) {
+
+                    throw ValidationException::withMessages([
+                        'subject_ids' => [
+                            'Selected subjects must belong to the same class type as the school class.',
+                        ],
+                    ]);
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | LOCK EXISTING ASSIGNMENTS
+                |--------------------------------------------------------------------------
+                */
+
                 $existing = ClassSubject::where(
                     'schoolclass_id',
                     $schoolclassId
-                )->lockForUpdate()->get();
+                )
+                    ->lockForUpdate()
+                    ->get();
 
                 $submittedIds = $validated['subject_ids'];
 
-                // Remove assignments not submitted
+                /*
+                |--------------------------------------------------------------------------
+                | REMOVE UNSELECTED SUBJECTS
+                |--------------------------------------------------------------------------
+                */
+
                 ClassSubject::where(
                     'schoolclass_id',
                     $schoolclassId
-                )->whereNotIn(
-                    'subject_id',
-                    $submittedIds
-                )->delete();
+                )
+                    ->whereNotIn(
+                        'subject_id',
+                        $submittedIds
+                    )
+                    ->delete();
 
-                // Update existing or create new assignments
+                /*
+                |--------------------------------------------------------------------------
+                | UPDATE OR CREATE SUBJECTS
+                |--------------------------------------------------------------------------
+                */
+
                 foreach ($submittedIds as $index => $subjectId) {
 
                     $assignment = $existing->firstWhere(
@@ -395,20 +756,33 @@ class ClassSubjectController extends Controller
                     } else {
 
                         ClassSubject::create([
+
                             'schoolclass_id' => $schoolclassId,
+
                             'subject_id' => $subjectId,
+
                             'status' => $validated['statuses'][$index],
+
                         ]);
                     }
                 }
 
+                /*
+                |--------------------------------------------------------------------------
+                | RETURN UPDATED DATA
+                |--------------------------------------------------------------------------
+                */
+
                 return ClassSubject::with([
-                    'schoolClass',
-                    'subject',
-                ])->where(
-                    'schoolclass_id',
-                    $schoolclassId
-                )->orderBy('class_subject_id')->get();
+                    'schoolClass.classType',
+                    'subject.classType',
+                ])
+                    ->where(
+                        'schoolclass_id',
+                        $schoolclassId
+                    )
+                    ->orderBy('class_subject_id')
+                    ->get();
             });
 
             return response()->json([
@@ -436,13 +810,16 @@ class ClassSubjectController extends Controller
     {
         $classSubject = ClassSubject::find($id);
 
-        if (! $classSubject) {
+        if (!$classSubject) {
+
             return response()->json([
+                'success' => false,
                 'message' => 'Class Subject not found.',
             ], 404);
         }
 
         try {
+
             $classSubject->delete();
 
             return response()->json([

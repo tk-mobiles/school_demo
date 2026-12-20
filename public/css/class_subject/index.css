@@ -1,110 +1,270 @@
+/* =====================================
+   CLASS SUBJECT INDEX
+===================================== */
 
-/* CLASS SUBJECT INDEX */
-
-.class-subject-page {
-    padding: 20px 0;
-    color: #263445;
+.classsubject-page {
+    padding: 24px;
+    min-height: calc(100vh - 70px);
+    background: #f5f8fc;
 }
 
-.class-subject-page .page-header {
-    margin-bottom: 22px;
-}
+/* HEADER */
 
-.class-subject-page h4 {
-    font-size: 22px;
+.classsubject-title {
+    color: #07518b;
+    font-size: 24px;
     font-weight: 700;
-    color: #17365d;
 }
 
-.class-subject-page .card {
-    border: 1px solid #e5eaf0;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+.classsubject-subtitle {
+    color: #94a3b8;
+    font-size: 13px;
 }
 
-.class-subject-page .card-body {
-    padding: 22px;
+/* MAIN CARD */
+
+.classsubject-card {
+    border: 1px solid #e8eef5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(15, 45, 75, .06);
+    overflow: hidden;
 }
 
-.class-subject-page .filter-section {
-    background: #f8fafc;
-    border: 1px solid #e8edf3;
+.classsubject-card .card-body {
+    padding: 25px;
+}
+
+/* ADD BUTTON */
+
+.classsubject-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: none;
     border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 20px;
-}
-
-.class-subject-page .form-control,
-.class-subject-page .form-select {
-    min-height: 43px;
-    border: 1px solid #d8e0e9;
-    border-radius: 6px;
+    background: linear-gradient(135deg, #0873bd, #07518b);
+    color: #fff;
     font-size: 14px;
-    box-shadow: none;
+    font-weight: 600;
+    transition: .2s ease;
 }
 
-.class-subject-page .form-control:focus,
-.class-subject-page .form-select:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 3px rgba(13,110,253,.1);
+.classsubject-add-btn:hover {
+    background: #003b69;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(7, 81, 139, .2);
 }
 
-.class-subject-page .table-responsive {
-    border: 1px solid #e8edf3;
+/* CLASS TYPE BUTTONS */
+
+.classsubject-type-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.classsubject-type-label {
+    margin-right: 5px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.classsubject-type-btn {
+    min-width: 85px;
+    padding: 9px 18px;
+    border: 1px solid #dce5ef;
     border-radius: 8px;
-    overflow-x: auto;
+    background: #fff;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all .2s ease;
 }
 
-.class-subject-page .table {
+.classsubject-type-btn:hover {
+    border-color: #07518b;
+    background: #f0f7fd;
+    color: #07518b;
+}
+
+.classsubject-type-btn.active {
+    border-color: #07518b;
+    background: #07518b;
+    color: #fff;
+    box-shadow: 0 3px 9px rgba(7, 81, 139, .18);
+}
+
+/* FILTERS */
+
+.classsubject-filter-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.classsubject-form-control {
+    min-height: 43px;
+    padding: 9px 13px;
+    border: 1px solid #dce4ed;
+    border-radius: 8px;
+    color: #334155;
+    background-color: #fff;
+    font-size: 14px;
+    transition: .2s ease;
+}
+
+.classsubject-form-control:focus {
+    border-color: #07518b;
+    box-shadow: 0 0 0 3px rgba(7, 81, 139, .10);
+}
+
+/* RESET BUTTON */
+
+.classsubject-reset-btn {
+    min-height: 43px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #64748b;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.classsubject-reset-btn:hover {
+    background: #475569;
+    color: #fff;
+}
+
+/* TABLE */
+
+.classsubject-table {
+    width: 100%;
     margin-bottom: 0;
-    vertical-align: middle;
+    border: 1px solid #e2e8f0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 9px;
+    overflow: hidden;
+    font-size: 14px;
 }
 
-.class-subject-page .table thead th {
-    background: #f1f5f9;
-    color: #344054;
+.classsubject-table thead th {
+    padding: 14px 15px;
+    border: none;
+    border-right: 1px solid rgba(255,255,255,.15);
+    background: #07518b;
+    color: #fff;
     font-size: 13px;
     font-weight: 700;
-    padding: 14px 15px;
     white-space: nowrap;
 }
 
-.class-subject-page .table tbody td {
-    padding: 14px 15px;
-    font-size: 14px;
-    color: #475467;
-    border-bottom: 1px solid #edf0f4;
+.classsubject-table thead th:last-child {
+    border-right: none;
 }
 
-.class-subject-page .table tbody tr:hover {
-    background: #f8fafc;
+.classsubject-table tbody td {
+    padding: 13px 15px;
+    border: none;
+    border-bottom: 1px solid #edf1f5;
+    color: #475569;
+    vertical-align: middle;
+    background: #fff;
 }
 
-.class-subject-page .btn {
-    border-radius: 6px;
-    font-size: 14px;
+.classsubject-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
-.class-subject-page .btn-warning,
-.class-subject-page .btn-danger {
-    padding: 6px 10px;
+.classsubject-table tbody tr:hover td {
+    background: #f3f8fd;
 }
 
-.class-subject-page .alert {
+/* TABLE CONTENT */
+
+.classsubject-class {
+    color: #07518b;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.classsubject-names {
+    color: #334155;
+    line-height: 1.9;
+}
+
+/* ACTION BUTTON */
+
+.classsubject-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 35px;
     border-radius: 7px;
+    transition: .2s ease;
+}
+
+.classsubject-action-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* ALERT */
+
+#classSubjectAlert {
+    border-radius: 8px;
     font-size: 14px;
 }
 
-@media(max-width:768px) {
-    .class-subject-page .card-body {
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .classsubject-page {
+        padding: 12px;
+    }
+
+    .classsubject-card .card-body {
         padding: 15px;
     }
 
-    .class-subject-page h4 {
-        font-size: 18px;
+    .classsubject-title {
+        font-size: 19px;
     }
 
-    .class-subject-page .filter-section {
+    .classsubject-add-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .classsubject-table {
+        min-width: 600px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .classsubject-page {
+        padding: 8px;
+    }
+
+    .classsubject-card .card-body {
         padding: 12px;
+    }
+
+    .classsubject-title {
+        font-size: 17px;
+    }
+
+    .classsubject-type-btn {
+        flex: 1;
     }
 }
