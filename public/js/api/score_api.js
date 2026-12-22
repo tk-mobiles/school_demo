@@ -1,148 +1,130 @@
 const SCORE_API_URL = "/api/scores";
 
-function scoreHeaders() {
+/*
+|--------------------------------------------------------------------------
+| HEADERS
+|--------------------------------------------------------------------------
+*/
+
+function getScoreHeaders() {
     return {
         Accept: "application/json",
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
     };
 }
 
-// =========================
-// GET ALL SCORES
-// =========================
-function getScores(params = {}) {
+/*
+|--------------------------------------------------------------------------
+| GET SCORE OPTIONS
+|--------------------------------------------------------------------------
+*/
+
+function getScoreOptions(filters = {}) {
     return $.ajax({
-        url: SCORE_API_URL,
+        url: `${SCORE_API_URL}/options`,
         method: "GET",
-        headers: scoreHeaders(),
-        data: params,
+        data: filters,
+        dataType: "json",
+        headers: getScoreHeaders(),
     });
 }
 
-// =========================
-// GET ONE SCORE
-// =========================
+/*
+|--------------------------------------------------------------------------
+| GET STUDENTS AND SCORE SHEET
+|--------------------------------------------------------------------------
+*/
+
+function getScoreStudents(filters = {}) {
+    return $.ajax({
+        url: `${SCORE_API_URL}/students`,
+        method: "GET",
+        data: filters,
+        dataType: "json",
+        headers: getScoreHeaders(),
+    });
+}
+
+/*
+|--------------------------------------------------------------------------
+| GET SCORE LIST
+|--------------------------------------------------------------------------
+*/
+
+function getScores(filters = {}) {
+    return $.ajax({
+        url: SCORE_API_URL,
+        method: "GET",
+        data: filters,
+        dataType: "json",
+        headers: getScoreHeaders(),
+    });
+}
+
+/*
+|--------------------------------------------------------------------------
+| GET SINGLE SCORE
+|--------------------------------------------------------------------------
+*/
+
 function getScore(id) {
     return $.ajax({
-        url: `${SCORE_API_URL}/${id}`,
+        url: `${SCORE_API_URL}/${encodeURIComponent(id)}`,
         method: "GET",
-        headers: scoreHeaders(),
+        dataType: "json",
+        headers: getScoreHeaders(),
     });
 }
 
-// =========================
-// CREATE SINGLE SCORE
-// =========================
-function storeScore(data) {
+/*
+|--------------------------------------------------------------------------
+| STORE SCORES
+|--------------------------------------------------------------------------
+*/
+
+function storeScores(formData) {
     return $.ajax({
-        url: SCORE_API_URL,
+        url: `${SCORE_API_URL}/save`,
         method: "POST",
-        headers: scoreHeaders(),
-        data: data,
+        data: formData,
+        processData: false,
+        contentType: false,
+        dataType: "json",
+        headers: getScoreHeaders(),
     });
 }
 
-// =========================
-// UPDATE SINGLE SCORE
-// =========================
-function updateScore(id, data) {
+/*
+|--------------------------------------------------------------------------
+| UPDATE SCORE
+|--------------------------------------------------------------------------
+*/
+
+function updateScore(id, formData) {
+    formData.append("_method", "PUT");
+
     return $.ajax({
-        url: `${SCORE_API_URL}/${id}`,
-        method: "PUT",
-        headers: scoreHeaders(),
-        data: data,
+        url: `${SCORE_API_URL}/${encodeURIComponent(id)}`,
+        method: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        dataType: "json",
+        headers: getScoreHeaders(),
     });
 }
 
-// =========================
-// DELETE SCORE
-// =========================
+/*
+|--------------------------------------------------------------------------
+| DELETE SCORE
+|--------------------------------------------------------------------------
+*/
+
 function deleteScore(id) {
     return $.ajax({
-        url: `${SCORE_API_URL}/${id}`,
+        url: `${SCORE_API_URL}/${encodeURIComponent(id)}`,
         method: "DELETE",
-        headers: scoreHeaders(),
-    });
-}
-
-// =========================
-// GET CLASS LEVELS
-// =========================
-function getScoreClassLevels(classTypeId) {
-    return $.ajax({
-        url: `/api/score-class-levels/${classTypeId}`,
-        method: "GET",
-        headers: scoreHeaders(),
-    });
-}
-
-// =========================
-// GET SCHOOL CLASSES
-// =========================
-function getScoreSchoolClasses(params) {
-    return $.ajax({
-        url: "/api/score-school-classes",
-        method: "GET",
-        headers: scoreHeaders(),
-        data: params,
-    });
-}
-
-// =========================
-// GET ROOMS
-// =========================
-function getScoreRooms(params) {
-    return $.ajax({
-        url: "/api/score-rooms",
-        method: "GET",
-        headers: scoreHeaders(),
-        data: params,
-    });
-}
-
-// =========================
-// GET SUBJECTS
-// =========================
-function getScoreSubjects(classTypeId) {
-    return $.ajax({
-        url: `/api/score-subjects/${classTypeId}`,
-        method: "GET",
-        headers: scoreHeaders(),
-    });
-}
-
-// =========================
-// GET STUDENTS
-// =========================
-function getScoreStudents(params) {
-    return $.ajax({
-        url: "/api/score-students",
-        method: "GET",
-        headers: scoreHeaders(),
-        data: params,
-    });
-}
-
-// =========================
-// GET SCORE SHEET
-// =========================
-function getScoreSheet(params) {
-    return $.ajax({
-        url: "/api/score-sheet",
-        method: "GET",
-        headers: scoreHeaders(),
-        data: params,
-    });
-}
-
-// =========================
-// BULK SAVE SCORES
-// =========================
-function bulkStoreScores(data) {
-    return $.ajax({
-        url: `${SCORE_API_URL}/bulk-store`,
-        method: "POST",
-        headers: scoreHeaders(),
-        data: data,
+        dataType: "json",
+        headers: getScoreHeaders(),
     });
 }

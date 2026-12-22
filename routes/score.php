@@ -3,92 +3,29 @@
 use App\Http\Controllers\ScoreController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Score Web Routes
-|--------------------------------------------------------------------------
-*/
+Route::resource('scores', ScoreController::class)
+    ->only(['index', 'create', 'edit'])
+    ->parameters(['scores' => 'id']);
 
-Route::resource('scores', ScoreController::class);
+Route::prefix('api')->name('api.')->group(function () {
+    Route::get('/scores/options', [ScoreController::class, 'apiOptions'])
+        ->name('scores.options');
 
-/*
-|--------------------------------------------------------------------------
-| Score API Routes
-|--------------------------------------------------------------------------
-*/
+    Route::get('/scores/students', [ScoreController::class, 'apiStudents'])
+        ->name('scores.students');
 
-Route::prefix('api')->group(function () {
+    Route::get('/scores', [ScoreController::class, 'apiIndex'])
+        ->name('scores.index');
 
-    // =========================
-    // SCORE LIST
-    // =========================
-    Route::get('/scores', [ScoreController::class, 'index']);
+    Route::post('/scores/save', [ScoreController::class, 'apiStore'])
+        ->name('scores.save');
 
-    // =========================
-    // SINGLE SCORE CRUD
-    // =========================
-    Route::post('/scores', [ScoreController::class, 'store']);
+    Route::get('/scores/{id}', [ScoreController::class, 'apiShow'])
+        ->name('scores.show');
 
-    Route::get('/scores/{id}', [ScoreController::class, 'show']);
+    Route::put('/scores/{id}', [ScoreController::class, 'apiUpdate'])
+        ->name('scores.update');
 
-    Route::put('/scores/{id}', [ScoreController::class, 'update']);
-
-    Route::delete('/scores/{id}', [ScoreController::class, 'destroy']);
-
-    // =========================
-    // CLASS TYPE / SUBJECTS
-    // =========================
-    Route::get('/score-subjects/{classTypeId}', [
-        ScoreController::class,
-        'getSubjects',
-    ]);
-
-    // =========================
-    // CLASS LEVELS
-    // =========================
-    Route::get('/score-class-levels/{classTypeId}', [
-        ScoreController::class,
-        'getClassLevels',
-    ]);
-
-    // =========================
-    // SCHOOL CLASSES
-    // =========================
-    Route::get('/score-school-classes', [
-        ScoreController::class,
-        'getSchoolClasses',
-    ]);
-
-    // =========================
-    // ROOMS
-    // =========================
-    Route::get('/score-rooms', [
-        ScoreController::class,
-        'getRooms',
-    ]);
-
-    // =========================
-    // STUDENTS
-    // =========================
-    Route::get('/score-students', [
-        ScoreController::class,
-        'getStudents',
-    ]);
-
-    // =========================
-    // SCORE SHEET
-    // =========================
-    Route::get('/score-sheet', [
-        ScoreController::class,
-        'getScoreSheet',
-    ]);
-
-    // =========================
-    // BULK SAVE ALL SUBJECT SCORES
-    // =========================
-    Route::post('/scores/bulk-store', [
-        ScoreController::class,
-        'bulkStore',
-    ]);
-
+    Route::delete('/scores/{id}', [ScoreController::class, 'apiDestroy'])
+        ->name('scores.destroy');
 });
