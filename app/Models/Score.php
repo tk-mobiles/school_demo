@@ -12,43 +12,34 @@ class Score extends Model
     protected $primaryKey = 'score_id';
 
     protected $fillable = [
-        'student_id',
-        'subject_id',
-        'academic_year_id',
+        'student_class_id',
+        'sub_subject_id',
+        'score_month',
         'score',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'score' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'student_class_id' => 'integer',
+        'sub_subject_id' => 'integer',
+        'score_month' => 'integer',
+        'score' => 'decimal:2',
+    ];
 
-    public function student(): BelongsTo
+    public function studentClass(): BelongsTo
     {
         return $this->belongsTo(
-            Student::class,
-            'student_id',
-            'id'
+            StudentClass::class,
+            'student_class_id',
+            'student_class_id'
         );
     }
 
-    public function subject(): BelongsTo
+    public function subSubject(): BelongsTo
     {
         return $this->belongsTo(
-            Subject::class,
-            'subject_id',
-            'subject_id'
-        );
-    }
-
-    public function academicYear(): BelongsTo
-    {
-        return $this->belongsTo(
-            AcademicYear::class,
-            'academic_year_id',
-            'academic_year_id'
+            SubSubject::class,
+            'sub_subject_id',
+            'sub_subject_id'
         );
     }
 }

@@ -11,25 +11,23 @@ return new class extends Migration
         Schema::create('scores', function (Blueprint $table) {
             $table->id('score_id');
 
-            $table->foreignId('student_id')
-                ->constrained('student', 'id')
+            $table->foreignId('student_class_id')
+                ->constrained('student_classes', 'student_class_id')
                 ->cascadeOnDelete();
 
-            $table->foreignId('subject_id')
-                ->constrained('subjects', 'subject_id')
+            $table->foreignId('sub_subject_id')
+                ->constrained('sub_subjects', 'sub_subject_id')
                 ->restrictOnDelete();
 
-            $table->foreignId('academic_year_id')
-                ->constrained('academic_years', 'academic_year_id')
-                ->restrictOnDelete();
+            $table->unsignedTinyInteger('score_month');
 
-            $table->decimal('score', 8, 2)->default(0);
+            $table->decimal('score', 5, 2);
 
             $table->timestamps();
 
             $table->unique(
-                ['student_id', 'subject_id', 'academic_year_id'],
-                'scores_student_subject_year_unique'
+                ['student_class_id', 'sub_subject_id', 'score_month'],
+                'scores_student_sub_month_unique'
             );
         });
     }
