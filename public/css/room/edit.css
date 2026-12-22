@@ -1,0 +1,205 @@
+:root {
+    --room-primary: #0d6efd;
+    --room-primary-dark: #084298;
+    --room-border: #dee2e6;
+    --room-text: #343a40;
+}
+
+.room-page {
+    color: var(--room-text);
+    font-size: 0.9rem;
+}
+
+/* PAGE TITLE */
+.room-page .page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* CARD */
+.room-page .card {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.055);
+}
+
+.room-page .card-header {
+    background: #fff;
+    border-bottom: 1px solid #edf0f2;
+    padding: 1rem 1.25rem;
+}
+
+.room-page .card-body {
+    padding: 1.25rem;
+}
+
+/* FORM LABEL */
+.room-page .form-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #343a40;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+/* INPUT & SELECT */
+.room-page .form-control,
+.room-page .form-select {
+    min-height: 42px;
+    border: 1px solid var(--room-border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--room-text);
+    box-shadow: none;
+}
+
+.room-page .form-control:focus,
+.room-page .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+}
+
+/* DISABLED INPUT */
+.room-page .form-control:disabled,
+.room-page .form-select:disabled {
+    background-color: #f1f3f5;
+    color: #6c757d;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+/* BUTTONS */
+.room-page .btn {
+    border-radius: 6px;
+    font-size: 0.9rem;
+    padding: 0.55rem 1rem;
+    font-weight: 500;
+}
+
+.room-page .btn-primary {
+    background-color: var(--room-primary);
+    border-color: var(--room-primary);
+}
+
+.room-page .btn-primary:hover {
+    background-color: var(--room-primary-dark);
+    border-color: var(--room-primary-dark);
+}
+
+.room-page .btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+/* ROOM LIST */
+.room-page #roomNameList {
+    margin-bottom: 12px;
+}
+
+/* ROOM INPUT ROW */
+.room-page .room-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px !important;
+}
+
+.room-page .room-input-row .form-control {
+    flex: 1;
+    min-width: 0;
+}
+
+/* DELETE ROOM BUTTON */
+.room-page .btnRemoveRoom {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 6px;
+}
+
+.room-page .btnRemoveRoom:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ADD ROOM BUTTON */
+.room-page #btnAddRoom {
+    margin-top: 4px;
+}
+
+/* STUDENT WARNING */
+.room-page .alert-warning {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    border-radius: 6px;
+}
+
+/* STUDENT COUNT */
+.room-page .room-input-row small {
+    font-size: 0.82rem;
+}
+
+/* FORM ACTIONS */
+.room-page .d-flex.justify-content-end.gap-2 {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px !important;
+    border-top: 1px solid #edf0f2;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+/* VALIDATION */
+.room-page .is-invalid {
+    border-color: #dc3545 !important;
+}
+
+.room-page .invalid-feedback,
+.room-page [data-error] {
+    font-size: 0.82rem;
+}
+
+/* ALERT */
+.room-page #roomAlert {
+    font-size: 0.9rem;
+    border-radius: 6px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 767.98px) {
+    .room-page .page-title {
+        font-size: 1.25rem;
+    }
+
+    .room-page .card-body {
+        padding: 1rem;
+    }
+
+    .room-page .card-header {
+        padding: 0.9rem 1rem;
+    }
+
+    .room-page .d-flex.justify-content-end.gap-2 {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .room-page .d-flex.justify-content-end.gap-2 .btn {
+        width: 100%;
+    }
+
+    .room-page .room-input-row {
+        gap: 8px;
+    }
+
+    .room-page .btnRemoveRoom {
+        width: 42px;
+        height: 42px;
+    }
+}

@@ -38,13 +38,13 @@ function getRoom(id) {
 // ==========================================
 // GET SCHOOL CLASSES
 // ==========================================
-function getRoomSchoolClasses(classTypeId, classLevelId) {
+function getRoomSchoolClasses(params = {}) {
     return $.ajax({
         url: ROOM_API_URL + "/school-classes",
         method: "GET",
         data: {
-            class_type_id: classTypeId,
-            classlevel_id: classLevelId,
+            class_type_id: params.class_type_id,
+            classlevel_id: params.classlevel_id,
         },
         dataType: "json",
         headers: getRoomHeaders(),
@@ -52,29 +52,32 @@ function getRoomSchoolClasses(classTypeId, classLevelId) {
 }
 
 // ==========================================
-// CREATE
+// CREATE MULTIPLE ROOMS
 // ==========================================
-function createRoom(data) {
+function storeRoom(data) {
     return $.ajax({
         url: ROOM_API_URL,
         method: "POST",
         data: data,
+        processData: false,
+        contentType: false,
         dataType: "json",
         headers: getRoomHeaders(),
     });
 }
 
 // ==========================================
-// UPDATE
+// UPDATE GROUP ROOMS
 // ==========================================
 function updateRoom(id, data) {
+    data.append("_method", "PUT");
+
     return $.ajax({
         url: ROOM_API_URL + "/" + id,
         method: "POST",
-        data: {
-            ...data,
-            _method: "PUT",
-        },
+        data: data,
+        processData: false,
+        contentType: false,
         dataType: "json",
         headers: getRoomHeaders(),
     });
