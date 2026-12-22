@@ -1,156 +1,173 @@
-@extends('layouts.app')
+ @extends('layouts.app')
 
-@section('title', 'បន្ថែមបន្ទប់រៀន')
+ @section('title', 'Create Room')
 
-@section('content')
+ @push('styles')
+ <link rel="stylesheet" href="{{ asset('css/room/create.css') }}">
+ @endpush
 
-<div class="container-fluid py-4">
+ @section('content')
+ <div class="container-fluid py-4 room-page">
 
-    {{-- PAGE HEADER --}}
-    <div class="mb-4">
-        <h4 class="fw-bold">បន្ថែមបន្ទប់រៀន</h4>
-        <p class="text-muted">Create New Room</p>
-    </div>
+     {{-- PAGE HEADER --}}
+     <div class="d-flex justify-content-between align-items-center mb-4">
+         <div>
+             <h4 class="page-title mb-1">Create Room</h4>
+             <p class="text-muted mb-0">បង្កើតបន្ទប់រៀនថ្មី</p>
+         </div>
 
-    {{-- ROOM FORM CARD --}}
-    <div class="card border-0 shadow-sm">
+         <a href="{{ route('rooms.index') }}" class="btn btn-outline-secondary">
+             <i class="bi bi-arrow-left me-1"></i>
+             ត្រឡប់ក្រោយ
+         </a>
+     </div>
 
-        <div class="card-body p-4">
+     {{-- ALERT --}}
+     <div id="roomAlert" class="alert d-none" role="alert"></div>
 
-            <form id="roomForm" data-mode="create" data-index-url="{{ route('rooms.index') }}">
+     {{-- CREATE FORM --}}
+     <div class="card border-0 shadow-sm">
+         <div class="card-header bg-white py-3">
+             <h6 class="mb-0 fw-semibold">
+                 <i class="bi bi-door-open me-2"></i>
+                 ព័ត៌មានបន្ទប់រៀន
+             </h6>
+         </div>
 
-                <div class="row g-3">
+         <div class="card-body">
+             <form id="roomForm" data-mode="create" data-index-url="{{ route('rooms.index') }}">
 
-                    {{-- CLASS TYPE --}}
-                    <div class="col-md-6">
+                 {{-- CLASS INFORMATION --}}
+                 <div class="row g-3 mb-4">
 
-                        <label for="class_type_id" class="form-label fw-semibold">
-                            ប្រភេទថ្នាក់
-                        </label>
+                     {{-- CLASS TYPE --}}
+                     <div class="col-md-4">
+                         <label for="class_type_id" class="form-label">
+                             ប្រភេទថ្នាក់ <span class="text-danger">*</span>
+                         </label>
 
-                        <select id="class_type_id" class="form-select" required>
+                         <select name="class_type_id" id="class_type_id" class="form-select" data-default="{{ $selectedClassTypeId }}" required>
+                             @forelse($classTypes as $classType)
+                             <option value="{{ $classType->class_type_id }}" @selected($classType->class_type_id == $selectedClassTypeId)>
+                                 {{ $classType->name }}
+                             </option>
+                             @empty
+                             <option value="">មិនមានប្រភេទថ្នាក់</option>
+                             @endforelse
+                         </select>
 
-                            <option value="">ជ្រើសរើសប្រភេទថ្នាក់</option>
+                         <div class="text-danger small mt-1" data-error="class_type_id"></div>
+                     </div>
 
-                            @foreach($classTypes as $type)
-                            <option value="{{ $type->class_type_id }}">
-                                {{ $type->name }}
-                            </option>
-                            @endforeach
+                     {{-- CLASS LEVEL --}}
+                     <div class="col-md-4">
+                         <label for="classlevel_id" class="form-label">
+                             កម្រិតថ្នាក់ <span class="text-danger">*</span>
+                         </label>
 
-                        </select>
+                         <select name="classlevel_id" id="classlevel_id" class="form-select" data-default="{{ $selectedClassLevelId }}" required>
+                             @forelse($classLevels as $classLevel)
+                             <option value="{{ $classLevel->classlevel_id }}" @selected($classLevel->classlevel_id == $selectedClassLevelId)>
+                                 {{ $classLevel->level_name_kh ?: $classLevel->level_name }}
+                             </option>
+                             @empty
+                             <option value="">មិនមានកម្រិតថ្នាក់</option>
+                             @endforelse
+                         </select>
 
-                    </div>
+                         <div class="text-danger small mt-1" data-error="classlevel_id"></div>
+                     </div>
 
-                    {{-- CLASS LEVEL --}}
-                    <div class="col-md-6">
+                     {{-- SCHOOL CLASS --}}
+                     <div class="col-md-4">
+                         <label for="schoolclass_id" class="form-label">
+                             School Class <span class="text-danger">*</span>
+                         </label>
 
-                        <label for="classlevel_id" class="form-label fw-semibold">
-                            កម្រិតថ្នាក់
-                        </label>
+                         <select name="schoolclass_id" id="schoolclass_id" class="form-select" data-default="{{ $selectedSchoolClassId }}" required>
 
-                        <select id="classlevel_id" class="form-select" required>
+                             <option value="">ជ្រើសរើសថ្នាក់រៀន</option>
 
-                            <option value="">ជ្រើសរើសកម្រិតថ្នាក់</option>
+                             @foreach($schoolClasses as $schoolClass)
+                             <option value="{{ $schoolClass->schoolclass_id }}" @selected((string) $schoolClass->schoolclass_id === (string) $selectedSchoolClassId)>
+                                 {{ $schoolClass->class_name }}
+                             </option>
+                             @endforeach
 
-                            @foreach($classLevels as $level)
-                            <option value="{{ $level->classlevel_id }}">
-                                {{ $level->level_name_kh ?? $level->level_name }}
-                            </option>
-                            @endforeach
+                         </select>
 
-                        </select>
+                         <div class="text-danger small mt-1" data-error="schoolclass_id"></div>
+                     </div>
 
-                    </div>
+                 </div>
 
-                    {{-- SCHOOL CLASS --}}
-                    <div class="col-md-6">
+                 <hr>
 
-                        <label for="schoolclass_id" class="form-label fw-semibold">
-                            ថ្នាក់
-                        </label>
+                 {{-- ROOM NAMES --}}
+                 <div class="d-flex justify-content-between align-items-center mb-3">
+                     <div>
+                         <h6 class="fw-semibold mb-1">ឈ្មោះបន្ទប់</h6>
+                         <small class="text-muted">
+                             អ្នកអាចបន្ថែមបន្ទប់ច្រើនក្នុងថ្នាក់តែមួយ។
+                         </small>
+                     </div>
 
-                        <select id="schoolclass_id" class="form-select" required disabled>
+                     <button type="button" id="btnAddRoom" class="btn btn-sm btn-outline-primary">
+                         <i class="bi bi-plus-circle me-1"></i>
+                         បន្ថែមបន្ទប់
+                     </button>
+                 </div>
 
-                            <option value="">
-                                សូមជ្រើសរើសប្រភេទ និងកម្រិតថ្នាក់ជាមុន
-                            </option>
+                 {{-- ROOM INPUT LIST --}}
+                 <div id="roomNameList">
+                     <div class="room-input-row d-flex gap-2 mb-2 align-items-center">
+                         <input type="hidden" name="room_ids[]" value="">
 
-                        </select>
+                         <input type="text" name="room_names[]" class="form-control room-name-input" placeholder="បញ្ចូលឈ្មោះបន្ទប់" required>
 
-                    </div>
+                         <button type="button" class="btn btn-danger btn-remove-room" data-has-students="0" disabled title="មិនអាចលុបបន្ទប់ចុងក្រោយបានទេ">
+                             <i class="bi bi-trash"></i>
+                         </button>
+                     </div>
+                 </div>
 
-                    {{-- ROOM NAME --}}
-                    <div class="col-md-6">
+                 <div class="text-danger small mt-1" data-error="room_names"></div>
 
-                        <label for="room_name" class="form-label fw-semibold">
-                            ឈ្មោះបន្ទប់
-                        </label>
+                 <hr>
 
-                        <input type="text" id="room_name" class="form-control" placeholder="ឧ. បន្ទប់ ក" maxlength="100" required>
+                 {{-- STATUS --}}
+                 <div class="mb-4">
+                     <label for="status" class="form-label">ស្ថានភាព</label>
 
-                    </div>
+                     <select name="status" id="status" class="form-select">
+                         <option value="1" selected>Active</option>
+                         <option value="0">Inactive</option>
+                     </select>
 
-                    {{-- STATUS --}}
-                    <div class="col-md-6">
+                     <div class="text-danger small mt-1" data-error="status"></div>
+                 </div>
 
-                        <label for="status" class="form-label fw-semibold">
-                            ស្ថានភាព
-                        </label>
+                 {{-- BUTTONS --}}
+                 <div class="d-flex justify-content-end gap-2 form-actions">
+                     <a href="{{ route('rooms.index') }}" class="btn btn-light border">
+                         <i class="bi bi-x-circle me-1"></i>
+                         បោះបង់
+                     </a>
 
-                        <select id="status" class="form-select" required>
+                     <button type="submit" id="btnSaveRoom" class="btn btn-primary">
+                         <i class="bi bi-save me-1"></i>
+                         រក្សាទុក
+                     </button>
+                 </div>
 
-                            <option value="1">សកម្ម</option>
-                            <option value="0">អសកម្ម</option>
+             </form>
+         </div>
+     </div>
 
-                        </select>
+ </div>
+ @endsection
 
-                    </div>
-
-                </div>
-
-                <hr class="my-4">
-
-                {{-- ACTION BUTTONS --}}
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a href="{{ route('rooms.index') }}" class="btn btn-light border">
-                        ត្រឡប់ក្រោយ
-                    </a>
-
-                    <button type="submit" id="saveRoomBtn" class="btn btn-primary">
-
-                        <i class="bi bi-save me-1"></i>
-                        រក្សាទុក
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-</div>
-
-@endsection
-
-
-@push('scripts')
-
-<script src="{{ asset('js/api/room_api.js') }}"></script>
-<script src="{{ asset('js/cud/room_cud.js') }}"></script>
-
-<script>
-    $(document).ready(function() {
-
-        // Initialize Room Form
-        RoomCUD.initForm();
-
-    });
-
-</script>
-
-@endpush
+ @push('scripts')
+ <script src="{{ asset('js/api/room_api.js') }}"></script>
+ <script src="{{ asset('js/cud/room_cud.js') }}"></script>
+ @endpush
