@@ -6,12 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class StudentStay extends Model
 {
+    protected $table = 'student_stays';
     protected $primaryKey = 'student_stay_id';
 
-    protected $fillable = ['name'];
+    protected $fillable = [
+        'name',
+    ];
 
     public function students()
     {
-        return $this->hasMany(Student::class, 'student_stay_id');
+        return $this->hasMany(Student::class, 'student_stay_id', 'student_stay_id');
     }
 }

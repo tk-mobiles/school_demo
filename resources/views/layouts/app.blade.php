@@ -15,8 +15,10 @@
     {{-- BOOTSTRAP ICONS --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    {{-- VITE CSS & JS --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- VITE CSS & JS (only when built or running Vite dev server) --}}
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 
     {{-- CUSTOM CSS --}}
     <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
@@ -27,6 +29,27 @@
 </head>
 
 <body>
+
+    @php
+        $studentMenuActive = request()->routeIs(
+            'students.*',
+            'student_type.*',
+            'student_stay.*',
+            'student_academicyear.*'
+        );
+
+        $studentTypeRoute = Route::has('student_type.index')
+            ? route('student_type.index')
+            : (Route::has('student_type.create') ? route('student_type.create') : route('category.index'));
+
+        $studentStayRoute = Route::has('student_stay.index')
+            ? route('student_stay.index')
+            : route('category.index');
+
+        $academicYearRoute = Route::has('student_academicyear.index')
+            ? route('student_academicyear.index')
+            : (Route::has('student_academicyear.create') ? route('student_academicyear.create') : route('category.index'));
+    @endphp
 
     {{-- SIDEBAR --}}
     <aside class="sidebar" id="sidebar">
@@ -57,7 +80,10 @@
             {{-- STUDENT MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#studentSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('students.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#studentSubMenu"
+                   data-bs-toggle="collapse"
+                   aria-expanded="{{ $studentMenuActive ? 'true' : 'false' }}"
+                   class="menu-toggle">
 
                     <span>
                         <i class="bi bi-people-fill"></i>
@@ -67,7 +93,7 @@
                     <i class="bi bi-chevron-down menu-arrow"></i>
                 </a>
 
-                <ul class="collapse list-unstyled submenu {{ request()->routeIs('students.*') ? 'show' : '' }}" id="studentSubMenu">
+                <ul class="collapse list-unstyled submenu {{ $studentMenuActive ? 'show' : '' }}" id="studentSubMenu">
 
                     <li>
                         <a href="{{ route('students.index') }}" class="{{ request()->routeIs('students.index') ? 'active' : '' }}">
@@ -82,25 +108,28 @@
                             <span>បន្ថែមសិស្សថ្មី</span>
                         </a>
                     </li>
+
                     <li>
-                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
-                            <i class="bi bi-person-plus-fill"></i>
+                        <a href="{{ $studentTypeRoute }}" class="{{ request()->routeIs('student_type.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-badge"></i>
                             <span>ប្រភេទសិស្ស</span>
                         </a>
                     </li>
+
                     <li>
-                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
-                            <i class="bi bi-person-plus-fill"></i>
+                        <a href="{{ $studentStayRoute }}" class="{{ request()->routeIs('student_stay.*') ? 'active' : '' }}">
+                            <i class="bi bi-house-door-fill"></i>
                             <span>ការស្នាក់នៅ</span>
                         </a>
                     </li>
+
                     <li>
-                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
-                            <i class="bi bi-person-plus-fill"></i>
+                        <a href="{{ $academicYearRoute }}" class="{{ request()->routeIs('student_academicyear.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-event"></i>
                             <span>ឆ្នាំសិក្សា</span>
                         </a>
                     </li>
-                    
+
                 </ul>
             </li>
 
@@ -383,14 +412,16 @@
             </div>
 
             {{-- LOGOUT --}}
-            <a href="{{ route('logout') }}" class="logout-button" data-logout>
-                <i class="bi bi-power"></i>
-                ចាកចេញ
-            </a>
+            @if (Route::has('logout'))
+                <a href="{{ route('logout') }}" class="logout-button" data-logout>
+                    <i class="bi bi-power"></i>
+                    ចាកចេញ
+                </a>
 
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                @csrf
-            </form>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                    @csrf
+                </form>
+            @endif
 
         </div>
         @endauth
@@ -426,62 +457,41 @@
     <script>
         $(document).ready(function() {
 
-            // SIDEBAR TOGGLE
             $('#sidebarToggle').on('click', function() {
-
                 $('body').toggleClass('sidebar-collapsed');
-
-                $(this).find('i').toggleClass(
-                    'bi-chevron-left bi-chevron-right'
-                );
-
+                $(this).find('i').toggleClass('bi-chevron-left bi-chevron-right');
             });
 
-            // LOGOUT CONFIRMATION
             $('[data-logout]').on('click', function(e) {
-
                 e.preventDefault();
 
                 Swal.fire({
-                    title: 'តើអ្នកចង់ចាកចេញមែនទេ?'
-                    , text: 'អ្នកនឹងត្រូវចាកចេញពីប្រព័ន្ធ។'
-                    , icon: 'question'
-                    , showCancelButton: true
-                    , confirmButtonText: 'ចាកចេញ'
-                    , cancelButtonText: 'បោះបង់'
-                    , confirmButtonColor: '#d33'
-                    , cancelButtonColor: '#6c757d'
+                    title: 'តើអ្នកចង់ចាកចេញមែនទេ?',
+                    text: 'អ្នកនឹងត្រូវចាកចេញពីប្រព័ន្ធ។',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'ចាកចេញ',
+                    cancelButtonText: 'បោះបង់',
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d'
                 }).then((result) => {
-
                     if (result.isConfirmed) {
                         $('#logout-form').trigger('submit');
                     }
-
                 });
-
             });
 
-            // UPDATE MENU ARROW WHEN COLLAPSE CHANGES
             $('.submenu').on('show.bs.collapse', function() {
-
                 const menuId = $(this).attr('id');
-
-                $('a[href="#' + menuId + '"]')
-                    .attr('aria-expanded', 'true');
-
+                $('a[href="#' + menuId + '"]').attr('aria-expanded', 'true');
             });
 
             $('.submenu').on('hide.bs.collapse', function() {
-
                 const menuId = $(this).attr('id');
-
-                $('a[href="#' + menuId + '"]')
-                    .attr('aria-expanded', 'false');
-
+                $('a[href="#' + menuId + '"]').attr('aria-expanded', 'false');
             });
 
         });
-
     </script>
 
     {{-- PAGE SCRIPTS --}}

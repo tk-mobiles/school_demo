@@ -13,19 +13,25 @@ class StudentStayController extends Controller
     // =====================
     public function index()
     {
-        $studentStays = StudentStay::all();
+        $studentStays = StudentStay::orderBy('student_stay_id', 'desc')->get();
 
-        return view('categorys.index', compact('studentStays'));
+        return view('student_stay.index', compact('studentStays'));
     }
 
     // =====================
     // API INDEX
     // =====================
-    public function apiIndex()
+    public function apiIndex(Request $request)
     {
-        return response()->json(
-            StudentStay::orderBy('student_stay_id', 'desc')->get()
-        );
+        $query = StudentStay::query()->orderBy('student_stay_id', 'desc');
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json([
+            'data' => $query->get(),
+        ]);
     }
 
     // =====================
@@ -35,7 +41,9 @@ class StudentStayController extends Controller
     {
         $studentStay = StudentStay::findOrFail($id);
 
-        return response()->json($studentStay);
+        return response()->json([
+            'data' => $studentStay,
+        ]);
     }
 
     // =====================
@@ -43,15 +51,24 @@ class StudentStayController extends Controller
     // =====================
     public function store(Request $request)
     {
+        $request->merge([
+            'name' => trim((string) $request->input('name', '')),
+        ]);
+
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:student_stays,name',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('student_stays', 'name'),
+            ],
         ]);
 
         $studentStay = StudentStay::create($validated);
 
         return response()->json([
             'message' => 'Student Stay created successfully',
-            'data' => $studentStay
+            'data' => $studentStay,
         ], 201);
     }
 
@@ -61,6 +78,10 @@ class StudentStayController extends Controller
     public function update(Request $request, $id)
     {
         $studentStay = StudentStay::findOrFail($id);
+
+        $request->merge([
+            'name' => trim((string) $request->input('name', '')),
+        ]);
 
         $validated = $request->validate([
             'name' => [
@@ -76,7 +97,7 @@ class StudentStayController extends Controller
 
         return response()->json([
             'message' => 'Student Stay updated successfully',
-            'data' => $studentStay
+            'data' => $studentStay->fresh(),
         ]);
     }
 
@@ -89,14 +110,14 @@ class StudentStayController extends Controller
 
         if ($studentStay->students()->exists()) {
             return response()->json([
-                'message' => 'Cannot delete this Student Stay because it is being used by students.'
+                'message' => 'Cannot delete this Student Stay because it is being used by students.',
             ], 409);
         }
 
         $studentStay->delete();
 
         return response()->json([
-            'message' => 'Student Stay deleted successfully'
+            'message' => 'Student Stay deleted successfully',
         ]);
     }
 }
