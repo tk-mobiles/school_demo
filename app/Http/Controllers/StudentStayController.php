@@ -15,7 +15,8 @@ class StudentStayController extends Controller
     {
         $studentStays = StudentStay::orderBy('student_stay_id', 'desc')->get();
 
-        return view('student_stay.index', compact('studentStays'));
+       return view('student_stays.index', compact('studentStays'));
+
     }
 
     // =====================

@@ -1,27 +1,33 @@
-
 const ACADEMIC_YEAR_API_URL = "/api/academic-years";
 
 function getAcademicYearHeaders() {
     return {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content") || "",
+        "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest"
     };
 }
 
-// GET ALL
-function getAcademicYears() {
+// GET ALL (optional search query)
+function getAcademicYears(search = "") {
+    const trimmed = String(search || "").trim();
+
     return $.ajax({
         url: ACADEMIC_YEAR_API_URL,
         method: "GET",
-        dataType: "json"
+        data: trimmed !== "" ? { search: trimmed } : {},
+        dataType: "json",
+        headers: getAcademicYearHeaders()
     });
 }
 
 // GET BY ID
 function getAcademicYear(id) {
     return $.ajax({
-        url: ACADEMIC_YEAR_API_URL + "/" + id,
+        url: `${ACADEMIC_YEAR_API_URL}/${encodeURIComponent(id)}`,
         method: "GET",
-        dataType: "json"
+        dataType: "json",
+        headers: getAcademicYearHeaders()
     });
 }
 
@@ -38,10 +44,21 @@ function storeAcademicYear(data) {
 
 // UPDATE
 function updateAcademicYear(id, data) {
+    let payload;
+
+    if (typeof data === "string") {
+        const cleaned = data.replace(/^\?/, "");
+        payload = /(?:^|&)_method=/.test(cleaned)
+            ? cleaned
+            : (cleaned ? `${cleaned}&_method=PUT` : "_method=PUT");
+    } else {
+        payload = { ...(data || {}), _method: "PUT" };
+    }
+
     return $.ajax({
-        url: ACADEMIC_YEAR_API_URL + "/" + id,
+        url: `${ACADEMIC_YEAR_API_URL}/${encodeURIComponent(id)}`,
         method: "POST",
-        data: data + "&_method=PUT",
+        data: payload,
         dataType: "json",
         headers: getAcademicYearHeaders()
     });
@@ -50,7 +67,7 @@ function updateAcademicYear(id, data) {
 // DELETE
 function deleteAcademicYear(id) {
     return $.ajax({
-        url: ACADEMIC_YEAR_API_URL + "/" + id,
+        url: `${ACADEMIC_YEAR_API_URL}/${encodeURIComponent(id)}`,
         method: "DELETE",
         dataType: "json",
         headers: getAcademicYearHeaders()
