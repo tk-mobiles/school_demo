@@ -7,13 +7,16 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', config('app.name', 'ប្រព័ន្ធគ្រប់គ្រងសាលារៀន'))</title>
+    <title>@yield('title', config('app.name', 'ប្រព័ន្ធសាលារៀន'))</title>
 
     {{-- BOOTSTRAP --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 
     {{-- BOOTSTRAP ICONS --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    {{-- TURBO DRIVE --}}
+    <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/dist/turbo.es2017-umd.js"></script>
 
     {{-- VITE CSS & JS --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -29,7 +32,7 @@
 <body>
 
     {{-- SIDEBAR --}}
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" data-turbo-permanent>
 
         {{-- BRAND --}}
         <div class="sidebar-brand">
@@ -38,7 +41,7 @@
             </div>
 
             <div class="brand-text">
-                <strong>ប្រព័ន្ធគ្រប់គ្រងសាលារៀន</strong>
+                <strong>ប្រព័ន្ធសាលារៀន</strong>
                 <small>SCHOOL MANAGEMENT</small>
             </div>
         </div>
@@ -57,11 +60,11 @@
             {{-- STUDENT MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#studentSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('students.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#studentSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('students.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-people-fill"></i>
-                        <span>គ្រប់គ្រងសិស្ស</span>
+                        <span>សិស្ស</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -82,36 +85,39 @@
                             <span>បន្ថែមសិស្សថ្មី</span>
                         </a>
                     </li>
+
                     <li>
-                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                        <a href="{{ route('students.create') }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ប្រភេទសិស្ស</span>
                         </a>
                     </li>
+
                     <li>
-                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                        <a href="{{ route('students.create') }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ការស្នាក់នៅ</span>
                         </a>
                     </li>
+
                     <li>
-                        <a href="{{ route('students.create') }}" class="{{ request()->routeIs('students.create') ? 'active' : '' }}">
+                        <a href="{{ route('students.create') }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ឆ្នាំសិក្សា</span>
                         </a>
                     </li>
-                    
+
                 </ul>
             </li>
 
             {{-- CLASS MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#classSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('schoolclass.*', 'classlevels.*', 'classtypes.*', 'studentclass.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#classSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('schoolclass.*', 'classlevels.*', 'classtypes.*', 'studentclass.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-book-fill"></i>
-                        <span>គ្រប់គ្រងថ្នាក់រៀន</span>
+                        <span>ថ្នាក់រៀន</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -160,11 +166,11 @@
             {{-- ROOM MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#roomSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('rooms.*', 'studentroom.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#roomSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('rooms.*', 'studentroom.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-door-open-fill"></i>
-                        <span>គ្រប់គ្រងបន្ទប់រៀន</span>
+                        <span>បន្ទប់រៀន</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -190,13 +196,14 @@
             </li>
 
             {{-- TEACHER MANAGEMENT --}}
+            
             <li class="menu-parent">
 
-                <a href="#teacherSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('teachers.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#teacherSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('teachers.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-person-badge-fill"></i>
-                        <span>គ្រប់គ្រងគ្រូបង្រៀន</span>
+                        <span>គ្រូបង្រៀន</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -224,11 +231,11 @@
             {{-- SCORE MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#scoreSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('scores.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#scoreSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('scores.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-journal-check"></i>
-                        <span>គ្រប់គ្រងពិន្ទុសិស្ស</span>
+                        <span>ពិន្ទុសិស្ស</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -256,11 +263,11 @@
             {{-- SUBJECT MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#subjectSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('subjects.*', 'sub-subjects.*', 'class-subjects.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#subjectSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('subjects.*', 'sub-subjects.*', 'class-subjects.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-journal-bookmark-fill"></i>
-                        <span>គ្រប់គ្រងមុខវិជ្ជា</span>
+                        <span>មុខវិជ្ជា</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -268,7 +275,6 @@
 
                 <ul class="collapse list-unstyled submenu {{ request()->routeIs('subjects.*', 'sub-subjects.*', 'class-subjects.*') ? 'show' : '' }}" id="subjectSubMenu">
 
-                    {{-- SUBJECTS --}}
                     <li>
                         <a href="{{ route('subjects.index') }}" class="{{ request()->routeIs('subjects.index') ? 'active' : '' }}">
                             <i class="bi bi-list-ul"></i>
@@ -283,7 +289,6 @@
                         </a>
                     </li>
 
-                    {{-- SUB SUBJECTS --}}
                     <li>
                         <a href="{{ route('sub-subjects.index') }}" class="{{ request()->routeIs('sub-subjects.*') ? 'active' : '' }}">
                             <i class="bi bi-book-half"></i>
@@ -291,7 +296,6 @@
                         </a>
                     </li>
 
-                    {{-- CLASS SUBJECTS --}}
                     <li>
                         <a href="{{ route('class-subjects.index') }}" class="{{ request()->routeIs('class-subjects.*') ? 'active' : '' }}">
                             <i class="bi bi-journal-bookmark"></i>
@@ -306,18 +310,18 @@
             <li>
                 <a href="{{ route('category.index') }}" class="{{ request()->routeIs('category.*') ? 'active' : '' }}">
                     <i class="bi bi-grid-fill"></i>
-                    <span>គ្រប់គ្រងប្រភេទ</span>
+                    <span>ប្រភេទ</span>
                 </a>
             </li>
 
             {{-- FINANCIAL MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#feeSubMenu" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('fees.*') ? 'true' : 'false' }}" class="menu-toggle">
+                <a href="#feeSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('fees.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-cash-coin"></i>
-                        <span>គ្រប់គ្រងហិរញ្ញវត្ថុ</span>
+                        <span>ហិរញ្ញវត្ថុ</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -342,7 +346,7 @@
                     <li>
                         <a href="#">
                             <i class="bi bi-cash-stack"></i>
-                            <span>គ្រប់គ្រងការបង់ប្រាក់</span>
+                            <span>ការបង់ប្រាក់</span>
                         </a>
                     </li>
 
@@ -388,7 +392,7 @@
                 ចាកចេញ
             </a>
 
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none" data-turbo="false">
                 @csrf
             </form>
 
@@ -398,21 +402,21 @@
     </aside>
 
     {{-- SIDEBAR TOGGLE --}}
-    <button type="button" class="sidebar-toggle" id="sidebarToggle">
+    <button type="button" class="sidebar-toggle" id="sidebarToggle" data-turbo-permanent>
         <i class="bi bi-chevron-left"></i>
     </button>
 
     {{-- MAIN CONTENT --}}
     <main class="main-content" id="mainContent">
 
-        <div class="content-area">
+        <div class="content-area" id="mainContentArea">
             @yield('content')
         </div>
 
         {{-- FOOTER --}}
         <footer class="footer">
             រក្សាសិទ្ធិគ្រប់យ៉ាង © {{ date('Y') }}
-            {{ config('app.name', 'ប្រព័ន្ធគ្រប់គ្រងសាលារៀន') }}
+            {{ config('app.name', 'ប្រព័ន្ធសាលារៀន') }}
         </footer>
 
     </main>
@@ -422,67 +426,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
-    {{-- SIDEBAR TOGGLE SCRIPT --}}
-    <script>
-        $(document).ready(function() {
-
-            // SIDEBAR TOGGLE
-            $('#sidebarToggle').on('click', function() {
-
-                $('body').toggleClass('sidebar-collapsed');
-
-                $(this).find('i').toggleClass(
-                    'bi-chevron-left bi-chevron-right'
-                );
-
-            });
-
-            // LOGOUT CONFIRMATION
-            $('[data-logout]').on('click', function(e) {
-
-                e.preventDefault();
-
-                Swal.fire({
-                    title: 'តើអ្នកចង់ចាកចេញមែនទេ?'
-                    , text: 'អ្នកនឹងត្រូវចាកចេញពីប្រព័ន្ធ។'
-                    , icon: 'question'
-                    , showCancelButton: true
-                    , confirmButtonText: 'ចាកចេញ'
-                    , cancelButtonText: 'បោះបង់'
-                    , confirmButtonColor: '#d33'
-                    , cancelButtonColor: '#6c757d'
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-                        $('#logout-form').trigger('submit');
-                    }
-
-                });
-
-            });
-
-            // UPDATE MENU ARROW WHEN COLLAPSE CHANGES
-            $('.submenu').on('show.bs.collapse', function() {
-
-                const menuId = $(this).attr('id');
-
-                $('a[href="#' + menuId + '"]')
-                    .attr('aria-expanded', 'true');
-
-            });
-
-            $('.submenu').on('hide.bs.collapse', function() {
-
-                const menuId = $(this).attr('id');
-
-                $('a[href="#' + menuId + '"]')
-                    .attr('aria-expanded', 'false');
-
-            });
-
-        });
-
-    </script>
+    {{-- SIDEBAR SCRIPT --}}
+    <script src="{{ asset('js/LayoutBladeControll/app_blade/sidebar.js') }}"></script>
 
     {{-- PAGE SCRIPTS --}}
     @stack('scripts')
