@@ -18,114 +18,93 @@
         color: #8392ab;
     }
 
-    .student-room-page .filter-card,
-    .student-room-page .table-card {
-        border: 0;
-        border-radius: 13px;
-        box-shadow: 0 2px 14px rgba(0, 0, 0, .055);
-        overflow: hidden;
-    }
-
-    .student-room-page .btn {
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .student-room-page .btn-primary {
-        background: #4e73df;
-        border-color: #4e73df;
+    .student-room-page .card {
+        border: 1px solid #e3e8ef;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .student-room-page .form-label {
-        color: #495057;
         font-size: 14px;
         font-weight: 600;
-        margin-bottom: 8px;
+        color: #344767;
     }
 
     .student-room-page .form-control,
-    .student-room-page .form-select,
-    .student-room-page .input-group-text {
-        min-height: 43px;
-        border-radius: 8px;
+    .student-room-page .form-select {
+        min-height: 40px;
         font-size: 14px;
+        border-color: #d2d6da;
     }
 
-    .student-room-page .input-group-text {
-        background: #f8f9fc;
+    .student-room-page .form-control:focus,
+    .student-room-page .form-select:focus {
+        border-color: #5e72e4;
+        box-shadow: 0 0 0 2px rgba(94, 114, 228, 0.12);
     }
 
-    .student-room-page .class-type-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .student-room-page .class-type-buttons .btn {
-        min-width: 110px;
-        padding: 10px 18px;
+    .student-room-page .student-room-class-type {
+        min-width: 100px;
+        font-size: 14px;
+        font-weight: 600;
     }
 
     .student-room-page .table {
-        font-size: 14px;
-        white-space: nowrap;
-    }
-
-    .student-room-page .table thead th {
-        background: #f8f9fc;
-        color: #495057;
-        font-weight: 700;
-        padding: 15px 13px;
-    }
-
-    .student-room-page .table tbody td {
-        padding: 13px;
+        margin-bottom: 0;
         vertical-align: middle;
     }
 
-    .student-room-page .student-code {
-        color: #4e73df;
+    .student-room-page .table th {
+        padding: 13px 12px;
+        background: #f6f9fc;
+        color: #344767;
+        font-size: 14px;
         font-weight: 700;
+        white-space: nowrap;
+        border: 1px solid #dee2e6;
     }
 
-    .student-room-page .room-badge {
-        background: #eef2ff;
-        color: #4059a8;
-        padding: 6px 11px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 700;
+    .student-room-page .table td {
+        padding: 12px;
+        font-size: 14px;
+        border: 1px solid #dee2e6;
     }
 
-    .student-room-page .action-btn {
-        width: 35px;
-        height: 35px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        padding: 0;
+    .student-room-page .table tbody tr:hover {
+        background: #f8f9fe;
     }
 
-    .student-room-page .total-badge {
-        background: #eef2ff;
-        color: #4059a8;
-        padding: 9px 14px;
-        border-radius: 20px;
+    .student-room-page .btn-sm {
         font-size: 13px;
-        font-weight: 700;
+    }
+
+    .student-room-page .empty-state {
+        padding: 35px 15px;
+        color: #8392ab;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .student-room-page .pagination {
+        margin-bottom: 0;
+    }
+
+    .student-room-page .pagination .page-link {
+        font-size: 13px;
     }
 
     @media (max-width: 768px) {
-        .student-room-page .page-header {
-            align-items: flex-start !important;
-            flex-direction: column;
-            gap: 15px;
-        }
-
         .student-room-page .page-title {
             font-size: 20px;
+        }
+
+        .student-room-page .filter-actions {
+            width: 100%;
+        }
+
+        .student-room-page .filter-actions .form-control,
+        .student-room-page .filter-actions .form-select {
+            width: 100%;
         }
     }
 
@@ -134,312 +113,195 @@
 
 @section('content')
 
-<div class="container-fluid py-4 student-room-page">
+<div class="container-fluid py-4 student-room-page" id="studentRoomPage" data-class-type="{{ $classTypeCode }}" data-default-year="{{ $selectedAcademicYearId }}" data-default-class="{{ $selectedSchoolClassId }}" data-default-room="{{ $selectedRoomId }}">
 
     {{-- PAGE HEADER --}}
-    <div class="d-flex justify-content-between align-items-center mb-4 page-header">
-
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <h3 class="page-title mb-1">
-                <i class="bi bi-door-open text-primary me-2"></i>
+            <h4 class="page-title mb-1">
                 គ្រប់គ្រងបន្ទប់សិស្ស
-            </h3>
+            </h4>
 
             <p class="page-subtitle mb-0">
-                បញ្ជីសិស្សតាមបន្ទប់ ថ្នាក់រៀន និងឆ្នាំសិក្សា
+                គ្រប់គ្រងការចាត់បន្ទប់សម្រាប់សិស្សតាមឆ្នាំសិក្សា និងថ្នាក់រៀន
             </p>
         </div>
 
         <a href="{{ route('studentroom.create', [
             'class_type' => $classTypeCode,
-            'academic_year_id' => $selectedAcademicYearId
-        ]) }}" class="btn btn-primary d-inline-flex align-items-center">
-
-            <i class="bi bi-people-fill me-2"></i>
-            ចាត់សិស្សច្រើនចូលបន្ទប់
-
+            'academic_year_id' => $selectedAcademicYearId,
+            'schoolclass_id' => $selectedSchoolClassId
+        ]) }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            បញ្ចូលសិស្សក្នុងបន្ទប់
         </a>
-
     </div>
 
-
-    {{-- CLASS TYPE --}}
-    <div class="class-type-buttons mb-4">
+    {{-- CLASS TYPE BUTTONS --}}
+    <div class="d-flex flex-wrap gap-2 mb-3">
 
         @foreach($classTypes as $classType)
-
-        <a href="{{ route('studentroom.index', array_merge(
-                request()->except('page', 'class_type', 'schoolclass_id', 'room_id'),
-                ['class_type' => $classType->code]
-            )) }}" class="btn {{ $classTypeCode == $classType->code
-                    ? 'btn-primary'
-                    : 'btn-outline-primary' }}">
+        <button type="button" class="btn student-room-class-type {{ $classTypeCode === $classType->code ? 'btn-primary' : 'btn-outline-primary' }}" data-class-type="{{ $classType->code }}">
 
             <i class="bi bi-book me-1"></i>
-            {{ $classType->name }}
 
-        </a>
-
+            {{ $classType->code === 'KH' ? 'ខ្មែរ' : ($classType->code === 'AR' ? 'អារ៉ាប់' : $classType->name) }}
+        </button>
         @endforeach
 
     </div>
 
+    {{-- FILTER CARD --}}
+    <div class="card mb-4">
+        <div class="card-body">
+            <form id="studentRoomFilterForm">
 
-    {{-- FILTER --}}
-    <div class="card filter-card mb-4">
+                <input type="hidden" id="studentRoomClassType" value="{{ $classTypeCode }}">
 
-        <div class="card-body p-3 p-md-4">
-
-            <form action="{{ route('studentroom.index') }}" method="GET" id="studentRoomFilterForm">
-
-                <input type="hidden" name="class_type" value="{{ $classTypeCode }}">
-
-                <div class="row g-3">
+                <div class="row g-3 align-items-end">
 
                     {{-- SEARCH --}}
                     <div class="col-lg-3 col-md-6">
-
-                        <label class="form-label">
-                            <i class="bi bi-search text-primary me-1"></i>
-                            ស្វែងរកសិស្ស
+                        <label for="studentRoomSearch" class="form-label">
+                            ស្វែងរក
                         </label>
 
-                        <input type="text" name="search" id="studentRoomSearch" class="form-control" placeholder="លេខកូដ ឬឈ្មោះសិស្ស..." value="{{ request('search') }}" autocomplete="off">
-
+                        <input type="text" class="form-control" id="studentRoomSearch" placeholder="លេខកូដ ឬឈ្មោះសិស្ស">
                     </div>
 
-
-                    {{-- YEAR --}}
+                    {{-- ACADEMIC YEAR --}}
                     <div class="col-lg-3 col-md-6">
-
-                        <label class="form-label">
-                            <i class="bi bi-calendar3 text-primary me-1"></i>
+                        <label for="studentRoomYear" class="form-label">
                             ឆ្នាំសិក្សា
                         </label>
 
-                        <select name="academic_year_id" id="studentRoomYear" class="form-select">
-
-                            <option value="">ឆ្នាំសិក្សាទាំងអស់</option>
+                        <select class="form-select" id="studentRoomYear">
+                            <option value=""></option>
 
                             @foreach($academicYears as $year)
-                            <option value="{{ $year->academic_year_id }}" {{ $selectedAcademicYearId == $year->academic_year_id ? 'selected' : '' }}>
+                            <option value="{{ $year->academic_year_id }}" {{ (string) $selectedAcademicYearId === (string) $year->academic_year_id ? 'selected' : '' }}>
                                 {{ $year->year_name }}
-                                @if($year->status == 1)
-                                (ឆ្នាំសកម្ម)
-                                @endif
                             </option>
                             @endforeach
-
                         </select>
-
                     </div>
-
 
                     {{-- SCHOOL CLASS --}}
                     <div class="col-lg-3 col-md-6">
-
-                        <label class="form-label">
-                            <i class="bi bi-book text-primary me-1"></i>
+                        <label for="studentRoomSchoolClass" class="form-label">
                             ថ្នាក់រៀន
                         </label>
 
-                        <select name="schoolclass_id" id="studentRoomSchoolClass" class="form-select">
+                        <select class="form-select" id="studentRoomSchoolClass">
+                            <option value=""></option>
 
-                            <option value="">ថ្នាក់ទាំងអស់</option>
+                            @foreach($schoolClasses as $schoolClass)
+                            <option value="{{ $schoolClass->schoolclass_id }}" {{ (string) $selectedSchoolClassId === (string) $schoolClass->schoolclass_id ? 'selected' : '' }}>
 
-                            @foreach($schoolClasses as $class)
-                            <option value="{{ $class->schoolclass_id }}" {{ request('schoolclass_id') == $class->schoolclass_id ? 'selected' : '' }}>
-                                {{ $class->class_name }}
+                                {{ $schoolClass->classLevel->level_name_kh ?? $schoolClass->classLevel->level_name ?? '' }}
+                                {{ $schoolClass->class_name }}
                             </option>
                             @endforeach
-
                         </select>
-
                     </div>
-
 
                     {{-- ROOM --}}
                     <div class="col-lg-3 col-md-6">
-
-                        <label class="form-label">
-                            <i class="bi bi-door-closed text-primary me-1"></i>
+                        <label for="studentRoomRoom" class="form-label">
                             បន្ទប់
                         </label>
 
-                        <select name="room_id" id="studentRoomRoom" class="form-select">
-
-                            <option value="">បន្ទប់ទាំងអស់</option>
+                        <select class="form-select" id="studentRoomRoom">
+                            <option value=""></option>
 
                             @foreach($rooms as $room)
-                            <option value="{{ $room->room_id }}" {{ request('room_id') == $room->room_id ? 'selected' : '' }}>
+                            <option value="{{ $room->room_id }}" {{ (string) $selectedRoomId === (string) $room->room_id ? 'selected' : '' }}>
                                 {{ $room->room_name }}
                             </option>
                             @endforeach
-
                         </select>
-
                     </div>
 
                 </div>
-
             </form>
-
         </div>
-
     </div>
 
+    {{-- STUDENT TABLE --}}
+    <div class="card">
 
-    {{-- TABLE --}}
-    <div class="card table-card">
-
-        <div class="card-header bg-white py-3 px-3 px-md-4">
-
-            <div class="d-flex justify-content-between align-items-center">
-
-                <div>
-                    <h5 class="fw-bold mb-1">
-                        <i class="bi bi-list-ul text-primary me-2"></i>
-                        បញ្ជីសិស្សតាមបន្ទប់
-                    </h5>
-
-                    <small class="text-muted">
-                        ព័ត៌មានសិស្ស បន្ទប់ ថ្នាក់រៀន និងឆ្នាំសិក្សា
-                    </small>
-                </div>
-
-                <span class="total-badge">
-                    <i class="bi bi-people-fill me-1"></i>
-                    សរុប {{ $studentRooms->total() }} នាក់
-                </span>
-
-            </div>
-
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold" style="font-size: 16px;">
+                <i class="bi bi-people me-2 text-primary"></i>
+                បញ្ជីសិស្សក្នុងបន្ទប់
+            </h5>
         </div>
 
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 70px;">
+                            ល.រ
+                        </th>
 
-        <div class="card-body p-0">
+                        <th style="width: 180px;">
+                            លេខកូដសិស្ស
+                        </th>
 
-            <div class="table-responsive">
+                        <th>
+                            ឈ្មោះសិស្ស
+                        </th>
 
-                <table class="table table-hover align-middle mb-0">
+                        <th class="text-center" style="width: 150px;">
+                            សកម្មភាព
+                        </th>
+                    </tr>
+                </thead>
 
-                    <thead>
-                        <tr>
-                            <th class="text-center" width="65">ល.រ</th>
-                            <th>លេខកូដសិស្ស</th>
-                            <th>ឈ្មោះសិស្ស</th>
-                            <th>ថ្នាក់រៀន</th>
-                            <th>ប្រភេទថ្នាក់</th>
-                            <th>កម្រិតថ្នាក់</th>
-                            <th>បន្ទប់</th>
-                            <th>ឆ្នាំសិក្សា</th>
-                            <th class="text-center" width="110">សកម្មភាព</th>
-                        </tr>
-                    </thead>
+                <tbody id="studentRoomTableBody">
 
-                    <tbody>
+                    @forelse($studentRooms as $index => $studentRoom)
+                    <tr>
+                        <td class="text-center">
+                            {{ $studentRooms->firstItem() + $index }}
+                        </td>
 
-                        @forelse($studentRooms as $index => $studentRoom)
+                        <td>
+                            {{ $studentRoom->studentClass->student->student_code ?? '' }}
+                        </td>
 
-                        @php
-                        $student = $studentRoom->studentClass?->student;
-                        $schoolClass = $studentRoom->studentClass?->schoolClass;
-                        @endphp
+                        <td>
+                            {{ $studentRoom->studentClass->student->name_kh ?? '' }}
+                        </td>
 
-                        <tr>
+                        <td class="text-center">
+                            <a href="{{ route('studentroom.edit', $studentRoom->student_room_id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil-square"></i>
+                                កែប្រែ
+                            </a>
 
-                            <td class="text-center text-muted">
-                                {{ $studentRooms->firstItem() + $index }}
-                            </td>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-student-room" data-id="{{ $studentRoom->student_room_id }}">
+                                <i class="bi bi-trash"></i>
+                                លុប
+                            </button>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            មិនមានទិន្នន័យសិស្សទេ
+                        </td>
+                    </tr>
+                    @endforelse
 
-                            <td>
-                                <span class="student-code">
-                                    {{ $student?->student_code ?? '-' }}
-                                </span>
-                            </td>
-
-                            <td class="fw-semibold">
-                                {{ $student?->name_kh ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $schoolClass?->class_name ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $schoolClass?->classType?->name ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $schoolClass?->classLevel?->level_name_kh
-                                        ?? $schoolClass?->classLevel?->level_name
-                                        ?? '-' }}
-                            </td>
-
-                            <td>
-                                <span class="room-badge">
-                                    {{ $studentRoom->room?->room_name ?? '-' }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ $studentRoom->studentClass?->academicYear?->year_name ?? '-' }}
-                            </td>
-
-                            <td class="text-center">
-
-                                <a href="{{ route('studentroom.edit', $studentRoom->student_room_id) }}" class="btn btn-sm btn-outline-primary action-btn" title="កែប្រែ">
-
-                                    <i class="bi bi-pencil-square"></i>
-
-                                </a>
-
-                                <button type="button" class="btn btn-sm btn-outline-danger action-btn" onclick="removeStudentRoom({{ $studentRoom->student_room_id }})" title="លុប">
-
-                                    <i class="bi bi-trash"></i>
-
-                                </button>
-
-                            </td>
-
-                        </tr>
-
-                        @empty
-
-                        <tr>
-                            <td colspan="9" class="text-center py-5">
-
-                                <i class="bi bi-inbox text-muted" style="font-size:42px;"></i>
-
-                                <p class="text-muted mt-2 mb-0">
-                                    មិនមានទិន្នន័យទេ
-                                </p>
-
-                            </td>
-                        </tr>
-
-                        @endforelse
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                </tbody>
+            </table>
         </div>
 
-
-        @if($studentRooms->hasPages())
-
-        <div class="card-footer bg-white py-3">
-
-            <div class="d-flex justify-content-end">
-                {{ $studentRooms->links() }}
-            </div>
-
+        {{-- AJAX PAGINATION --}}
+        <div class="card-footer bg-white py-3" id="studentRoomPagination">
         </div>
-
-        @endif
 
     </div>
 
@@ -447,39 +309,8 @@
 
 @endsection
 
-
 @push('scripts')
-
 <script src="{{ asset('js/api/studentroom_api.js') }}"></script>
 <script src="{{ asset('js/cud/studentroom_cud.js') }}"></script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-
-        const form = document.getElementById('studentRoomFilterForm');
-        const search = document.getElementById('studentRoomSearch');
-        const year = document.getElementById('studentRoomYear');
-        const schoolClass = document.getElementById('studentRoomSchoolClass');
-        const room = document.getElementById('studentRoomRoom');
-
-        if (!form) return;
-
-        let timer;
-
-        search ? .addEventListener('input', function() {
-            clearTimeout(timer);
-
-            timer = setTimeout(function() {
-                form.submit();
-            }, 500);
-        });
-
-        year ? .addEventListener('change', () => form.submit());
-        schoolClass ? .addEventListener('change', () => form.submit());
-        room ? .addEventListener('change', () => form.submit());
-
-    });
-
-</script>
-
+<script src="{{ asset('js/LoadDataRecord/studentroom_index.js') }}"></script>
 @endpush
