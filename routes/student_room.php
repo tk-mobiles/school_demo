@@ -19,7 +19,6 @@ Route::middleware('auth')->group(function () {
 
 });
 
-
 // =========================
 // API ROUTES
 // =========================
@@ -28,6 +27,8 @@ Route::prefix('api')->group(function () {
     Route::get('/student-room', [StudentRoomController::class, 'apiIndex']);
 
     Route::get('/student-room/class-types', [StudentRoomController::class, 'apiClassTypes']);
+
+    Route::get('/student-room/defaults', [StudentRoomController::class, 'apiDefaults']);
 
     Route::get('/student-room/school-classes', [StudentRoomController::class, 'apiSchoolClasses']);
 

@@ -1,25 +1,60 @@
+$(document).ready(function () {
+    /*
+    |--------------------------------------------------------------------------
+    | BULK FORM
+    |--------------------------------------------------------------------------
+    */
+
+    StudentRoomCUD.initBulkForm();
+
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT FORM
+    |--------------------------------------------------------------------------
+    */
+
+    StudentRoomCUD.initEditForm();
+});
+
 const StudentRoomCUD = {
-    // =========================
-    // BULK FORM
-    // =========================
+    /*
+    |--------------------------------------------------------------------------
+    | BULK FORM
+    |--------------------------------------------------------------------------
+    */
+
     initBulkForm: function () {
-        const form = document.getElementById("studentRoomBulkForm");
+        const $form = $("#studentRoomBulkForm");
 
-        if (!form) return;
+        if (!$form.length) return;
 
-        const classType = document.getElementById("classTypeSelect");
-        const academicYear = document.getElementById("academicYearSelect");
-        const schoolClass = document.getElementById("schoolClassSelect");
-        const room = document.getElementById("roomSelect");
-        const studentList = document.getElementById("studentList");
-        const studentSearch = document.getElementById("studentSearch");
-        const selectedCount = document.getElementById("selectedCount");
-        const message = document.getElementById("studentListMessage");
-        const saveButton = document.getElementById("saveStudentRoomBtn");
+        const $classType = $("#classTypeSelect");
+        const $academicYear = $("#academicYearSelect");
+        const $schoolClass = $("#schoolClassSelect");
+        const $room = $("#roomSelect");
+        const $studentList = $("#studentList");
+        const $studentSearch = $("#studentSearch");
+        const $selectedCount = $("#selectedCount");
+        const $message = $("#studentListMessage");
+        const $saveButton = $("#saveStudentRoomBtn");
 
         let students = [];
 
-        const escapeHtml = function (value) {
+        let classRequest = null;
+        let roomRequest = null;
+        let studentRequest = null;
+
+        let classRequestId = 0;
+        let roomRequestId = 0;
+        let studentRequestId = 0;
+
+        /*
+        |--------------------------------------------------------------------------
+        | ESCAPE HTML
+        |--------------------------------------------------------------------------
+        */
+
+        function escapeHtml(value) {
             return String(value ?? "").replace(/[&<>"']/g, function (char) {
                 return {
                     "&": "&amp;",
@@ -29,32 +64,71 @@ const StudentRoomCUD = {
                     "'": "&#039;",
                 }[char];
             });
-        };
+        }
 
-        const updateCount = function () {
-            const count = studentList.querySelectorAll(
+        /*
+        |--------------------------------------------------------------------------
+        | SELECT OPTIONS
+        |--------------------------------------------------------------------------
+        */
+
+        function setOptions($select, placeholder, data, valueKey, textKey) {
+            let html = `<option value="">${escapeHtml(placeholder)}</option>`;
+
+            $.each(data, function (_, item) {
+                html += `
+                    <option value="${escapeHtml(item[valueKey])}">
+                        ${escapeHtml(item[textKey])}
+                    </option>
+                `;
+            });
+
+            $select.html(html);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE SELECTED COUNT
+        |--------------------------------------------------------------------------
+        */
+
+        function updateCount() {
+            const count = $studentList.find(
                 ".student-room-checkbox:checked",
             ).length;
 
-            selectedCount.textContent = count;
-        };
+            $selectedCount.text(count);
+        }
 
-        const resetStudentList = function (text) {
+        /*
+        |--------------------------------------------------------------------------
+        | RESET STUDENT LIST
+        |--------------------------------------------------------------------------
+        */
+
+        function resetStudentList(text) {
             students = [];
 
-            studentList.innerHTML = `
+            $studentList.html(`
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-info-circle fs-3"></i>
                     <p class="mt-2 mb-0">${escapeHtml(text)}</p>
                 </div>
-            `;
+            `);
 
-            selectedCount.textContent = "0";
-            message.textContent = "";
-        };
+            $selectedCount.text("0");
 
-        const renderStudents = function () {
-            const keyword = studentSearch.value.trim().toLowerCase();
+            $message.text("");
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | RENDER STUDENTS
+        |--------------------------------------------------------------------------
+        */
+
+        function renderStudents() {
+            const keyword = $.trim($studentSearch.val()).toLowerCase();
 
             const filtered = students.filter(function (item) {
                 const student = item.student || {};
@@ -70,34 +144,39 @@ const StudentRoomCUD = {
                 );
             });
 
-            if (!filtered.length) {
-                studentList.innerHTML = `
+            const available = filtered.filter(function (item) {
+                return !item.student_room;
+            });
+
+            if (!available.length) {
+                $studentList.html(`
                     <div class="text-center text-muted py-5">
                         មិនមានសិស្សត្រូវនឹងការស្វែងរកទេ
                     </div>
-                `;
+                `);
 
                 updateCount();
+
                 return;
             }
 
-            studentList.innerHTML = filtered
-                .map(function (item) {
-                    const student = item.student || {};
-                    const assigned = item.student_room;
+            let html = "";
 
-                    if (assigned) return "";
+            $.each(available, function (_, item) {
+                const student = item.student || {};
 
-                    return `
+                html += `
                     <label class="student-item d-flex align-items-center gap-3">
+
                         <input
                             type="checkbox"
                             class="form-check-input student-room-checkbox"
                             name="student_class_ids[]"
-                            value="${item.student_class_id}"
+                            value="${escapeHtml(item.student_class_id)}"
                         >
 
                         <div class="flex-grow-1">
+
                             <div class="fw-semibold">
                                 ${escapeHtml(student.name_kh || "-")}
                             </div>
@@ -105,105 +184,177 @@ const StudentRoomCUD = {
                             <div class="student-code">
                                 ${escapeHtml(student.student_code || "-")}
                             </div>
+
                         </div>
 
                         <span class="badge bg-success-subtle text-success">
                             មិនទាន់ចាត់បន្ទប់
                         </span>
+
                     </label>
                 `;
-                })
-                .join("");
+            });
+
+            $studentList.html(html);
 
             updateCount();
-        };
+        }
 
-        const loadSchoolClasses = function () {
-            const type = classType.value;
+        /*
+        |--------------------------------------------------------------------------
+        | LOAD SCHOOL CLASSES
+        |--------------------------------------------------------------------------
+        */
 
-            schoolClass.innerHTML =
-                '<option value="">កំពុងទាញទិន្នន័យ...</option>';
-            room.innerHTML = '<option value="">ជ្រើសថ្នាក់រៀនជាមុន</option>';
-            room.disabled = true;
+        function loadSchoolClasses() {
+            const type = $classType.val();
+
+            classRequestId++;
+
+            const requestId = classRequestId;
+
+            if (classRequest) {
+                classRequest.abort();
+
+                classRequest = null;
+            }
+
+            if (roomRequest) {
+                roomRequest.abort();
+
+                roomRequest = null;
+            }
+
+            if (studentRequest) {
+                studentRequest.abort();
+
+                studentRequest = null;
+            }
+
+            $schoolClass.html('<option value="">ជ្រើសថ្នាក់រៀន</option>');
+
+            $room.html('<option value="">ជ្រើសថ្នាក់រៀនជាមុន</option>');
+
+            $room.prop("disabled", true);
 
             resetStudentList("សូមជ្រើសថ្នាក់រៀន និងឆ្នាំសិក្សា");
 
-            if (!type) {
-                schoolClass.innerHTML =
-                    '<option value="">ជ្រើសថ្នាក់រៀន</option>';
-                return;
+            if (!type) return;
+
+            classRequest = getStudentRoomSchoolClasses(type);
+
+            classRequest
+                .done(function (data) {
+                    if (requestId !== classRequestId) return;
+
+                    setOptions(
+                        $schoolClass,
+                        "ជ្រើសថ្នាក់រៀន",
+                        data,
+                        "schoolclass_id",
+                        "class_name",
+                    );
+                })
+                .fail(function (xhr, status) {
+                    if (status === "abort") return;
+
+                    if (requestId !== classRequestId) return;
+
+                    $schoolClass.html(
+                        '<option value="">មិនអាចទាញថ្នាក់បាន</option>',
+                    );
+                });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOAD ROOMS
+        |--------------------------------------------------------------------------
+        */
+
+        function loadRooms() {
+            const classId = $schoolClass.val();
+
+            roomRequestId++;
+
+            const requestId = roomRequestId;
+
+            if (roomRequest) {
+                roomRequest.abort();
+
+                roomRequest = null;
             }
 
-            getStudentRoomSchoolClasses(type)
-                .done(function (data) {
-                    schoolClass.innerHTML =
-                        '<option value="">ជ្រើសថ្នាក់រៀន</option>';
+            $room.html('<option value="">ជ្រើសបន្ទប់</option>');
 
-                    data.forEach(function (item) {
-                        schoolClass.insertAdjacentHTML(
-                            "beforeend",
-                            `
-                            <option value="${item.schoolclass_id}">
-                                ${escapeHtml(item.class_name)}
-                            </option>
-                        `,
-                        );
-                    });
-                })
-                .fail(function () {
-                    schoolClass.innerHTML =
-                        '<option value="">មិនអាចទាញថ្នាក់បាន</option>';
-                });
-        };
-
-        const loadRooms = function () {
-            const classId = schoolClass.value;
-
-            room.innerHTML = '<option value="">កំពុងទាញបន្ទប់...</option>';
-            room.disabled = true;
+            $room.prop("disabled", true);
 
             if (!classId) {
-                room.innerHTML =
-                    '<option value="">ជ្រើសថ្នាក់រៀនជាមុន</option>';
+                $room.html('<option value="">ជ្រើសថ្នាក់រៀនជាមុន</option>');
+
                 return;
             }
 
-            getStudentRoomRooms(classId)
+            roomRequest = getStudentRoomRooms(classId);
+
+            roomRequest
                 .done(function (data) {
-                    room.innerHTML = '<option value="">ជ្រើសបន្ទប់</option>';
+                    if (requestId !== roomRequestId) return;
 
-                    data.forEach(function (item) {
-                        room.insertAdjacentHTML(
-                            "beforeend",
-                            `
-                            <option value="${item.room_id}">
-                                ${escapeHtml(item.room_name)}
-                            </option>
-                        `,
-                        );
-                    });
+                    setOptions(
+                        $room,
+                        "ជ្រើសបន្ទប់",
+                        data,
+                        "room_id",
+                        "room_name",
+                    );
 
-                    room.disabled = false;
+                    $room.prop("disabled", false);
                 })
-                .fail(function () {
-                    room.innerHTML =
-                        '<option value="">មិនអាចទាញបន្ទប់បាន</option>';
-                });
-        };
+                .fail(function (xhr, status) {
+                    if (status === "abort") return;
 
-        const loadStudents = function () {
-            const classId = schoolClass.value;
-            const yearId = academicYear.value;
+                    if (requestId !== roomRequestId) return;
+
+                    $room.html('<option value="">មិនអាចទាញបន្ទប់បាន</option>');
+                });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOAD STUDENTS
+        |--------------------------------------------------------------------------
+        */
+
+        function loadStudents() {
+            const classId = $schoolClass.val();
+
+            const yearId = $academicYear.val();
+
+            studentRequestId++;
+
+            const requestId = studentRequestId;
+
+            if (studentRequest) {
+                studentRequest.abort();
+
+                studentRequest = null;
+            }
 
             if (!classId || !yearId) {
                 resetStudentList("សូមជ្រើសឆ្នាំសិក្សា និងថ្នាក់រៀនជាមុន");
+
                 return;
             }
 
             resetStudentList("កំពុងទាញបញ្ជីសិស្ស...");
 
-            getStudentRoomStudents(classId, yearId)
+            studentRequest = getStudentRoomStudents(classId, yearId);
+
+            studentRequest
                 .done(function (data) {
+                    if (requestId !== studentRequestId) return;
+
                     students = data;
 
                     const available = students.filter(function (item) {
@@ -214,73 +365,123 @@ const StudentRoomCUD = {
                         resetStudentList(
                             "សិស្សទាំងអស់ក្នុងថ្នាក់នេះបានចាត់បន្ទប់រួចហើយ",
                         );
+
+                        $message.text(
+                            `សិស្សសរុប ${students.length} នាក់ | មិនទាន់ចាត់បន្ទប់ 0 នាក់`,
+                        );
+
                         return;
                     }
 
                     renderStudents();
 
-                    message.textContent = `សិស្សសរុប ${students.length} នាក់ | មិនទាន់ចាត់បន្ទប់ ${available.length} នាក់`;
+                    $message.text(
+                        `សិស្សសរុប ${students.length} នាក់ | មិនទាន់ចាត់បន្ទប់ ${available.length} នាក់`,
+                    );
                 })
-                .fail(function (xhr) {
+                .fail(function (xhr, status) {
+                    if (status === "abort") return;
+
+                    if (requestId !== studentRequestId) return;
+
                     resetStudentList(
                         xhr.responseJSON?.message || "មិនអាចទាញបញ្ជីសិស្សបានទេ",
                     );
                 });
-        };
+        }
 
-        classType.addEventListener("change", function () {
+        /*
+        |--------------------------------------------------------------------------
+        | CLASS TYPE CHANGE
+        |--------------------------------------------------------------------------
+        */
+
+        $classType.on("change", function () {
             loadSchoolClasses();
         });
 
-        academicYear.addEventListener("change", function () {
+        /*
+        |--------------------------------------------------------------------------
+        | ACADEMIC YEAR CHANGE
+        |--------------------------------------------------------------------------
+        */
+
+        $academicYear.on("change", function () {
             loadStudents();
         });
 
-        schoolClass.addEventListener("change", function () {
+        /*
+        |--------------------------------------------------------------------------
+        | SCHOOL CLASS CHANGE
+        |--------------------------------------------------------------------------
+        */
+
+        $schoolClass.on("change", function () {
             loadRooms();
+
             loadStudents();
         });
 
-        studentSearch.addEventListener("input", renderStudents);
+        /*
+        |--------------------------------------------------------------------------
+        | STUDENT SEARCH - IMMEDIATE
+        |--------------------------------------------------------------------------
+        */
 
-        studentList.addEventListener("change", function (event) {
-            if (event.target.classList.contains("student-room-checkbox")) {
-                updateCount();
-            }
+        $studentSearch.on("input", function () {
+            renderStudents();
         });
 
-        document
-            .getElementById("selectAllStudents")
-            .addEventListener("click", function () {
-                studentList
-                    .querySelectorAll(".student-room-checkbox")
-                    .forEach(function (checkbox) {
-                        checkbox.checked = true;
-                    });
+        /*
+        |--------------------------------------------------------------------------
+        | CHECKBOX CHANGE
+        |--------------------------------------------------------------------------
+        */
 
-                updateCount();
-            });
+        $studentList.on("change", ".student-room-checkbox", function () {
+            updateCount();
+        });
 
-        document
-            .getElementById("clearAllStudents")
-            .addEventListener("click", function () {
-                studentList
-                    .querySelectorAll(".student-room-checkbox")
-                    .forEach(function (checkbox) {
-                        checkbox.checked = false;
-                    });
+        /*
+        |--------------------------------------------------------------------------
+        | SELECT ALL
+        |--------------------------------------------------------------------------
+        */
 
-                updateCount();
-            });
+        $("#selectAllStudents").on("click", function () {
+            $studentList.find(".student-room-checkbox").prop("checked", true);
 
-        form.addEventListener("submit", function (event) {
+            updateCount();
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | CLEAR ALL
+        |--------------------------------------------------------------------------
+        */
+
+        $("#clearAllStudents").on("click", function () {
+            $studentList.find(".student-room-checkbox").prop("checked", false);
+
+            updateCount();
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | BULK SAVE
+        |--------------------------------------------------------------------------
+        */
+
+        $form.on("submit", function (event) {
             event.preventDefault();
 
-            const classId = schoolClass.value;
-            const yearId = academicYear.value;
-            const roomId = room.value;
+            const classId = $schoolClass.val();
 
-            const checked = studentList.querySelectorAll(
+            const yearId = $academicYear.val();
+
+            const roomId = $room.val();
+
+            const $checked = $studentList.find(
                 ".student-room-checkbox:checked",
             );
 
@@ -290,59 +491,75 @@ const StudentRoomCUD = {
                     "សូមជ្រើសឆ្នាំសិក្សា ថ្នាក់រៀន និងបន្ទប់។",
                     "warning",
                 );
+
                 return;
             }
 
-            if (!checked.length) {
+            if (!$checked.length) {
                 Swal.fire(
                     "សូមជ្រើសសិស្ស",
                     "សូមជ្រើសសិស្សយ៉ាងហោចណាស់ម្នាក់។",
                     "warning",
                 );
+
                 return;
             }
 
             const data = new FormData();
 
             data.append("schoolclass_id", classId);
+
             data.append("academic_year_id", yearId);
+
             data.append("room_id", roomId);
 
-            checked.forEach(function (checkbox) {
-                data.append("student_class_ids[]", checkbox.value);
+            $checked.each(function () {
+                data.append("student_class_ids[]", $(this).val());
             });
 
             Swal.fire({
                 title: "បញ្ជាក់ការចាត់បន្ទប់",
-                text: `តើអ្នកចង់ចាត់សិស្ស ${checked.length} នាក់ចូលបន្ទប់នេះមែនទេ?`,
+
+                text: `តើអ្នកចង់ចាត់សិស្ស ${$checked.length} នាក់ចូលបន្ទប់នេះមែនទេ?`,
+
                 icon: "question",
+
                 showCancelButton: true,
+
                 confirmButtonText: "យល់ព្រម",
+
                 cancelButtonText: "បោះបង់",
+
                 reverseButtons: true,
             }).then(function (result) {
                 if (!result.isConfirmed) return;
 
-                saveButton.disabled = true;
-                saveButton.innerHTML =
-                    '<span class="spinner-border spinner-border-sm me-2"></span>កំពុងរក្សាទុក...';
+                $saveButton.prop("disabled", true);
+
+                $saveButton.html(
+                    '<span class="spinner-border spinner-border-sm me-2"></span>កំពុងរក្សាទុក...',
+                );
 
                 storeBulkStudentRoom(data)
                     .done(function (response) {
                         Swal.fire({
                             icon: "success",
+
                             title: "ជោគជ័យ",
+
                             text: response.message,
+
                             confirmButtonText: "យល់ព្រម",
                         }).then(function () {
                             window.location.href =
                                 window.STUDENT_ROOM_CONFIG.indexUrl +
                                 "?class_type=" +
-                                encodeURIComponent(classType.value) +
+                                encodeURIComponent($classType.val()) +
                                 "&academic_year_id=" +
                                 encodeURIComponent(yearId);
                         });
                     })
+
                     .fail(function (xhr) {
                         let errorMessage =
                             xhr.responseJSON?.message ||
@@ -358,31 +575,43 @@ const StudentRoomCUD = {
 
                         Swal.fire("មិនអាចរក្សាទុកបានទេ", errorMessage, "error");
 
-                        saveButton.disabled = false;
-                        saveButton.innerHTML =
-                            '<i class="bi bi-save me-1"></i> រក្សាទុកការចាត់បន្ទប់';
+                        $saveButton.prop("disabled", false);
+
+                        $saveButton.html(
+                            '<i class="bi bi-save me-1"></i> រក្សាទុកការចាត់បន្ទប់',
+                        );
                     });
             });
         });
 
-        // Initial load
+        /*
+        |--------------------------------------------------------------------------
+        | INITIAL LOAD
+        |--------------------------------------------------------------------------
+        */
+
         loadSchoolClasses();
     },
 
-    // =========================
-    // EDIT FORM
-    // =========================
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT FORM
+    |--------------------------------------------------------------------------
+    */
+
     initEditForm: function () {
-        const form = document.getElementById("studentRoomEditForm");
+        const $form = $("#studentRoomEditForm");
 
-        if (!form) return;
+        if (!$form.length) return;
 
-        form.addEventListener("submit", function (event) {
+        $form.on("submit", function (event) {
             event.preventDefault();
 
             const id = window.STUDENT_ROOM_CONFIG.studentRoomId;
-            const data = new FormData(form);
-            const button = document.getElementById("updateStudentRoomBtn");
+
+            const data = new FormData(this);
+
+            const $button = $("#updateStudentRoomBtn");
 
             if (!data.get("room_id")) {
                 Swal.fire(
@@ -390,23 +619,32 @@ const StudentRoomCUD = {
                     "សូមជ្រើសបន្ទប់ដែលត្រូវកែប្រែ។",
                     "warning",
                 );
+
                 return;
             }
 
             Swal.fire({
                 title: "បញ្ជាក់ការកែប្រែ",
+
                 text: "តើអ្នកចង់កែប្រែបន្ទប់សិស្សនេះមែនទេ?",
+
                 icon: "question",
+
                 showCancelButton: true,
+
                 confirmButtonText: "យល់ព្រម",
+
                 cancelButtonText: "បោះបង់",
+
                 reverseButtons: true,
             }).then(function (result) {
                 if (!result.isConfirmed) return;
 
-                button.disabled = true;
-                button.innerHTML =
-                    '<span class="spinner-border spinner-border-sm me-2"></span>កំពុងរក្សាទុក...';
+                $button.prop("disabled", true);
+
+                $button.html(
+                    '<span class="spinner-border spinner-border-sm me-2"></span>កំពុងរក្សាទុក...',
+                );
 
                 updateStudentRoom(id, data)
                     .done(function (response) {
@@ -426,6 +664,7 @@ const StudentRoomCUD = {
                             },
                         );
                     })
+
                     .fail(function (xhr) {
                         const errorMessage =
                             xhr.responseJSON?.message ||
@@ -433,27 +672,39 @@ const StudentRoomCUD = {
 
                         Swal.fire("បរាជ័យ", errorMessage, "error");
 
-                        button.disabled = false;
-                        button.innerHTML =
-                            '<i class="bi bi-save me-1"></i> រក្សាទុកការកែប្រែ';
+                        $button.prop("disabled", false);
+
+                        $button.html(
+                            '<i class="bi bi-save me-1"></i> រក្សាទុកការកែប្រែ',
+                        );
                     });
             });
         });
     },
 };
 
-// =========================
-// DELETE
-// =========================
+/*
+|--------------------------------------------------------------------------
+| DELETE STUDENT ROOM
+|--------------------------------------------------------------------------
+*/
+
 function removeStudentRoom(id) {
     Swal.fire({
         title: "តើអ្នកចង់លុបទេ?",
+
         text: "ការចាត់បន្ទប់របស់សិស្សនេះនឹងត្រូវលុប។",
+
         icon: "warning",
+
         showCancelButton: true,
+
         confirmButtonText: "លុប",
+
         cancelButtonText: "បោះបង់",
+
         confirmButtonColor: "#d33",
+
         reverseButtons: true,
     }).then(function (result) {
         if (!result.isConfirmed) return;
@@ -466,6 +717,7 @@ function removeStudentRoom(id) {
                     },
                 );
             })
+
             .fail(function (xhr) {
                 Swal.fire(
                     "បរាជ័យ",
