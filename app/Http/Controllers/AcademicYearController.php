@@ -19,8 +19,14 @@ class AcademicYearController extends Controller
     {
         $query = AcademicYear::query()->orderBy('academic_year_id', 'desc');
 
-        if ($search = trim((string) $request->query('search', ''))) {
-            $query->where('year_name', 'like', "%{$search}%");
+        if (($search = trim((string) $request->query('search', ''))) !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('year_name', 'like', "%{$search}%");
+
+                if (ctype_digit($search)) {
+                    $q->orWhere('academic_year_id', (int) $search);
+                }
+            });
         }
 
         return response()->json([

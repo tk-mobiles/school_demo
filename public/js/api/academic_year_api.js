@@ -1,75 +1,96 @@
-const ACADEMIC_YEAR_API_URL = "/api/academic-years";
+(function (window) {
+    function createAcademicYearApi(options = {}) {
+        const csrfToken =
+            options.csrfToken ||
+            document.querySelector('meta[name="csrf-token"]')?.content ||
+            '';
 
-function getAcademicYearHeaders() {
-    return {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content") || "",
-        "Accept": "application/json",
-        "X-Requested-With": "XMLHttpRequest"
-    };
-}
+        const routes = {
+            index: (options.indexUrl || '/api/academic-years').replace(/\/+$/, ''),
+            base: (options.baseUrl || '/api/academic-years').replace(/\/+$/, ''),
+        };
 
-// GET ALL (optional search query)
-function getAcademicYears(search = "") {
-    const trimmed = String(search || "").trim();
+        async function request(url, config = {}) {
+            const method = (config.method || 'GET').toUpperCase();
+            const headers = {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(config.headers || {}),
+            };
 
-    return $.ajax({
-        url: ACADEMIC_YEAR_API_URL,
-        method: "GET",
-        data: trimmed !== "" ? { search: trimmed } : {},
-        dataType: "json",
-        headers: getAcademicYearHeaders()
-    });
-}
+            if (config.body && !(config.body instanceof FormData)) {
+                headers['Content-Type'] = 'application/json';
+            }
 
-// GET BY ID
-function getAcademicYear(id) {
-    return $.ajax({
-        url: `${ACADEMIC_YEAR_API_URL}/${encodeURIComponent(id)}`,
-        method: "GET",
-        dataType: "json",
-        headers: getAcademicYearHeaders()
-    });
-}
+            if (method !== 'GET' && method !== 'HEAD' && csrfToken) {
+                headers['X-CSRF-TOKEN'] = csrfToken;
+            }
 
-// CREATE
-function storeAcademicYear(data) {
-    return $.ajax({
-        url: ACADEMIC_YEAR_API_URL,
-        method: "POST",
-        data: data,
-        dataType: "json",
-        headers: getAcademicYearHeaders()
-    });
-}
+            const res = await fetch(url, {
+                credentials: 'same-origin',
+                ...config,
+                method,
+                headers,
+            });
 
-// UPDATE
-function updateAcademicYear(id, data) {
-    let payload;
+            let payload = {};
+            try {
+                payload = await res.json();
+            } catch (_) {
+                payload = {};
+            }
 
-    if (typeof data === "string") {
-        const cleaned = data.replace(/^\?/, "");
-        payload = /(?:^|&)_method=/.test(cleaned)
-            ? cleaned
-            : (cleaned ? `${cleaned}&_method=PUT` : "_method=PUT");
-    } else {
-        payload = { ...(data || {}), _method: "PUT" };
+            if (!res.ok) {
+                const fallbackMessage =
+                    res.status === 419
+                        ? 'Session expired. Please refresh the page and try again.'
+                        : res.statusText || 'Request failed';
+
+                const error = new Error(payload.message || fallbackMessage);
+                error.status = res.status;
+                error.errors = payload.errors || null;
+                error.payload = payload;
+                throw error;
+            }
+
+            return payload;
+        }
+
+        return {
+            list(search = '') {
+                const url = new URL(routes.index, window.location.origin);
+                const trimmed = String(search ?? '').trim();
+                if (trimmed) {
+                    url.searchParams.set('search', trimmed);
+                }
+                return request(url.toString(), { method: 'GET' });
+            },
+
+            show(id) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, { method: 'GET' });
+            },
+
+            create(data) {
+                return request(routes.base, {
+                    method: 'POST',
+                    body: JSON.stringify(data),
+                });
+            },
+
+            update(id, data) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data),
+                });
+            },
+
+            destroy(id) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                });
+            },
+        };
     }
 
-    return $.ajax({
-        url: `${ACADEMIC_YEAR_API_URL}/${encodeURIComponent(id)}`,
-        method: "POST",
-        data: payload,
-        dataType: "json",
-        headers: getAcademicYearHeaders()
-    });
-}
-
-// DELETE
-function deleteAcademicYear(id) {
-    return $.ajax({
-        url: `${ACADEMIC_YEAR_API_URL}/${encodeURIComponent(id)}`,
-        method: "DELETE",
-        dataType: "json",
-        headers: getAcademicYearHeaders()
-    });
-}
+    window.createAcademicYearApi = createAcademicYearApi;
+})(window);

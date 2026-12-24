@@ -1,122 +1,96 @@
-const STUDENT_TYPE_API_URL = "/api/student-types";
+(function (window) {
+    function createStudentTypeApi(options = {}) {
+        const csrfToken =
+            options.csrfToken ||
+            document.querySelector('meta[name="csrf-token"]')?.content ||
+            '';
 
-function getStudentTypeHeaders(isJson = false) {
-    const headers = {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content") || "",
-        "Accept": "application/json",
-        "X-Requested-With": "XMLHttpRequest"
-    };
+        const routes = {
+            index: (options.indexUrl || '/api/student-types').replace(/\/+$/, ''),
+            base: (options.baseUrl || '/api/student-types').replace(/\/+$/, ''),
+        };
 
-    if (isJson) {
-        headers["Content-Type"] = "application/json";
-    }
+        async function request(url, config = {}) {
+            const method = (config.method || 'GET').toUpperCase();
+            const headers = {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(config.headers || {}),
+            };
 
-    return headers;
-}
+            if (config.body && !(config.body instanceof FormData)) {
+                headers['Content-Type'] = 'application/json';
+            }
 
-// GET ALL (optional search query)
-function getStudentTypes(search = "") {
-    const trimmed = String(search || "").trim();
+            if (method !== 'GET' && method !== 'HEAD' && csrfToken) {
+                headers['X-CSRF-TOKEN'] = csrfToken;
+            }
 
-    return $.ajax({
-        url: STUDENT_TYPE_API_URL,
-        method: "GET",
-        data: trimmed !== "" ? { search: trimmed } : {},
-        dataType: "json",
-        headers: {
-            "Accept": "application/json",
-            "X-Requested-With": "XMLHttpRequest"
-        }
-    });
-}
+            const res = await fetch(url, {
+                credentials: 'same-origin',
+                ...config,
+                method,
+                headers,
+            });
 
-// GET BY ID
-function getStudentType(id) {
-    return $.ajax({
-        url: `${STUDENT_TYPE_API_URL}/${encodeURIComponent(id)}`,
-        method: "GET",
-        dataType: "json",
-        headers: {
-            "Accept": "application/json",
-            "X-Requested-With": "XMLHttpRequest"
-        }
-    });
-}
+            let payload = {};
+            try {
+                payload = await res.json();
+            } catch (_) {
+                payload = {};
+            }
 
-// CREATE
-function storeStudentType(data) {
-    const isFormData = data instanceof FormData;
+            if (!res.ok) {
+                const fallbackMessage =
+                    res.status === 419
+                        ? 'Session expired. Please refresh the page and try again.'
+                        : res.statusText || 'Request failed';
 
-    return $.ajax({
-        url: STUDENT_TYPE_API_URL,
-        method: "POST",
-        data: data,
-        dataType: "json",
-        processData: !isFormData,
-        contentType: isFormData ? false : "application/x-www-form-urlencoded; charset=UTF-8",
-        headers: getStudentTypeHeaders(false)
-    });
-}
+                const error = new Error(payload.message || fallbackMessage);
+                error.status = res.status;
+                error.errors = payload.errors || null;
+                error.payload = payload;
+                throw error;
+            }
 
-// UPDATE (supports FormData, URLSearchParams, serialized strings, and plain objects)
-function updateStudentType(id, data) {
-    const url = `${STUDENT_TYPE_API_URL}/${encodeURIComponent(id)}`;
-
-    if (data instanceof FormData) {
-        if (!data.has("_method")) {
-            data.append("_method", "PUT");
+            return payload;
         }
 
-        return $.ajax({
-            url: url,
-            method: "POST",
-            data: data,
-            dataType: "json",
-            processData: false,
-            contentType: false,
-            headers: getStudentTypeHeaders(false)
-        });
+        return {
+            list(search = '') {
+                const url = new URL(routes.index, window.location.origin);
+                const trimmed = String(search ?? '').trim();
+                if (trimmed) {
+                    url.searchParams.set('search', trimmed);
+                }
+                return request(url.toString(), { method: 'GET' });
+            },
+
+            show(id) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, { method: 'GET' });
+            },
+
+            create(data) {
+                return request(routes.base, {
+                    method: 'POST',
+                    body: JSON.stringify(data),
+                });
+            },
+
+            update(id, data) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data),
+                });
+            },
+
+            destroy(id) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                });
+            },
+        };
     }
 
-    if (data instanceof URLSearchParams) {
-        if (!data.has("_method")) {
-            data.set("_method", "PUT");
-        }
-
-        return $.ajax({
-            url: url,
-            method: "POST",
-            data: data.toString(),
-            dataType: "json",
-            headers: getStudentTypeHeaders(false)
-        });
-    }
-
-    let payload;
-    if (typeof data === "string") {
-        const cleaned = data.replace(/^\?/, "");
-        payload = /(?:^|&)_method=/.test(cleaned)
-            ? cleaned
-            : (cleaned ? `${cleaned}&_method=PUT` : "_method=PUT");
-    } else {
-        payload = { ...(data || {}), _method: "PUT" };
-    }
-
-    return $.ajax({
-        url: url,
-        method: "POST",
-        data: payload,
-        dataType: "json",
-        headers: getStudentTypeHeaders(false)
-    });
-}
-
-// DELETE
-function deleteStudentType(id) {
-    return $.ajax({
-        url: `${STUDENT_TYPE_API_URL}/${encodeURIComponent(id)}`,
-        method: "DELETE",
-        dataType: "json",
-        headers: getStudentTypeHeaders(false)
-    });
-}
+    window.createStudentTypeApi = createStudentTypeApi;
+})(window);

@@ -8,9 +8,6 @@ use Illuminate\Validation\Rule;
 
 class StudentTypeController extends Controller
 {
-    // =====================
-    // INDEX
-    // =====================
     public function index()
     {
         $studentTypes = StudentType::orderBy('student_type_id', 'desc')->get();
@@ -18,53 +15,31 @@ class StudentTypeController extends Controller
         return view('student_types.index', compact('studentTypes'));
     }
 
-    // =====================
-    // API INDEX
-    // =====================
     public function apiIndex(Request $request)
     {
         $query = StudentType::query()->orderBy('student_type_id', 'desc');
 
-        if ($search = trim((string) $request->query('search', ''))) {
-            $query->where('name', 'like', "%{$search}%");
+        if (($search = trim((string) $request->query('search', ''))) !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+
+                if (ctype_digit($search)) {
+                    $q->orWhere('student_type_id', (int) $search);
+                }
+            });
         }
 
-        return response()->json([
-            'data' => $query->get(),
-        ]);
+        return response()->json(['data' => $query->get()]);
     }
 
-    // =====================
-    // SHOW
-    // =====================
     public function show($id)
     {
-        $studentType = StudentType::findOrFail($id);
-
-        return response()->json([
-            'data' => $studentType,
-        ]);
+        return response()->json(['data' => StudentType::findOrFail($id)]);
     }
 
-    // =====================
-    // STORE
-    // =====================
     public function store(Request $request)
     {
-        $request->merge([
-            'name' => trim((string) $request->input('name', '')),
-        ]);
-
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('student_types', 'name'),
-            ],
-        ]);
-
-        $studentType = StudentType::create($validated);
+        $studentType = StudentType::create($this->validateData($request));
 
         return response()->json([
             'message' => 'Student Type created successfully',
@@ -72,28 +47,10 @@ class StudentTypeController extends Controller
         ], 201);
     }
 
-    // =====================
-    // UPDATE
-    // =====================
     public function update(Request $request, $id)
     {
         $studentType = StudentType::findOrFail($id);
-
-        $request->merge([
-            'name' => trim((string) $request->input('name', '')),
-        ]);
-
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('student_types', 'name')
-                    ->ignore($studentType->student_type_id, 'student_type_id'),
-            ],
-        ]);
-
-        $studentType->update($validated);
+        $studentType->update($this->validateData($request, $studentType));
 
         return response()->json([
             'message' => 'Student Type updated successfully',
@@ -101,23 +58,36 @@ class StudentTypeController extends Controller
         ]);
     }
 
-    // =====================
-    // DESTROY
-    // =====================
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $studentType = StudentType::findOrFail($id);
 
         if ($studentType->students()->exists()) {
-            return response()->json([
-                'message' => 'Cannot delete this Student Type because it is being used by students.',
-            ], 409);
+            $message = 'Cannot delete this Student Type because it is being used by students.';
+
+            return response()->json(['message' => $message], 409);
         }
 
         $studentType->delete();
 
         return response()->json([
             'message' => 'Student Type deleted successfully',
+        ]);
+    }
+
+    private function validateData(Request $request, ?StudentType $studentType = null): array
+    {
+        $request->merge([
+            'name' => trim((string) $request->input('name', '')),
+        ]);
+
+        $unique = Rule::unique('student_types', 'name');
+        if ($studentType) {
+            $unique->ignore($studentType->student_type_id, 'student_type_id');
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:100', $unique],
         ]);
     }
 }

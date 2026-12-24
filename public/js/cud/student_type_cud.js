@@ -1,250 +1,208 @@
-$(document).ready(function () {
-    const indexUrl = window.STUDENT_TYPE_INDEX_URL || "/student-types";
+(function (window, document) {
+    function initStudentTypeCrud(config = {}) {
+        if (window.__studentTypeCrudInitialized) return;
+        window.__studentTypeCrudInitialized = true;
 
-    loadStudentTypes();
+        const api = window.createStudentTypeApi({
+            indexUrl: config.indexUrl,
+            baseUrl: config.baseUrl,
+            csrfToken: config.csrfToken,
+        });
 
-    // =====================
-    // LOAD STUDENT TYPES
-    // =====================
-    function loadStudentTypes() {
-        getStudentTypes()
-            .done(function (response) {
-                const rowsData = Array.isArray(response)
-                    ? response
-                    : (Array.isArray(response?.data) ? response.data : []);
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const alertBox = document.getElementById('alertBox');
+        const modal = document.getElementById('formModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const form = document.getElementById('studentTypeForm');
+        const idInput = document.getElementById('studentTypeId');
+        const saveBtn = document.getElementById('saveBtn');
 
-                let rows = "";
+        function showAlert(message, type = 'success') {
+            if (!alertBox) return;
+            alertBox.textContent = message;
+            alertBox.className =
+                'st-alert ' + (type === 'success' ? 'st-alert-success' : 'st-alert-error');
+        }
 
-                if (rowsData.length === 0) {
-                    rows = `
-                        <tr class="empty-row">
-                            <td colspan="3" class="text-center text-muted">
-                                No student types found
-                            </td>
-                        </tr>
-                    `;
-                } else {
-                    rowsData.forEach(function (item, index) {
-                        const safeName = escapeCategoryText(item.name);
-                        const id = escapeCategoryText(item.student_type_id);
+        function clearErrors() {
+            const el = document.getElementById('err_name');
+            if (el) {
+                el.textContent = '';
+                el.classList.add('st-hidden');
+            }
+        }
 
-                        rows += `
-                            <tr>
-                                <td>${index + 1}</td>
-                                <td>${safeName}</td>
-                                <td>
-                                    <button type="button"
-                                            class="btn btn-sm btn-warning btn-edit-student-type"
-                                            data-id="${id}">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </button>
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value ?? '';
+            return div.innerHTML;
+        }
 
-                                    <button type="button"
-                                            class="btn btn-sm btn-danger btn-delete-student-type"
-                                            data-id="${id}"
-                                            data-name="${safeName}">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        `;
-                    });
-                }
+        function renderRows(rows = []) {
+            if (!tableBody) return;
 
-                $("#studentTypeTable").html(rows);
-                applyStudentTypeSearch();
-            })
-            .fail(function () {
-                $("#studentTypeTable").html(`
-                    <tr class="empty-row">
-                        <td colspan="3" class="text-center text-danger">
-                            Failed to load student types
-                        </td>
-                    </tr>
-                `);
-            });
-    }
-
-    function applyStudentTypeSearch() {
-        const value = ($("#searchStudentType").val() || "").toLowerCase();
-
-        $("#studentTypeTable tr").each(function () {
-            if ($(this).hasClass("empty-row")) {
+            if (!rows.length) {
+                tableBody.innerHTML =
+                    '<tr><td colspan="3" class="st-empty">No student types found.</td></tr>';
                 return;
             }
-            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-        });
-    }
 
-    // =====================
-    // RESET FORM
-    // =====================
-    window.resetStudentTypeForm = function () {
-        const form = $("#studentTypeForm")[0];
-        if (form) {
-            form.reset();
+            tableBody.innerHTML = rows
+                .map(
+                    (row, index) => `
+                    <tr data-id="${row.student_type_id}">
+                        <td class="st-muted">${index + 1}</td>
+                        <td class="st-strong">${escapeHtml(row.name)}</td>
+                        <td class="st-text-right st-actions">
+                            <button type="button" data-action="edit" data-id="${row.student_type_id}" class="st-action-edit" title="Edit" aria-label="Edit">✎</button>
+                            <button type="button" data-action="delete" data-id="${row.student_type_id}" class="st-action-delete" title="Delete" aria-label="Delete">🗑</button>
+                        </td>
+                    </tr>
+                `
+                )
+                .join('');
         }
-        $("#student_type_id").val("");
-        $("#studentTypeModalTitle").text("Add Student Type");
-        $("#studentTypeErrors").addClass("d-none").text("");
-    };
 
-    // =====================
-    // CREATE / UPDATE
-    // =====================
-    $("#studentTypeForm").on("submit", function (e) {
-        e.preventDefault();
+        function openModal(mode, record = null) {
+            clearErrors();
+            form?.reset();
 
-        const id = $("#student_type_id").val();
-        const data = $(this).serialize();
-        const button = $("#btnSaveStudentType");
+            const isEdit = mode === 'edit' && record;
 
-        button.prop("disabled", true);
-        button.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+            if (saveBtn) {
+                saveBtn.textContent = isEdit ? 'Update' : 'Save';
+            }
 
-        $("#studentTypeErrors").addClass("d-none").text("");
+            if (isEdit) {
+                if (modalTitle) modalTitle.textContent = 'Edit Student Type';
+                if (idInput) idInput.value = record.student_type_id;
+                const nameEl = document.getElementById('typeName');
+                if (nameEl) nameEl.value = record.name ?? '';
+            } else {
+                if (modalTitle) modalTitle.textContent = 'Add Student Type';
+                if (idInput) idInput.value = '';
+            }
 
-        const request = id
-            ? updateStudentType(id, data)
-            : storeStudentType(data);
+            modal?.classList.remove('st-hidden');
+            modal?.setAttribute('aria-hidden', 'false');
+            document.getElementById('typeName')?.focus();
+        }
 
-        request
-            .done(function (response) {
-                const modalEl = document.getElementById("studentTypeModal");
-                if (modalEl) {
-                    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        function closeModal() {
+            modal?.classList.add('st-hidden');
+            modal?.setAttribute('aria-hidden', 'true');
+        }
+
+        async function refreshList(search = '') {
+            try {
+                const payload = await api.list(search);
+                renderRows(payload.data ?? []);
+            } catch (err) {
+                showAlert(err.message || 'Failed to load student types.', 'error');
+            }
+        }
+
+        let searchTimer;
+        searchInput?.addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => refreshList(e.target.value), 250);
+        });
+
+        clearSearchBtn?.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            refreshList('');
+        });
+
+        document.getElementById('openCreateBtn')?.addEventListener('click', () => openModal('create'));
+        document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn')?.addEventListener('click', closeModal);
+
+        modal?.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        tableBody?.addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+
+            if (action === 'edit') {
+                try {
+                    const payload = await api.show(id);
+                    openModal('edit', payload.data);
+                } catch (err) {
+                    showAlert(err.message || 'Could not fetch student type details.', 'error');
                 }
+            }
 
-                Swal.fire({
-                    toast: true,
-                    position: "top-end",
-                    icon: "success",
-                    title: response.message || "Saved successfully",
-                    timer: 1000,
-                    showConfirmButton: false
-                });
+            if (action === 'delete') {
+                if (!confirm('Delete this student type?')) return;
 
-                setTimeout(function () {
-                    window.location.assign(indexUrl);
-                }, 1000);
-            })
-            .fail(function (xhr) {
-                showStudentTypeErrors(xhr);
-            })
-            .always(function () {
-                button.prop("disabled", false);
-                button.html('<i class="bi bi-save"></i> Save');
-            });
-    });
-
-    // =====================
-    // SEARCH
-    // =====================
-    $("#searchStudentType").on("keyup", function () {
-        applyStudentTypeSearch();
-    });
-
-    // =====================
-    // EDIT (DELEGATED)
-    // =====================
-    $("#studentTypeTable").on("click", ".btn-edit-student-type", function () {
-        const id = $(this).data("id");
-        window.editStudentType(id);
-    });
-
-    window.editStudentType = function (id) {
-        getStudentType(id)
-            .done(function (response) {
-                const item = response?.data ?? response;
-
-                resetStudentTypeForm();
-
-                $("#student_type_id").val(item.student_type_id ?? "");
-                $("#student_type_name").val(item.name ?? "");
-
-                $("#studentTypeModalTitle").text("Edit Student Type");
-
-                const modalEl = document.getElementById("studentTypeModal");
-                if (modalEl) {
-                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                try {
+                    const payload = await api.destroy(id);
+                    showAlert(payload.message || 'Student Type deleted successfully');
+                    refreshList(searchInput?.value || '');
+                } catch (err) {
+                    showAlert(err.message || 'Failed to delete student type.', 'error');
                 }
-            })
-            .fail(function (xhr) {
-                Swal.fire({
-                    title: "Error",
-                    text: xhr.responseJSON?.message || "Failed to load student type.",
-                    icon: "error"
-                });
-            });
-    };
-
-    // =====================
-    // DELETE (DELEGATED)
-    // =====================
-    $("#studentTypeTable").on("click", ".btn-delete-student-type", function () {
-        const id = $(this).data("id");
-        const name = $(this).attr("data-name") || "";
-        window.removeStudentType(id, name);
-    });
-
-    window.removeStudentType = function (id, name) {
-        Swal.fire({
-            title: "Are you sure?",
-            text: "Delete student type: " + name + "?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#d33",
-            cancelButtonColor: "#6c757d",
-            confirmButtonText: "Yes, Delete",
-            cancelButtonText: "Cancel"
-        }).then((result) => {
-            if (result.isConfirmed) {
-                deleteStudentType(id)
-                    .done(function (response) {
-                        Swal.fire({
-                            toast: true,
-                            position: "top-end",
-                            icon: "success",
-                            title: response.message || "Deleted successfully",
-                            timer: 1500,
-                            showConfirmButton: false
-                        });
-
-                        loadStudentTypes();
-                    })
-                    .fail(function (xhr) {
-                        Swal.fire({
-                            title: "Error",
-                            text: xhr.responseJSON?.message || "Delete failed",
-                            icon: "error"
-                        });
-                    });
             }
         });
-    };
 
-    // =====================
-    // SHOW ERRORS
-    // =====================
-    function showStudentTypeErrors(xhr) {
-        let message = "Something went wrong.";
+        form?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
 
-        if (xhr.status === 422 && xhr.responseJSON?.errors) {
-            message = Object.values(xhr.responseJSON.errors)
-                .flat()
-                .join("\n");
-        } else if (xhr.responseJSON?.message) {
-            message = xhr.responseJSON.message;
-        }
+            const id = idInput?.value || '';
+            const isEdit = Boolean(id);
 
-        $("#studentTypeErrors")
-            .css("white-space", "pre-line")
-            .removeClass("d-none")
-            .text(message);
+            const body = {
+                name: document.getElementById('typeName')?.value ?? '',
+            };
+
+            if (saveBtn) saveBtn.disabled = true;
+            try {
+                const payload = isEdit ? await api.update(id, body) : await api.create(body);
+                closeModal();
+                showAlert(payload.message || 'Saved successfully.');
+                refreshList(searchInput?.value || '');
+            } catch (err) {
+                if (err.status === 422 && err.errors) {
+                    Object.entries(err.errors).forEach(([field, messages]) => {
+                        const el = document.getElementById(`err_${field}`);
+                        if (el) {
+                            el.textContent = messages[0];
+                            el.classList.remove('st-hidden');
+                        }
+                    });
+                    return;
+                }
+                showAlert(err.message || 'Failed to save student type.', 'error');
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
+            }
+        });
     }
 
-    // Escape text before inserting into HTML
-    function escapeCategoryText(value) {
-        return $("<div>").text(value ?? "").html();
+    function bootStudentTypeCrud() {
+        const configEl = document.getElementById('studentTypeConfig');
+        if (!configEl) return;
+
+        initStudentTypeCrud({
+            indexUrl: configEl.dataset.indexUrl,
+            baseUrl: configEl.dataset.baseUrl,
+            csrfToken: document.querySelector('meta[name="csrf-token"]')?.content || '',
+        });
     }
-});
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootStudentTypeCrud);
+    } else {
+        bootStudentTypeCrud();
+    }
+
+    window.initStudentTypeCrud = initStudentTypeCrud;
+})(window, document);

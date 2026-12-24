@@ -1,81 +1,96 @@
-const STUDENT_STAY_API_URL = "/api/student-stays";
+(function (window) {
+    function createStudentStayApi(options = {}) {
+        const csrfToken =
+            options.csrfToken ||
+            document.querySelector('meta[name="csrf-token"]')?.content ||
+            '';
 
-function getStudentStayHeaders() {
-    return {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content") || "",
-        "Accept": "application/json",
-        "X-Requested-With": "XMLHttpRequest"
-    };
-}
+        const routes = {
+            index: (options.indexUrl || '/api/student-stays').replace(/\/+$/, ''),
+            base: (options.baseUrl || '/api/student-stays').replace(/\/+$/, ''),
+        };
 
-// GET ALL (optional search query)
-function getStudentStays(search = "") {
-    const trimmed = String(search || "").trim();
+        async function request(url, config = {}) {
+            const method = (config.method || 'GET').toUpperCase();
+            const headers = {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(config.headers || {}),
+            };
 
-    return $.ajax({
-        url: STUDENT_STAY_API_URL,
-        method: "GET",
-        data: trimmed !== "" ? { search: trimmed } : {},
-        dataType: "json",
-        headers: {
-            "Accept": "application/json",
-            "X-Requested-With": "XMLHttpRequest"
+            if (config.body && !(config.body instanceof FormData)) {
+                headers['Content-Type'] = 'application/json';
+            }
+
+            if (method !== 'GET' && method !== 'HEAD' && csrfToken) {
+                headers['X-CSRF-TOKEN'] = csrfToken;
+            }
+
+            const res = await fetch(url, {
+                credentials: 'same-origin',
+                ...config,
+                method,
+                headers,
+            });
+
+            let payload = {};
+            try {
+                payload = await res.json();
+            } catch (_) {
+                payload = {};
+            }
+
+            if (!res.ok) {
+                const fallbackMessage =
+                    res.status === 419
+                        ? 'Session expired. Please refresh the page and try again.'
+                        : res.statusText || 'Request failed';
+
+                const error = new Error(payload.message || fallbackMessage);
+                error.status = res.status;
+                error.errors = payload.errors || null;
+                error.payload = payload;
+                throw error;
+            }
+
+            return payload;
         }
-    });
-}
 
-// GET BY ID
-function getStudentStay(id) {
-    return $.ajax({
-        url: `${STUDENT_STAY_API_URL}/${encodeURIComponent(id)}`,
-        method: "GET",
-        dataType: "json",
-        headers: {
-            "Accept": "application/json",
-            "X-Requested-With": "XMLHttpRequest"
-        }
-    });
-}
+        return {
+            list(search = '') {
+                const url = new URL(routes.index, window.location.origin);
+                const trimmed = String(search ?? '').trim();
+                if (trimmed) {
+                    url.searchParams.set('search', trimmed);
+                }
+                return request(url.toString(), { method: 'GET' });
+            },
 
-// CREATE
-function storeStudentStay(data) {
-    return $.ajax({
-        url: STUDENT_STAY_API_URL,
-        method: "POST",
-        data: data,
-        dataType: "json",
-        headers: getStudentStayHeaders()
-    });
-}
+            show(id) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, { method: 'GET' });
+            },
 
-// UPDATE
-function updateStudentStay(id, data) {
-    let payload;
+            create(data) {
+                return request(routes.base, {
+                    method: 'POST',
+                    body: JSON.stringify(data),
+                });
+            },
 
-    if (typeof data === "string") {
-        const cleaned = data.replace(/^\?/, "");
-        payload = /(?:^|&)_method=/.test(cleaned)
-            ? cleaned
-            : (cleaned ? `${cleaned}&_method=PUT` : "_method=PUT");
-    } else {
-        payload = { ...(data || {}), _method: "PUT" };
+            update(id, data) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data),
+                });
+            },
+
+            destroy(id) {
+                return request(`${routes.base}/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                });
+            },
+        };
     }
 
-    return $.ajax({
-        url: `${STUDENT_STAY_API_URL}/${encodeURIComponent(id)}`,
-        method: "POST",
-        data: payload,
-        dataType: "json",
-        headers: getStudentStayHeaders()
-    });
-}
-
-// DELETE
-function deleteStudentStay(id) {
-    return $.ajax({
-        url: `${STUDENT_STAY_API_URL}/${encodeURIComponent(id)}`,
-        method: "DELETE",
-        dataType: "json",
-        headers: getStudentStayHeaders()
-    });
-}
+    window.createStudentStayApi = createStudentStayApi;
+})(window);
