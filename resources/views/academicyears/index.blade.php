@@ -10,10 +10,15 @@
 
 <div class="container-fluid academic-year-page py-4">
 
+    {{-- FLASH MESSAGE --}}
+    <div id="academicYearFlash" data-success="{{ session('success') }}" data-error="{{ session('error') }}">
+    </div>
+
     {{-- PAGE HEADER --}}
     <div class="academic-header">
 
         <div class="academic-header-info">
+
             <div class="academic-title-icon">
                 <i class="bi bi-calendar3"></i>
             </div>
@@ -27,15 +32,15 @@
                     គ្រប់គ្រង និងតាមដានព័ត៌មានឆ្នាំសិក្សារបស់សាលា
                 </p>
             </div>
+
         </div>
 
-        <button type="button" class="btn-add-academic" data-bs-toggle="modal" data-bs-target="#academicYearModal" onclick="resetAcademicYearForm()">
+        <a href="{{ route('academic-years.create') }}" class="btn-add-academic">
             <i class="bi bi-plus-lg"></i>
             <span>បន្ថែមឆ្នាំសិក្សា</span>
-        </button>
+        </a>
 
     </div>
-
 
     {{-- TABLE CARD --}}
     <div class="academic-card">
@@ -57,15 +62,12 @@
 
             {{-- SEARCH --}}
             <div class="academic-search">
-
                 <i class="bi bi-search"></i>
 
                 <input type="text" id="searchAcademicYear" placeholder="ស្វែងរកឆ្នាំសិក្សា..." autocomplete="off">
-
             </div>
 
         </div>
-
 
         {{-- TABLE --}}
         <div class="table-responsive academic-table-wrapper">
@@ -90,7 +92,73 @@
                     </tr>
                 </thead>
 
-                <tbody id="academicYearTable"></tbody>
+                <tbody id="academicYearTable">
+
+                    @forelse($academicYears as $index => $year)
+
+                    <tr>
+
+                        <td class="text-center">
+                            {{ $index + 1 }}
+                        </td>
+
+                        <td>
+                            <strong>{{ $year->year_name }}</strong>
+                        </td>
+
+                        <td>
+                            {{ $year->start_date->format('Y-m-d') }}
+                        </td>
+
+                        <td>
+                            {{ $year->end_date->format('Y-m-d') }}
+                        </td>
+
+                        <td class="text-center">
+
+                            {{-- EDIT --}}
+                            <a href="{{ route('academic-years.edit', $year->academic_year_id) }}" class="btn btn-warning" title="កែប្រែ">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            {{-- DELETE --}}
+                            @if($year->student_classes_count > 0)
+
+                            <span class="academic-delete-wrapper" title="មាន StudentClass ភ្ជាប់">
+                                <button type="button" class="btn btn-danger academic-delete-disabled" disabled>
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </span>
+
+                            @else
+
+                            <form action="{{ route('academic-years.destroy', $year->academic_year_id) }}" method="POST" class="d-inline academic-delete-form" data-turbo="false">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit" class="btn btn-danger academic-delete-active" title="លុបឆ្នាំសិក្សា">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </form>
+
+                            @endif
+
+                        </td>
+
+                    </tr>
+
+                    @empty
+
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            មិនទាន់មានទិន្នន័យឆ្នាំសិក្សាទេ។
+                        </td>
+                    </tr>
+
+                    @endforelse
+
+                </tbody>
 
             </table>
 
@@ -100,121 +168,7 @@
 
 </div>
 
-
-{{-- ACADEMIC YEAR MODAL --}}
-<div class="modal fade academic-modal" id="academicYearModal" tabindex="-1" aria-labelledby="academicYearModalTitle" aria-hidden="true">
-
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-
-        <div class="modal-content">
-
-            <form id="academicYearForm">
-
-                @csrf
-
-                {{-- MODAL HEADER --}}
-                <div class="modal-header">
-
-                    <div class="academic-modal-heading">
-
-                        <div class="academic-modal-icon">
-                            <i class="bi bi-calendar-plus"></i>
-                        </div>
-
-                        <div>
-                            <h5 class="modal-title" id="academicYearModalTitle">
-                                បន្ថែមឆ្នាំសិក្សា
-                            </h5>
-
-                            <p class="modal-subtitle mb-0">
-                                បញ្ចូលព័ត៌មានឆ្នាំសិក្សារបស់សាលា
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-
-                </div>
-
-
-                {{-- MODAL BODY --}}
-                <div class="modal-body">
-
-                    <input type="hidden" name="academic_year_id" id="academic_year_id">
-
-                    {{-- YEAR NAME --}}
-                    <div class="mb-4">
-
-                        <label for="year_name" class="form-label">
-                            ឆ្នាំសិក្សា
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <input type="text" name="year_name" id="year_name" class="form-control academic-input" placeholder="ឧ. 2026-2027" maxlength="20" required>
-
-                    </div>
-
-
-                    {{-- START DATE / END DATE --}}
-                    <div class="row">
-
-                        <div class="col-md-6 mb-4">
-
-                            <label for="start_date" class="form-label">
-                                ថ្ងៃចាប់ផ្ដើម
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text" name="start_date" id="start_date" class="form-control academic-input datetimepicker" placeholder="YYYY-MM-DD" autocomplete="off" required>
-
-                        </div>
-
-                        <div class="col-md-6 mb-4">
-
-                            <label for="end_date" class="form-label">
-                                ថ្ងៃបញ្ចប់
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text" name="end_date" id="end_date" class="form-control academic-input datetimepicker" placeholder="YYYY-MM-DD" autocomplete="off" required>
-
-                        </div>
-
-                    </div>
-
-
-                    {{-- VALIDATION ERRORS --}}
-                    <div id="academicYearErrors" class="alert alert-danger d-none" role="alert"></div>
-
-                </div>
-
-
-                {{-- MODAL FOOTER --}}
-                <div class="modal-footer">
-
-                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
-                        <i class="bi bi-x-lg"></i>
-                        បោះបង់
-                    </button>
-
-                    <button type="submit" class="btn-modal-save" id="btnSaveAcademicYear">
-                        <i class="bi bi-save"></i>
-                        រក្សាទុក
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-</div>
-
 @endsection
-
 
 @push('scripts')
 <script src="{{ asset('js/api/academic_year_api.js') }}"></script>

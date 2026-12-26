@@ -32,12 +32,11 @@ class StudentClassController extends Controller
     // ==========================================
     // GET ACTIVE ACADEMIC YEAR
     // ==========================================
-    private function getActiveAcademicYear()
-    {
-        return AcademicYear::where('status', 1)
-            ->orderByDesc('academic_year_id')
-            ->first();
-    }
+   private function getActiveAcademicYear()
+{
+    return AcademicYear::orderByDesc('academic_year_id')
+        ->first();
+}
 
     // ==========================================
     // GET SCHOOL CLASSES BY CLASS TYPE
