@@ -15,7 +15,7 @@ class StudentStayController extends Controller
     {
         $studentStays = StudentStay::all();
 
-        return view('categorys.index', compact('studentStays'));
+        return view('student_stays.index', compact('studentStays'));
     }
 
     // =====================

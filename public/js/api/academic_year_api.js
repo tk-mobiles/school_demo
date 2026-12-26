@@ -1,58 +1,99 @@
+"use strict";
+
+/*
+|--------------------------------------------------------------------------
+| ACADEMIC YEAR API URL
+|--------------------------------------------------------------------------
+*/
 
 const ACADEMIC_YEAR_API_URL = "/api/academic-years";
 
+/*
+|--------------------------------------------------------------------------
+| HEADERS
+|--------------------------------------------------------------------------
+*/
+
 function getAcademicYearHeaders() {
     return {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
+        Accept: "application/json",
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
     };
 }
 
-// GET ALL
+/*
+|--------------------------------------------------------------------------
+| GET ALL
+|--------------------------------------------------------------------------
+*/
+
 function getAcademicYears() {
     return $.ajax({
         url: ACADEMIC_YEAR_API_URL,
         method: "GET",
-        dataType: "json"
+        dataType: "json",
+        headers: getAcademicYearHeaders(),
     });
 }
 
-// GET BY ID
+/*
+|--------------------------------------------------------------------------
+| GET BY ID
+|--------------------------------------------------------------------------
+*/
+
 function getAcademicYear(id) {
     return $.ajax({
         url: ACADEMIC_YEAR_API_URL + "/" + id,
         method: "GET",
-        dataType: "json"
+        dataType: "json",
+        headers: getAcademicYearHeaders(),
     });
 }
 
-// CREATE
+/*
+|--------------------------------------------------------------------------
+| CREATE
+|--------------------------------------------------------------------------
+*/
+
 function storeAcademicYear(data) {
     return $.ajax({
         url: ACADEMIC_YEAR_API_URL,
         method: "POST",
         data: data,
         dataType: "json",
-        headers: getAcademicYearHeaders()
+        headers: getAcademicYearHeaders(),
     });
 }
 
-// UPDATE
+/*
+|--------------------------------------------------------------------------
+| UPDATE
+|--------------------------------------------------------------------------
+*/
+
 function updateAcademicYear(id, data) {
     return $.ajax({
         url: ACADEMIC_YEAR_API_URL + "/" + id,
         method: "POST",
         data: data + "&_method=PUT",
         dataType: "json",
-        headers: getAcademicYearHeaders()
+        headers: getAcademicYearHeaders(),
     });
 }
 
-// DELETE
+/*
+|--------------------------------------------------------------------------
+| DELETE
+|--------------------------------------------------------------------------
+*/
+
 function deleteAcademicYear(id) {
     return $.ajax({
         url: ACADEMIC_YEAR_API_URL + "/" + id,
         method: "DELETE",
         dataType: "json",
-        headers: getAcademicYearHeaders()
+        headers: getAcademicYearHeaders(),
     });
 }

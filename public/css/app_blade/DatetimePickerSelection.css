@@ -1,11 +1,20 @@
+/*
+|--------------------------------------------------------------------------
+| HIDE PREVIOUS AND NEXT MONTH ARROWS
+|--------------------------------------------------------------------------
+*/
 
-/* Hide previous and next month arrows */
 .flatpickr-prev-month,
 .flatpickr-next-month {
     display: none !important;
 }
 
-/* Hide year input spinner arrows */
+/*
+|--------------------------------------------------------------------------
+| HIDE YEAR INPUT SPINNER ARROWS
+|--------------------------------------------------------------------------
+*/
+
 .flatpickr-current-month input.cur-year::-webkit-inner-spin-button,
 .flatpickr-current-month input.cur-year::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -13,10 +22,17 @@
 }
 
 .flatpickr-current-month input.cur-year {
+    appearance: textfield;
+    -webkit-appearance: none;
     -moz-appearance: textfield;
 }
 
-/* Year dropdown */
+/*
+|--------------------------------------------------------------------------
+| YEAR DROPDOWN
+|--------------------------------------------------------------------------
+*/
+
 .flatpickr-year-select {
     display: inline-block;
     width: 85px;

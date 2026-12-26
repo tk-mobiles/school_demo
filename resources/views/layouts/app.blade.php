@@ -15,6 +15,12 @@
     {{-- BOOTSTRAP ICONS --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    {{-- FLATPICKR CSS --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    {{-- DATETIME PICKER CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/app_blade/DatetimePickerSelection.css') }}">
+
     {{-- TURBO DRIVE --}}
     <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/dist/turbo.es2017-umd.js"></script>
 
@@ -22,7 +28,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- CUSTOM CSS --}}
-    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app_blade/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 
     {{-- PAGE STYLES --}}
@@ -87,21 +93,21 @@
                     </li>
 
                     <li>
-                        <a href="{{ route('students.create') }}">
+                        <a href="{{ route('student-types.index') }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ប្រភេទសិស្ស</span>
                         </a>
                     </li>
 
                     <li>
-                        <a href="{{ route('students.create') }}">
+                        <a href="{{ route('student-stays.index') }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ការស្នាក់នៅ</span>
                         </a>
                     </li>
 
                     <li>
-                        <a href="{{ route('students.create') }}">
+                        <a href="{{ route('academic-years.index') }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ឆ្នាំសិក្សា</span>
                         </a>
@@ -196,7 +202,6 @@
             </li>
 
             {{-- TEACHER MANAGEMENT --}}
-            
             <li class="menu-parent">
 
                 <a href="#teacherSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('teachers.*') ? 'true' : 'false' }}">
@@ -306,14 +311,6 @@
                 </ul>
             </li>
 
-            {{-- CATEGORY --}}
-            <li>
-                <a href="{{ route('category.index') }}" class="{{ request()->routeIs('category.*') ? 'active' : '' }}">
-                    <i class="bi bi-grid-fill"></i>
-                    <span>ប្រភេទ</span>
-                </a>
-            </li>
-
             {{-- FINANCIAL MANAGEMENT --}}
             <li class="menu-parent">
 
@@ -321,7 +318,7 @@
 
                     <span>
                         <i class="bi bi-cash-coin"></i>
-                        <span>ហិរញ្ញវត្ថុ</span>
+                        <span>បង់ថ្លៃសិក្សា</span>
                     </span>
 
                     <i class="bi bi-chevron-down menu-arrow"></i>
@@ -422,9 +419,21 @@
     </main>
 
     {{-- JAVASCRIPT LIBRARIES --}}
+
+    {{-- JQUERY --}}
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    {{-- FLATPICKR --}}
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    {{-- SWEETALERT --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    {{-- BOOTSTRAP --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    {{-- DATETIME PICKER --}}
+    <script src="{{ asset('js/LayoutBladeControll/app_blade/DatetimePickerSelection.js') }}"></script>
 
     {{-- SIDEBAR SCRIPT --}}
     <script src="{{ asset('js/LayoutBladeControll/app_blade/sidebar.js') }}"></script>

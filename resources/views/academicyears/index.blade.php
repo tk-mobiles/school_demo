@@ -1,181 +1,211 @@
-
 @extends('layouts.app')
 
-@section('title', 'គ្រប់គ្រងកម្រិតថ្នាក់')
+@section('title', 'គ្រប់គ្រងឆ្នាំសិក្សា')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/academic_year/index.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="container-fluid academic-year-page py-4">
 
-    {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    {{-- PAGE HEADER --}}
+    <div class="academic-header">
 
-        <div>
-            <h3 class="fw-bold mb-1">
-                <i class="bi bi-layers-fill text-primary me-2"></i>
-                គ្រប់គ្រងកម្រិតថ្នាក់
-            </h3>
-            <p class="text-muted mb-0">
-                បញ្ជីកម្រិតថ្នាក់ និងលេខថ្នាក់
-            </p>
+        <div class="academic-header-info">
+            <div class="academic-title-icon">
+                <i class="bi bi-calendar3"></i>
+            </div>
+
+            <div>
+                <h3 class="academic-title">
+                    គ្រប់គ្រងឆ្នាំសិក្សា
+                </h3>
+
+                <p class="academic-subtitle">
+                    គ្រប់គ្រង និងតាមដានព័ត៌មានឆ្នាំសិក្សារបស់សាលា
+                </p>
+            </div>
         </div>
 
-        <a href="{{ route('classlevels.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>
-            បន្ថែមកម្រិតថ្នាក់
-        </a>
+        <button type="button" class="btn-add-academic" data-bs-toggle="modal" data-bs-target="#academicYearModal" onclick="resetAcademicYearForm()">
+            <i class="bi bi-plus-lg"></i>
+            <span>បន្ថែមឆ្នាំសិក្សា</span>
+        </button>
 
     </div>
 
 
-    {{-- SUMMARY --}}
-    <div class="row g-3 mb-4">
+    {{-- TABLE CARD --}}
+    <div class="academic-card">
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កម្រិតថ្នាក់សរុប</div>
-                        <h3 class="fw-bold mb-0">{{ $classLevels->total() }}</h3>
-                    </div>
-                    <i class="bi bi-layers fs-1 text-primary"></i>
+        <div class="academic-card-header">
+
+            <div class="academic-card-heading">
+
+                <div class="academic-heading-icon">
+                    <i class="bi bi-calendar-week"></i>
                 </div>
+
+                <div>
+                    <h5>បញ្ជីឆ្នាំសិក្សា</h5>
+                    <span>ព័ត៌មានឆ្នាំសិក្សាទាំងអស់ក្នុងប្រព័ន្ធ</span>
+                </div>
+
             </div>
+
+            {{-- SEARCH --}}
+            <div class="academic-search">
+
+                <i class="bi bi-search"></i>
+
+                <input type="text" id="searchAcademicYear" placeholder="ស្វែងរកឆ្នាំសិក្សា..." autocomplete="off">
+
+            </div>
+
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កំពុងដំណើរការ</div>
-                        <h3 class="fw-bold text-success mb-0">
-                            {{ $classLevels->where('status', true)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-check-circle fs-1 text-success"></i>
-                </div>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">បានបិទ</div>
-                        <h3 class="fw-bold text-danger mb-0">
-                            {{ $classLevels->where('status', false)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-x-circle fs-1 text-danger"></i>
-                </div>
-            </div>
+        {{-- TABLE --}}
+        <div class="table-responsive academic-table-wrapper">
+
+            <table class="table academic-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th class="text-center academic-col-number">
+                            ល.រ
+                        </th>
+
+                        <th>ឆ្នាំសិក្សា</th>
+
+                        <th>ថ្ងៃចាប់ផ្ដើម</th>
+
+                        <th>ថ្ងៃបញ្ចប់</th>
+
+                        <th class="text-center academic-col-actions">
+                            សកម្មភាព
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody id="academicYearTable"></tbody>
+
+            </table>
+
         </div>
 
     </div>
 
+</div>
 
-    {{-- TABLE --}}
-    <div class="card border-0 shadow-sm">
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">បញ្ជីកម្រិតថ្នាក់</h5>
-        </div>
+{{-- ACADEMIC YEAR MODAL --}}
+<div class="modal fade academic-modal" id="academicYearModal" tabindex="-1" aria-labelledby="academicYearModalTitle" aria-hidden="true">
 
-        <div class="card-body">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
 
-            <div class="table-responsive">
+        <div class="modal-content">
 
-                <table class="table table-hover table-bordered align-middle mb-0">
+            <form id="academicYearForm">
 
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-center" width="60">ល.រ</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (ខ្មែរ)</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (អារ៉ាប់)</th>
-                            <th class="text-center">Grade Start</th>
-                            <th class="text-center">Grade End</th>
-                            <th class="text-center">ចំនួនថ្នាក់</th>
-                            <th class="text-center">ស្ថានភាព</th>
-                            <th class="text-center" width="130">សកម្មភាព</th>
-                        </tr>
-                    </thead>
+                @csrf
 
-                    <tbody>
+                {{-- MODAL HEADER --}}
+                <div class="modal-header">
 
-                        @forelse($classLevels as $index => $level)
+                    <div class="academic-modal-heading">
 
-                        <tr>
+                        <div class="academic-modal-icon">
+                            <i class="bi bi-calendar-plus"></i>
+                        </div>
 
-                            <td class="text-center">
-                                {{ $classLevels->firstItem() + $index }}
-                            </td>
+                        <div>
+                            <h5 class="modal-title" id="academicYearModalTitle">
+                                បន្ថែមឆ្នាំសិក្សា
+                            </h5>
 
-                            <td class="fw-semibold">
-                                {{ $level->level_name_kh }}
-                            </td>
+                            <p class="modal-subtitle mb-0">
+                                បញ្ចូលព័ត៌មានឆ្នាំសិក្សារបស់សាលា
+                            </p>
+                        </div>
 
-                            <td dir="rtl">
-                                {{ $level->level_name_arab ?? '-' }}
-                            </td>
+                    </div>
 
-                            <td class="text-center">
-                                {{ $level->grade_start }}
-                            </td>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 
-                            <td class="text-center">
-                                {{ $level->grade_end }}
-                            </td>
+                </div>
 
-                            <td class="text-center">
-                                {{ $level->grade_end - $level->grade_start + 1 }}
-                            </td>
 
-                            <td class="text-center">
-                                @if($level->status)
-                                    <span class="badge bg-success">សកម្ម</span>
-                                @else
-                                    <span class="badge bg-danger">មិនសកម្ម</span>
-                                @endif
-                            </td>
+                {{-- MODAL BODY --}}
+                <div class="modal-body">
 
-                            <td class="text-center">
+                    <input type="hidden" name="academic_year_id" id="academic_year_id">
 
-                                <a href="{{ route('classlevels.edit', $level->classlevel_id) }}"
-                                   class="btn btn-sm btn-warning"
-                                   title="កែប្រែ">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
+                    {{-- YEAR NAME --}}
+                    <div class="mb-4">
 
-                                <button type="button"
-                                        class="btn btn-sm btn-danger"
-                                        onclick="removeClassLevel({{ $level->classlevel_id }})"
-                                        title="លុប">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                        <label for="year_name" class="form-label">
+                            ឆ្នាំសិក្សា
+                            <span class="text-danger">*</span>
+                        </label>
 
-                            </td>
+                        <input type="text" name="year_name" id="year_name" class="form-control academic-input" placeholder="ឧ. 2026-2027" maxlength="20" required>
 
-                        </tr>
+                    </div>
 
-                        @empty
 
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
-                                មិនទាន់មានទិន្នន័យកម្រិតថ្នាក់ទេ។
-                            </td>
-                        </tr>
+                    {{-- START DATE / END DATE --}}
+                    <div class="row">
 
-                        @endforelse
+                        <div class="col-md-6 mb-4">
 
-                    </tbody>
+                            <label for="start_date" class="form-label">
+                                ថ្ងៃចាប់ផ្ដើម
+                                <span class="text-danger">*</span>
+                            </label>
 
-                </table>
+                            <input type="text" name="start_date" id="start_date" class="form-control academic-input datetimepicker" placeholder="YYYY-MM-DD" autocomplete="off" required>
 
-            </div>
+                        </div>
 
-            <div class="d-flex justify-content-end mt-3">
-                {{ $classLevels->links() }}
-            </div>
+                        <div class="col-md-6 mb-4">
+
+                            <label for="end_date" class="form-label">
+                                ថ្ងៃបញ្ចប់
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text" name="end_date" id="end_date" class="form-control academic-input datetimepicker" placeholder="YYYY-MM-DD" autocomplete="off" required>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- VALIDATION ERRORS --}}
+                    <div id="academicYearErrors" class="alert alert-danger d-none" role="alert"></div>
+
+                </div>
+
+
+                {{-- MODAL FOOTER --}}
+                <div class="modal-footer">
+
+                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg"></i>
+                        បោះបង់
+                    </button>
+
+                    <button type="submit" class="btn-modal-save" id="btnSaveAcademicYear">
+                        <i class="bi bi-save"></i>
+                        រក្សាទុក
+                    </button>
+
+                </div>
+
+            </form>
 
         </div>
 
@@ -185,7 +215,8 @@
 
 @endsection
 
+
 @push('scripts')
-<script src="{{ asset('js/api/classlevel_api.js') }}"></script>
-<script src="{{ asset('js/cud/classlevel_cud.js') }}"></script>
+<script src="{{ asset('js/api/academic_year_api.js') }}"></script>
+<script src="{{ asset('js/cud/academic_year_cud.js') }}"></script>
 @endpush

@@ -14,12 +14,25 @@ class AcademicYear extends Model
         'year_name',
         'start_date',
         'end_date',
-        'status',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
-        'status' => 'boolean',
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONSHIPS
+    |--------------------------------------------------------------------------
+    */
+
+    public function studentClasses()
+    {
+        return $this->hasMany(
+            StudentClass::class,
+            'academic_year_id',
+            'academic_year_id'
+        );
+    }
 }
