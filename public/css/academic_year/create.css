@@ -1,0 +1,354 @@
+/* =========================================
+   ACADEMIC YEAR CREATE PAGE
+========================================= */
+
+.academic-year-create-page {
+    color: #344767;
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", sans-serif;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.academic-year-create-page * {
+    box-sizing: border-box;
+}
+
+/* PAGE HEADER */
+
+.academic-year-create-page .academic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.academic-year-create-page .academic-header-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.academic-year-create-page .academic-title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 13px;
+    background: #eaf2ff;
+    color: #0d6efd;
+    font-size: 27px;
+}
+
+.academic-year-create-page .academic-title {
+    margin: 0 0 9px;
+    color: #173b67;
+    font-size: 29px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.academic-year-create-page .academic-subtitle {
+    margin: 0;
+    color: #8392ab;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* CARD */
+
+.academic-year-create-page .academic-card {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(30, 55, 90, 0.055);
+}
+
+.academic-year-create-page .academic-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 28px;
+    border-bottom: 1px solid #e3eaf2;
+}
+
+.academic-year-create-page .academic-card-header h5 {
+    margin: 0;
+    color: #263d5c;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.6;
+}
+
+.academic-year-create-page .academic-card-header i {
+    color: #0d6efd;
+    font-size: 23px;
+}
+
+.academic-year-create-page .academic-card-body {
+    padding: 32px;
+}
+
+/* LIST UL / LI */
+
+.academic-year-create-page .academic-card-body ul,
+.academic-year-create-page .academic-card-body ol {
+    padding-left: 35px;
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+.academic-year-create-page .academic-card-body ul li,
+.academic-year-create-page .academic-card-body ol li {
+    color: #344767;
+    font-size: 18px;
+    line-height: 2;
+    margin-bottom: 9px;
+}
+
+.academic-year-create-page .academic-card-body ul li::marker,
+.academic-year-create-page .academic-card-body ol li::marker {
+    color: #0d6efd;
+    font-size: 18px;
+}
+
+.academic-year-create-page .academic-card-body ul ul,
+.academic-year-create-page .academic-card-body ol ol,
+.academic-year-create-page .academic-card-body ul ol,
+.academic-year-create-page .academic-card-body ol ul {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+/* FORM FIELDS */
+
+.academic-year-create-page .academic-form-group {
+    margin-bottom: 26px;
+}
+
+.academic-year-create-page .academic-form-label {
+    display: block;
+    margin-bottom: 11px;
+    color: #40536c;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+.academic-year-create-page .academic-form-control {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px;
+    border: 1px solid #d8e1ec;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #344767;
+    font-family: inherit;
+    font-size: 17px;
+    transition: all 0.2s ease;
+}
+
+.academic-year-create-page .academic-form-control:focus {
+    border-color: #80b3ff;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.09);
+}
+
+.academic-year-create-page .academic-form-control::placeholder {
+    color: #a0acbc;
+    font-size: 16px;
+}
+
+.academic-year-create-page .academic-form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.academic-year-create-page .academic-form-error {
+    display: block;
+    margin-top: 8px;
+    color: #dc3545;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* BOOTSTRAP FORM SUPPORT */
+
+.academic-year-create-page .academic-card-body .form-label {
+    display: block;
+    margin-bottom: 11px;
+    color: #40536c;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+.academic-year-create-page .academic-card-body .form-control {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px;
+    border: 1px solid #d8e1ec;
+    border-radius: 9px;
+    color: #344767;
+    font-family: inherit;
+    font-size: 17px;
+}
+
+.academic-year-create-page .academic-card-body .form-control:focus {
+    border-color: #80b3ff;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.09);
+}
+
+.academic-year-create-page .academic-card-body .invalid-feedback {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* FORM ACTIONS */
+
+.academic-year-create-page .academic-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 13px;
+    padding-top: 24px;
+    border-top: 1px solid #e3eaf2;
+}
+
+.academic-year-create-page .academic-form-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 135px;
+    min-height: 50px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.academic-year-create-page .academic-form-actions .btn i {
+    font-size: 18px;
+}
+
+.academic-year-create-page .academic-form-actions .btn-primary {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.academic-year-create-page .academic-form-actions .btn-primary:hover {
+    background: #0b5ed7;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    transform: translateY(-1px);
+}
+
+.academic-year-create-page .academic-form-actions .btn-secondary {
+    background: #edf1f5;
+    color: #64748b;
+}
+
+.academic-year-create-page .academic-form-actions .btn-secondary:hover {
+    background: #e0e7ef;
+    color: #475569;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+    .academic-year-create-page {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+@media (max-width: 767px) {
+    .academic-year-create-page .academic-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .academic-year-create-page .academic-header-info {
+        align-items: flex-start;
+    }
+
+    .academic-year-create-page .academic-title-icon {
+        width: 49px;
+        height: 49px;
+        font-size: 23px;
+    }
+
+    .academic-year-create-page .academic-title {
+        font-size: 23px;
+    }
+
+    .academic-year-create-page .academic-subtitle {
+        font-size: 15px;
+    }
+
+    .academic-year-create-page .academic-card-header {
+        padding: 20px;
+    }
+
+    .academic-year-create-page .academic-card-header h5 {
+        font-size: 18px;
+    }
+
+    .academic-year-create-page .academic-card-body {
+        padding: 22px;
+    }
+
+    .academic-year-create-page .academic-card-body ul,
+    .academic-year-create-page .academic-card-body ol {
+        padding-left: 27px;
+    }
+
+    .academic-year-create-page .academic-card-body ul li,
+    .academic-year-create-page .academic-card-body ol li {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+
+    .academic-year-create-page .academic-form-label,
+    .academic-year-create-page .academic-card-body .form-label {
+        font-size: 16px;
+    }
+
+    .academic-year-create-page .academic-form-control,
+    .academic-year-create-page .academic-card-body .form-control {
+        min-height: 50px;
+        font-size: 16px;
+    }
+
+    .academic-year-create-page .academic-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .academic-year-create-page .academic-form-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .academic-year-create-page .academic-title {
+        font-size: 20px;
+    }
+
+    .academic-year-create-page .academic-subtitle {
+        font-size: 14px;
+    }
+
+    .academic-year-create-page .academic-card-body {
+        padding: 17px;
+    }
+}

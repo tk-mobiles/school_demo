@@ -181,6 +181,7 @@
                                             ? asset('storage/' . $student->image)
                                             : asset('images/student_default.png') }}" alt="Student Photo" onerror="this.onerror=null; this.src='{{ asset('images/student_default.png') }}';">
                                 </div>
+                                
                             </td>
 
                             {{-- Student Code --}}

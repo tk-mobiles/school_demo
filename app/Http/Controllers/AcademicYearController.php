@@ -8,29 +8,66 @@ use Illuminate\Validation\Rule;
 
 class AcademicYearController extends Controller
 {
-    // =====================
-    // INDEX
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | INDEX
+    |--------------------------------------------------------------------------
+    */
+
     public function index()
     {
-        $academicYears = AcademicYear::orderByDesc('academic_year_id')->get();
+        $academicYears = AcademicYear::withCount('studentClasses')
+            ->orderByDesc('academic_year_id')
+            ->get();
 
-        return view('categorys.index', compact('academicYears'));
+        return view('academicyears.index', compact('academicYears'));
     }
 
-    // =====================
-    // API INDEX
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE
+    |--------------------------------------------------------------------------
+    */
+
+    public function create()
+    {
+        return view('academicyears.create');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT
+    |--------------------------------------------------------------------------
+    */
+
+    public function edit($id)
+    {
+        $academicYear = AcademicYear::findOrFail($id);
+
+        return view('academicyears.edit', compact('academicYear'));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | API INDEX
+    |--------------------------------------------------------------------------
+    */
+
     public function apiIndex()
     {
         return response()->json(
-            AcademicYear::orderByDesc('academic_year_id')->get()
+            AcademicYear::withCount('studentClasses')
+                ->orderByDesc('academic_year_id')
+                ->get()
         );
     }
 
-    // =====================
-    // SHOW
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW
+    |--------------------------------------------------------------------------
+    */
+
     public function show($id)
     {
         $academicYear = AcademicYear::findOrFail($id);
@@ -38,29 +75,52 @@ class AcademicYearController extends Controller
         return response()->json($academicYear);
     }
 
-    // =====================
-    // STORE
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | STORE
+    |--------------------------------------------------------------------------
+    */
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'year_name' => 'required|string|max:20|unique:academic_years,year_name',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'status' => 'required|boolean',
+            'year_name' => [
+                'required',
+                'string',
+                'max:20',
+                'unique:academic_years,year_name',
+            ],
+            'start_date' => [
+                'required',
+                'date',
+            ],
+            'end_date' => [
+                'required',
+                'date',
+                'after:start_date',
+            ],
         ]);
 
         $academicYear = AcademicYear::create($validated);
 
-        return response()->json([
-            'message' => 'Academic Year created successfully',
-            'data' => $academicYear
-        ], 201);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'បានបង្កើតឆ្នាំសិក្សាដោយជោគជ័យ។',
+                'data' => $academicYear,
+            ], 201);
+        }
+
+        return redirect()
+            ->route('academic-years.index')
+            ->with('success', 'បានបង្កើតឆ្នាំសិក្សាដោយជោគជ័យ។');
     }
 
-    // =====================
-    // UPDATE
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE
+    |--------------------------------------------------------------------------
+    */
+
     public function update(Request $request, $id)
     {
         $academicYear = AcademicYear::findOrFail($id);
@@ -71,32 +131,71 @@ class AcademicYearController extends Controller
                 'string',
                 'max:20',
                 Rule::unique('academic_years', 'year_name')
-                    ->ignore($academicYear->academic_year_id, 'academic_year_id'),
+                    ->ignore(
+                        $academicYear->academic_year_id,
+                        'academic_year_id'
+                    ),
             ],
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'status' => 'required|boolean',
+            'start_date' => [
+                'required',
+                'date',
+            ],
+            'end_date' => [
+                'required',
+                'date',
+                'after:start_date',
+            ],
         ]);
 
         $academicYear->update($validated);
 
-        return response()->json([
-            'message' => 'Academic Year updated successfully',
-            'data' => $academicYear
-        ]);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'បានកែប្រែឆ្នាំសិក្សាដោយជោគជ័យ។',
+                'data' => $academicYear->fresh(),
+            ]);
+        }
+
+        return redirect()
+            ->route('academic-years.index')
+            ->with('success', 'បានកែប្រែឆ្នាំសិក្សាដោយជោគជ័យ។');
     }
 
-    // =====================
-    // DESTROY
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | DESTROY
+    |--------------------------------------------------------------------------
+    */
+
     public function destroy($id)
     {
         $academicYear = AcademicYear::findOrFail($id);
 
+        if ($academicYear->studentClasses()->exists()) {
+
+            $message = 'មិនអាចលុបឆ្នាំសិក្សានេះបានទេ ព្រោះមាន StudentClass ភ្ជាប់រួចហើយ។ សូមដោះស្រាយការភ្ជាប់ StudentClass ជាមុនសិន។';
+
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                ], 422);
+            }
+
+            return redirect()
+                ->route('academic-years.index')
+                ->with('error', $message);
+        }
+
         $academicYear->delete();
 
-        return response()->json([
-            'message' => 'Academic Year deleted successfully'
-        ]);
+        if (request()->expectsJson()) {
+            return response()->json([
+                'message' => 'បានលុបឆ្នាំសិក្សាដោយជោគជ័យ។',
+            ]);
+        }
+
+        return redirect()
+            ->route('academic-years.index')
+            ->with('success', 'បានលុបឆ្នាំសិក្សាដោយជោគជ័យ។');
     }
 }

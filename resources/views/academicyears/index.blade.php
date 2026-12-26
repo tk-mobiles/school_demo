@@ -1,181 +1,166 @@
-
 @extends('layouts.app')
 
-@section('title', 'គ្រប់គ្រងកម្រិតថ្នាក់')
+@section('title', 'គ្រប់គ្រងឆ្នាំសិក្សា')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/academic_year/index.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="container-fluid academic-year-page py-4">
 
-    {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    {{-- FLASH MESSAGE --}}
+    <div id="academicYearFlash" data-success="{{ session('success') }}" data-error="{{ session('error') }}">
+    </div>
 
-        <div>
-            <h3 class="fw-bold mb-1">
-                <i class="bi bi-layers-fill text-primary me-2"></i>
-                គ្រប់គ្រងកម្រិតថ្នាក់
-            </h3>
-            <p class="text-muted mb-0">
-                បញ្ជីកម្រិតថ្នាក់ និងលេខថ្នាក់
-            </p>
+    {{-- PAGE HEADER --}}
+    <div class="academic-header">
+
+        <div class="academic-header-info">
+
+            <div class="academic-title-icon">
+                <i class="bi bi-calendar3"></i>
+            </div>
+
+            <div>
+                <h3 class="academic-title">
+                    គ្រប់គ្រងឆ្នាំសិក្សា
+                </h3>
+
+                <p class="academic-subtitle">
+                    គ្រប់គ្រង និងតាមដានព័ត៌មានឆ្នាំសិក្សារបស់សាលា
+                </p>
+            </div>
+
         </div>
 
-        <a href="{{ route('classlevels.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>
-            បន្ថែមកម្រិតថ្នាក់
+        <a href="{{ route('academic-years.create') }}" class="btn-add-academic">
+            <i class="bi bi-plus-lg"></i>
+            <span>បន្ថែមឆ្នាំសិក្សា</span>
         </a>
 
     </div>
 
+    {{-- TABLE CARD --}}
+    <div class="academic-card">
 
-    {{-- SUMMARY --}}
-    <div class="row g-3 mb-4">
+        <div class="academic-card-header">
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កម្រិតថ្នាក់សរុប</div>
-                        <h3 class="fw-bold mb-0">{{ $classLevels->total() }}</h3>
-                    </div>
-                    <i class="bi bi-layers fs-1 text-primary"></i>
+            <div class="academic-card-heading">
+
+                <div class="academic-heading-icon">
+                    <i class="bi bi-calendar-week"></i>
                 </div>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កំពុងដំណើរការ</div>
-                        <h3 class="fw-bold text-success mb-0">
-                            {{ $classLevels->where('status', true)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                <div>
+                    <h5>បញ្ជីឆ្នាំសិក្សា</h5>
+                    <span>ព័ត៌មានឆ្នាំសិក្សាទាំងអស់ក្នុងប្រព័ន្ធ</span>
                 </div>
+
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">បានបិទ</div>
-                        <h3 class="fw-bold text-danger mb-0">
-                            {{ $classLevels->where('status', false)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-x-circle fs-1 text-danger"></i>
-                </div>
+            {{-- SEARCH --}}
+            <div class="academic-search">
+                <i class="bi bi-search"></i>
+
+                <input type="text" id="searchAcademicYear" placeholder="ស្វែងរកឆ្នាំសិក្សា..." autocomplete="off">
             </div>
+
         </div>
 
-    </div>
+        {{-- TABLE --}}
+        <div class="table-responsive academic-table-wrapper">
 
+            <table class="table academic-table align-middle mb-0">
 
-    {{-- TABLE --}}
-    <div class="card border-0 shadow-sm">
+                <thead>
+                    <tr>
+                        <th class="text-center academic-col-number">
+                            ល.រ
+                        </th>
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">បញ្ជីកម្រិតថ្នាក់</h5>
-        </div>
+                        <th>ឆ្នាំសិក្សា</th>
 
-        <div class="card-body">
+                        <th>ថ្ងៃចាប់ផ្ដើម</th>
 
-            <div class="table-responsive">
+                        <th>ថ្ងៃបញ្ចប់</th>
 
-                <table class="table table-hover table-bordered align-middle mb-0">
+                        <th class="text-center academic-col-actions">
+                            សកម្មភាព
+                        </th>
+                    </tr>
+                </thead>
 
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-center" width="60">ល.រ</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (ខ្មែរ)</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (អារ៉ាប់)</th>
-                            <th class="text-center">Grade Start</th>
-                            <th class="text-center">Grade End</th>
-                            <th class="text-center">ចំនួនថ្នាក់</th>
-                            <th class="text-center">ស្ថានភាព</th>
-                            <th class="text-center" width="130">សកម្មភាព</th>
-                        </tr>
-                    </thead>
+                <tbody id="academicYearTable">
 
-                    <tbody>
+                    @forelse($academicYears as $index => $year)
 
-                        @forelse($classLevels as $index => $level)
+                    <tr>
 
-                        <tr>
+                        <td class="text-center">
+                            {{ $index + 1 }}
+                        </td>
 
-                            <td class="text-center">
-                                {{ $classLevels->firstItem() + $index }}
-                            </td>
+                        <td>
+                            <strong>{{ $year->year_name }}</strong>
+                        </td>
 
-                            <td class="fw-semibold">
-                                {{ $level->level_name_kh }}
-                            </td>
+                        <td>
+                            {{ $year->start_date->format('Y-m-d') }}
+                        </td>
 
-                            <td dir="rtl">
-                                {{ $level->level_name_arab ?? '-' }}
-                            </td>
+                        <td>
+                            {{ $year->end_date->format('Y-m-d') }}
+                        </td>
 
-                            <td class="text-center">
-                                {{ $level->grade_start }}
-                            </td>
+                        <td class="text-center">
 
-                            <td class="text-center">
-                                {{ $level->grade_end }}
-                            </td>
+                            {{-- EDIT --}}
+                            <a href="{{ route('academic-years.edit', $year->academic_year_id) }}" class="btn btn-warning" title="កែប្រែ">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
 
-                            <td class="text-center">
-                                {{ $level->grade_end - $level->grade_start + 1 }}
-                            </td>
+                            {{-- DELETE --}}
+                            @if($year->student_classes_count > 0)
 
-                            <td class="text-center">
-                                @if($level->status)
-                                    <span class="badge bg-success">សកម្ម</span>
-                                @else
-                                    <span class="badge bg-danger">មិនសកម្ម</span>
-                                @endif
-                            </td>
+                            <span class="academic-delete-wrapper" title="មាន StudentClass ភ្ជាប់">
+                                <button type="button" class="btn btn-danger academic-delete-disabled" disabled>
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </span>
 
-                            <td class="text-center">
+                            @else
 
-                                <a href="{{ route('classlevels.edit', $level->classlevel_id) }}"
-                                   class="btn btn-sm btn-warning"
-                                   title="កែប្រែ">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
+                            <form action="{{ route('academic-years.destroy', $year->academic_year_id) }}" method="POST" class="d-inline academic-delete-form" data-turbo="false">
+                                @csrf
+                                @method('DELETE')
 
-                                <button type="button"
-                                        class="btn btn-sm btn-danger"
-                                        onclick="removeClassLevel({{ $level->classlevel_id }})"
-                                        title="លុប">
+                                <button type="submit" class="btn btn-danger academic-delete-active" title="លុបឆ្នាំសិក្សា">
                                     <i class="bi bi-trash"></i>
                                 </button>
 
-                            </td>
+                            </form>
 
-                        </tr>
+                            @endif
 
-                        @empty
+                        </td>
 
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
-                                មិនទាន់មានទិន្នន័យកម្រិតថ្នាក់ទេ។
-                            </td>
-                        </tr>
+                    </tr>
 
-                        @endforelse
+                    @empty
 
-                    </tbody>
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            មិនទាន់មានទិន្នន័យឆ្នាំសិក្សាទេ។
+                        </td>
+                    </tr>
 
-                </table>
+                    @endforelse
 
-            </div>
+                </tbody>
 
-            <div class="d-flex justify-content-end mt-3">
-                {{ $classLevels->links() }}
-            </div>
+            </table>
 
         </div>
 
@@ -186,6 +171,6 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/api/classlevel_api.js') }}"></script>
-<script src="{{ asset('js/cud/classlevel_cud.js') }}"></script>
+<script src="{{ asset('js/api/academic_year_api.js') }}"></script>
+<script src="{{ asset('js/cud/academic_year_cud.js') }}"></script>
 @endpush
