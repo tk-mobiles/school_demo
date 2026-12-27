@@ -34,3 +34,4 @@ require __DIR__.'/subject.php';
 require __DIR__.'/sub_subject.php';
 require __DIR__.'/class_subject.php';
 require __DIR__.'/score.php';
+require __DIR__.'/teacher_class.php';

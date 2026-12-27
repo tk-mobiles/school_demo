@@ -160,7 +160,9 @@
                             {{-- PHOTO --}}
                             <td class="text-center">
                                 <div class="teacher-image-box">
-                                    <img src="{{ $photoUrl }}" alt="Teacher Photo" data-default="{{ $defaultPhoto }}" onerror="this.onerror=null; if (this.src !== this.dataset.default) { this.src = this.dataset.default; } else { this.removeAttribute('src'); this.classList.add('d-none'); }">
+                                    <img src="{{ $teacher->image
+                                            ? asset('storage/' . $teacher->image)
+                                            : asset('images/teacher_default.png') }}" alt="Teacher Photo" onerror="this.onerror=null; this.src='{{ asset('images/teacher_default.png') }}';">
                                 </div>
                             </td>
 
