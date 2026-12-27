@@ -1,0 +1,405 @@
+/* =========================================
+   STUDENT STAY INDEX PAGE
+========================================= */
+
+.student-stay-page {
+    color: #344767;
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", sans-serif;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.student-stay-page * {
+    box-sizing: border-box;
+}
+
+/* PAGE HEADER */
+
+.student-stay-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.student-stay-header-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.student-stay-title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 13px;
+    background: #eaf2ff;
+    color: #0d6efd;
+    font-size: 27px;
+}
+
+.student-stay-title {
+    margin: 0 0 9px;
+    color: #173b67;
+    font-size: 29px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.student-stay-subtitle {
+    margin: 0;
+    color: #8392ab;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* ADD BUTTON */
+
+.btn-add-student-stay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    min-height: 49px;
+    padding: 12px 23px;
+    border: 0;
+    border-radius: 9px;
+    background: #0d6efd;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-add-student-stay i {
+    font-size: 19px;
+}
+
+.btn-add-student-stay:hover {
+    background: #0b5ed7;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(13, 110, 253, 0.22);
+    transform: translateY(-1px);
+}
+
+/* MAIN CARD */
+
+.student-stay-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(30, 55, 90, 0.055);
+}
+
+.student-stay-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 25px 28px;
+    border-bottom: 1px solid #e3eaf2;
+}
+
+.student-stay-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.student-stay-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 49px;
+    height: 49px;
+    border-radius: 11px;
+    background: #eaf2ff;
+    color: #0d6efd;
+    font-size: 23px;
+}
+
+.student-stay-card-heading h5 {
+    margin: 0 0 6px;
+    color: #263d5c;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.student-stay-card-heading span {
+    color: #8492a6;
+    font-size: 14px;
+}
+
+/* TABLE */
+
+.student-stay-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.student-stay-table {
+    width: 100%;
+    min-width: 650px;
+    margin-bottom: 0;
+    border-collapse: collapse;
+    border-color: #dce5ef;
+}
+
+/* TABLE TEXT ALIGN CENTER */
+
+.student-stay-table thead th,
+.student-stay-table tbody td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.student-stay-table thead th {
+    height: 62px;
+    padding: 16px 20px;
+    background: #f3f7fc;
+    border: 1px solid #dce5ef;
+    color: #52657e;
+    font-size: 15px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.student-stay-table tbody td {
+    height: 68px;
+    padding: 16px 20px;
+    border: 1px solid #e1e8f0;
+    color: #475569;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.student-stay-table tbody tr {
+    background: #fff;
+    transition: background 0.18s ease;
+}
+
+.student-stay-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+.student-stay-table tbody td:first-child {
+    color: #718096;
+    font-weight: 650;
+}
+
+.student-stay-table th:first-child,
+.student-stay-table td:first-child {
+    width: 90px;
+}
+
+.student-stay-table th:last-child,
+.student-stay-table td:last-child {
+    width: 160px;
+}
+
+/* TABLE ACTION BUTTONS */
+
+.student-stay-table .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    margin: 0 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    font-size: 17px;
+    transition: all 0.2s ease;
+}
+
+/* EDIT BUTTON */
+
+.student-stay-table .btn-warning {
+    background: #fff5df;
+    color: #d58a00;
+}
+
+.student-stay-table .btn-warning:hover {
+    background: #ffebbd;
+    color: #a96c00;
+    transform: translateY(-2px);
+}
+
+/* DELETE BUTTON - ACTIVE */
+
+.student-stay-table .student-stay-delete-active {
+    background: #dc2626 !important;
+    border: 1px solid #dc2626 !important;
+    color: #fff !important;
+    font-weight: 700;
+    opacity: 1;
+}
+
+.student-stay-table .student-stay-delete-active:hover {
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
+    color: #fff !important;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
+    transform: translateY(-2px);
+}
+
+/* DELETE BUTTON - DISABLED */
+
+.student-stay-delete-wrapper {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    cursor: not-allowed;
+}
+
+.student-stay-table .student-stay-delete-disabled {
+    background: #fca5a5 !important;
+    border: 1px solid #fca5a5 !important;
+    color: #fff !important;
+    opacity: 0.65 !important;
+    pointer-events: none;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+.student-stay-delete-wrapper:hover .student-stay-delete-disabled {
+    background: #fca5a5 !important;
+    border-color: #fca5a5 !important;
+    color: #fff !important;
+    transform: none !important;
+}
+
+/* SWEETALERT2 */
+
+.swal2-popup {
+    padding: 27px !important;
+    border-radius: 15px !important;
+    font-family:
+        "Noto Sans Khmer", "Khmer OS Battambang", sans-serif !important;
+}
+
+.swal2-title {
+    color: #263d5c !important;
+    font-size: 22px !important;
+    font-weight: 750 !important;
+}
+
+.swal2-html-container {
+    color: #64748b !important;
+    font-size: 16px !important;
+    line-height: 1.8 !important;
+}
+
+.swal2-icon {
+    transform: scale(1.08);
+}
+
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+    min-height: 42px !important;
+    padding: 10px 22px !important;
+    border-radius: 8px !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+.swal2-toast {
+    padding: 14px 18px !important;
+}
+
+.swal2-toast .swal2-title {
+    font-size: 15px !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+    .student-stay-page {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .student-stay-card-header {
+        padding: 21px;
+    }
+}
+
+@media (max-width: 767px) {
+    .student-stay-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .student-stay-header-info {
+        align-items: flex-start;
+    }
+
+    .student-stay-title-icon {
+        width: 49px;
+        height: 49px;
+        font-size: 23px;
+    }
+
+    .student-stay-title {
+        font-size: 23px;
+    }
+
+    .student-stay-subtitle {
+        font-size: 14px;
+    }
+
+    .btn-add-student-stay {
+        width: 100%;
+        min-height: 48px;
+    }
+
+    .student-stay-card-header {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 19px;
+    }
+
+    .student-stay-card-heading h5 {
+        font-size: 17px;
+    }
+
+    .student-stay-card-heading span {
+        font-size: 13px;
+    }
+
+    .student-stay-table thead th {
+        height: 55px;
+        padding: 13px 15px;
+        font-size: 14px;
+    }
+
+    .student-stay-table tbody td {
+        height: 60px;
+        padding: 13px 15px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .student-stay-title {
+        font-size: 20px;
+    }
+
+    .student-stay-subtitle {
+        font-size: 13px;
+    }
+}

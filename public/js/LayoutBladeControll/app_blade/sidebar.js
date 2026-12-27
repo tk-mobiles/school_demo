@@ -3,6 +3,29 @@
 
     const scrollKey = "sms_sidebar_scroll_position";
 
+    let isNavigating = false;
+    let navigationUrl = null;
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET NORMALIZED URL
+    |--------------------------------------------------------------------------
+    */
+
+    function getNormalizedUrl(href) {
+        try {
+            const url = new URL(href, window.location.origin);
+
+            if (url.origin !== window.location.origin) {
+                return null;
+            }
+
+            return url;
+        } catch (error) {
+            return null;
+        }
+    }
+
     /*
     |--------------------------------------------------------------------------
     | INITIALIZE SIDEBAR
@@ -15,6 +38,10 @@
         if (!sidebar.length) {
             return;
         }
+
+        // Reset navigation lock after Turbo finishes loading.
+        isNavigating = false;
+        navigationUrl = null;
 
         /*
         |--------------------------------------------------------------------------
@@ -56,15 +83,13 @@
                 return;
             }
 
-            let linkPath;
+            const url = getNormalizedUrl(href);
 
-            try {
-                linkPath = new URL(href, window.location.origin).pathname;
-            } catch (error) {
+            if (!url) {
                 return;
             }
 
-            linkPath = linkPath.replace(/\/+$/, "") || "/";
+            const linkPath = url.pathname.replace(/\/+$/, "") || "/";
 
             const isMatch =
                 currentPath === linkPath ||
@@ -84,8 +109,6 @@
             const parentSubmenu = matchedLink.closest(".submenu");
 
             if (parentSubmenu.length) {
-                // Open only the submenu belonging to the active page.
-                // Do not close other opened submenus.
                 bootstrap.Collapse.getOrCreateInstance(parentSubmenu[0], {
                     toggle: false,
                 }).show();
@@ -116,7 +139,22 @@
 
     /*
     |--------------------------------------------------------------------------
-    | SAVE SCROLL POSITION BEFORE NAVIGATION
+    | SAVE SCROLL POSITION
+    |--------------------------------------------------------------------------
+    */
+
+    function saveSidebarScroll() {
+        const position = {
+            sidebar: $("#sidebar").scrollTop(),
+            menu: $(".sidebar-menu").scrollTop(),
+        };
+
+        sessionStorage.setItem(scrollKey, JSON.stringify(position));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | SIDEBAR LINK NAVIGATION
     |--------------------------------------------------------------------------
     */
 
@@ -125,7 +163,7 @@
         .on(
             "click.smsSidebarNavigation",
             "#sidebar a:not(.menu-toggle)",
-            function () {
+            function (e) {
                 const link = $(this);
 
                 if (link.is("[data-logout]")) {
@@ -134,16 +172,79 @@
 
                 const href = link.attr("href");
 
-                if (!href || href === "#") {
+                if (!href || href === "#" || href.startsWith("javascript:")) {
                     return;
                 }
 
-                const position = {
-                    sidebar: $("#sidebar").scrollTop(),
-                    menu: $(".sidebar-menu").scrollTop(),
-                };
+                // Ignore modified clicks and middle-click behavior.
+                if (
+                    e.ctrlKey ||
+                    e.metaKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.which === 2
+                ) {
+                    return;
+                }
 
-                sessionStorage.setItem(scrollKey, JSON.stringify(position));
+                if (link.attr("target") || link.attr("download")) {
+                    return;
+                }
+
+                const targetUrl = getNormalizedUrl(href);
+
+                if (!targetUrl) {
+                    return;
+                }
+
+                const currentUrl = new URL(window.location.href);
+
+                const currentPath =
+                    currentUrl.pathname.replace(/\/+$/, "") || "/";
+
+                const targetPath =
+                    targetUrl.pathname.replace(/\/+$/, "") || "/";
+
+                /*
+                |--------------------------------------------------------------------------
+                | PREVENT SAME PAGE NAVIGATION
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    currentPath === targetPath &&
+                    currentUrl.search === targetUrl.search &&
+                    currentUrl.hash === targetUrl.hash
+                ) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+
+                    return;
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | PREVENT DUPLICATE NAVIGATION
+                |--------------------------------------------------------------------------
+                */
+
+                const targetHref = targetUrl.href;
+
+                if (isNavigating) {
+                    if (navigationUrl === targetHref) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        return;
+                    }
+
+                    // Allow Turbo to handle a different destination.
+                    return;
+                }
+
+                isNavigating = true;
+                navigationUrl = targetHref;
+
+                saveSidebarScroll();
             },
         );
 
@@ -172,8 +273,6 @@
                 return;
             }
 
-            // Toggle only the selected submenu.
-            // Keep all other submenus open.
             const collapse = bootstrap.Collapse.getOrCreateInstance(
                 submenu[0],
                 { toggle: false },
@@ -247,9 +346,19 @@
     */
 
     $(document)
-        .off("turbo:load.smsSidebar")
-        .on("turbo:load.smsSidebar", function () {
+        .off(".smsSidebarTurbo")
+        .on("turbo:before-visit.smsSidebarTurbo", function () {
+            // Keep the navigation lock until the next page loads.
+        })
+        .on("turbo:load.smsSidebarTurbo", function () {
             initializeSidebar();
+        })
+        .on("turbo:visit.smsSidebarTurbo", function () {
+            // Turbo has started a visit.
+        })
+        .on("turbo:fetch-request-error.smsSidebarTurbo", function () {
+            isNavigating = false;
+            navigationUrl = null;
         });
 
     /*

@@ -13,9 +13,29 @@ class StudentStayController extends Controller
     // =====================
     public function index()
     {
-        $studentStays = StudentStay::all();
+        $studentStays = StudentStay::withCount('students')
+            ->orderByDesc('student_stay_id')
+            ->get();
 
         return view('student_stays.index', compact('studentStays'));
+    }
+
+    // =====================
+    // CREATE PAGE
+    // =====================
+    public function create()
+    {
+        return view('student_stays.create');
+    }
+
+    // =====================
+    // EDIT PAGE
+    // =====================
+    public function edit($id)
+    {
+        $studentStay = StudentStay::findOrFail($id);
+
+        return view('student_stays.edit', compact('studentStay'));
     }
 
     // =====================
@@ -24,7 +44,9 @@ class StudentStayController extends Controller
     public function apiIndex()
     {
         return response()->json(
-            StudentStay::orderBy('student_stay_id', 'desc')->get()
+            StudentStay::withCount('students')
+                ->orderByDesc('student_stay_id')
+                ->get()
         );
     }
 
@@ -33,7 +55,8 @@ class StudentStayController extends Controller
     // =====================
     public function show($id)
     {
-        $studentStay = StudentStay::findOrFail($id);
+        $studentStay = StudentStay::withCount('students')
+            ->findOrFail($id);
 
         return response()->json($studentStay);
     }
@@ -44,14 +67,19 @@ class StudentStayController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:student_stays,name',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                'unique:student_stays,name',
+            ],
         ]);
 
         $studentStay = StudentStay::create($validated);
 
         return response()->json([
             'message' => 'Student Stay created successfully',
-            'data' => $studentStay
+            'data' => $studentStay,
         ], 201);
     }
 
@@ -68,7 +96,10 @@ class StudentStayController extends Controller
                 'string',
                 'max:100',
                 Rule::unique('student_stays', 'name')
-                    ->ignore($studentStay->student_stay_id, 'student_stay_id'),
+                    ->ignore(
+                        $studentStay->student_stay_id,
+                        'student_stay_id'
+                    ),
             ],
         ]);
 
@@ -76,7 +107,7 @@ class StudentStayController extends Controller
 
         return response()->json([
             'message' => 'Student Stay updated successfully',
-            'data' => $studentStay
+            'data' => $studentStay->fresh(),
         ]);
     }
 
@@ -89,14 +120,14 @@ class StudentStayController extends Controller
 
         if ($studentStay->students()->exists()) {
             return response()->json([
-                'message' => 'Cannot delete this Student Stay because it is being used by students.'
+                'message' => 'មិនអាចលុបប្រភេទស្នាក់នៅនេះបានទេ ព្រោះមានសិស្សកំពុងប្រើប្រាស់។',
             ], 409);
         }
 
         $studentStay->delete();
 
         return response()->json([
-            'message' => 'Student Stay deleted successfully'
+            'message' => 'Student Stay deleted successfully',
         ]);
     }
 }

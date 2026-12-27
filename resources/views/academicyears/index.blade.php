@@ -60,13 +60,6 @@
 
             </div>
 
-            {{-- SEARCH --}}
-            <div class="academic-search">
-                <i class="bi bi-search"></i>
-
-                <input type="text" id="searchAcademicYear" placeholder="ស្វែងរកឆ្នាំសិក្សា..." autocomplete="off">
-            </div>
-
         </div>
 
         {{-- TABLE --}}
@@ -133,6 +126,7 @@
                             @else
 
                             <form action="{{ route('academic-years.destroy', $year->academic_year_id) }}" method="POST" class="d-inline academic-delete-form" data-turbo="false">
+
                                 @csrf
                                 @method('DELETE')
 

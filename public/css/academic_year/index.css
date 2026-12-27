@@ -140,48 +140,6 @@
     font-size: 14px;
 }
 
-/* SEARCH */
-
-.academic-search {
-    position: relative;
-    width: 340px;
-    max-width: 100%;
-}
-
-.academic-search i {
-    position: absolute;
-    top: 50%;
-    left: 16px;
-    transform: translateY(-50%);
-    color: #8392ab;
-    font-size: 18px;
-    pointer-events: none;
-}
-
-.academic-search input {
-    width: 100%;
-    height: 49px;
-    padding: 10px 15px 10px 46px;
-    border: 1px solid #d5dfeb;
-    border-radius: 9px;
-    outline: none;
-    background: #fff;
-    color: #344767;
-    font-family: inherit;
-    font-size: 15px;
-    transition: all 0.2s ease;
-}
-
-.academic-search input:focus {
-    border-color: #80b3ff;
-    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.09);
-}
-
-.academic-search input::placeholder {
-    color: #a0acbc;
-    font-size: 14px;
-}
-
 /* TABLE */
 
 .academic-table-wrapper {
@@ -197,6 +155,14 @@
     border-color: #dce5ef;
 }
 
+/* TABLE TEXT ALIGN CENTER */
+
+.academic-table thead th,
+.academic-table tbody td {
+    text-align: center;
+    vertical-align: middle;
+}
+
 .academic-table thead th {
     height: 62px;
     padding: 16px 20px;
@@ -206,7 +172,6 @@
     font-size: 15px;
     font-weight: 750;
     white-space: nowrap;
-    vertical-align: middle;
 }
 
 .academic-table tbody td {
@@ -216,7 +181,6 @@
     color: #475569;
     font-size: 16px;
     font-weight: 500;
-    vertical-align: middle;
 }
 
 .academic-table tbody tr {
@@ -369,10 +333,6 @@
     .academic-card-header {
         padding: 21px;
     }
-
-    .academic-search {
-        width: 290px;
-    }
 }
 
 @media (max-width: 767px) {
@@ -417,10 +377,6 @@
 
     .academic-card-heading span {
         font-size: 13px;
-    }
-
-    .academic-search {
-        width: 100%;
     }
 
     .academic-table thead th {

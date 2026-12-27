@@ -197,6 +197,14 @@
     border-color: #dce5ef;
 }
 
+/* TABLE TEXT ALIGN CENTER */
+
+.student-type-table thead th,
+.student-type-table tbody td {
+    text-align: center;
+    vertical-align: middle;
+}
+
 .student-type-table thead th {
     height: 62px;
     padding: 16px 20px;
@@ -206,7 +214,6 @@
     font-size: 15px;
     font-weight: 750;
     white-space: nowrap;
-    vertical-align: middle;
 }
 
 .student-type-table tbody td {
@@ -216,7 +223,6 @@
     color: #475569;
     font-size: 16px;
     font-weight: 500;
-    vertical-align: middle;
 }
 
 .student-type-table tbody tr {

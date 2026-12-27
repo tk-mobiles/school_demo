@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'គ្រប់គ្រងប្រភេទសិស្ស')
@@ -11,7 +12,9 @@
 <div class="container-fluid student-type-page py-4">
 
     {{-- FLASH MESSAGE --}}
-    <div id="studentTypeFlash" data-success="{{ session('success') }}" data-error="{{ session('error') }}">
+    <div id="studentTypeFlash"
+         data-success="{{ session('success') }}"
+         data-error="{{ session('error') }}">
     </div>
 
     {{-- PAGE HEADER --}}
@@ -35,9 +38,12 @@
 
         </div>
 
-        <a href="{{ route('student-types.create') }}" class="btn-add-student-type">
+        <a href="{{ route('student-types.create') }}"
+           class="btn-add-student-type">
+
             <i class="bi bi-plus-lg"></i>
             <span>បន្ថែមប្រភេទសិស្ស</span>
+
         </a>
 
     </div>
@@ -58,13 +64,6 @@
                     <span>ព័ត៌មានប្រភេទសិស្សទាំងអស់ក្នុងប្រព័ន្ធ</span>
                 </div>
 
-            </div>
-
-            {{-- SEARCH --}}
-            <div class="student-type-search">
-                <i class="bi bi-search"></i>
-
-                <input type="text" id="searchStudentType" placeholder="ស្វែងរកប្រភេទសិស្ស..." autocomplete="off">
             </div>
 
         </div>
@@ -88,9 +87,81 @@
                     </tr>
                 </thead>
 
-                <tbody id="studentTypeTable">
+                <tbody>
 
-                    {{-- Data loaded by AJAX --}}
+                    @forelse ($studentTypes as $index => $studentType)
+
+                        @php
+                            $isUsed = $studentType->students_count > 0;
+                        @endphp
+
+                        <tr>
+
+                            <td class="text-center">
+                                {{ $index + 1 }}
+                            </td>
+
+                            <td>
+                                {{ $studentType->name }}
+                            </td>
+
+                            <td class="student-type-actions">
+
+                                {{-- EDIT --}}
+                                <a href="{{ route('student-types.edit', $studentType->student_type_id) }}"
+                                   class="btn btn-warning"
+                                   title="កែប្រែ">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                {{-- DELETE --}}
+                                @if ($isUsed)
+
+                                    <span class="student-type-delete-wrapper"
+                                          data-name="{{ $studentType->name }}"
+                                          data-students-count="{{ $studentType->students_count }}"
+                                          title="មិនអាចលុបបានទេ ព្រោះមានសិស្សកំពុងប្រើប្រាស់ប្រភេទនេះ">
+
+                                        <button type="button"
+                                                class="btn student-type-delete-disabled"
+                                                disabled
+                                                aria-label="មិនអាចលុបបាន">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </span>
+
+                                @else
+
+                                    <button type="button"
+                                            class="btn student-type-delete-active btn-delete-student-type"
+                                            data-id="{{ $studentType->student_type_id }}"
+                                            data-name="{{ $studentType->name }}"
+                                            title="លុប">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                @endif
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                មិនមានទិន្នន័យប្រភេទសិស្សទេ
+                            </td>
+                        </tr>
+
+                    @endforelse
 
                 </tbody>
 

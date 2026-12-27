@@ -1,258 +1,231 @@
+(function ($) {
+    "use strict";
 
-$(document).ready(function () {
+    /*
+    |--------------------------------------------------------------------------
+    | STUDENT STAY CRUD
+    |--------------------------------------------------------------------------
+    */
 
-    loadStudentStays();
+    function initStudentStayPage() {
+        if (!$(".student-stay-page").length && !$("#studentStayForm").length) {
+            return;
+        }
 
-    // =====================
-    // LOAD STUDENT STAYS
-    // =====================
-    function loadStudentStays() {
+        /*
+        |--------------------------------------------------------------------------
+        | CREATE / UPDATE
+        |--------------------------------------------------------------------------
+        */
 
-        getStudentStays()
-            .done(function (data) {
+        $("#studentStayForm")
+            .off("submit.studentStay")
+            .on("submit.studentStay", function (e) {
+                e.preventDefault();
 
-                let rows = "";
+                let form = $(this);
+                let mode = form.data("mode");
+                let id = $("#student_stay_id").val();
+                let data = form.serialize();
+                let button = $("#btnSaveStudentStay");
 
-                if (data.length === 0) {
-
-                    rows = `
-                        <tr>
-                            <td colspan="3" class="text-center text-muted">
-                                No student stays found
-                            </td>
-                        </tr>
-                    `;
-
-                } else {
-
-                    data.forEach(function (item, index) {
-
-                        rows += `
-                            <tr>
-                                <td>${index + 1}</td>
-                                <td>${escapeCategoryText(item.name)}</td>
-                                <td>
-                                    <button class="btn btn-sm btn-warning"
-                                            onclick="editStudentStay(${item.student_stay_id})">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </button>
-
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="removeStudentStay(${item.student_stay_id}, ${JSON.stringify(item.name).replace(/</g, '\\u003c')})">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        `;
-
-                    });
-
+                if (button.prop("disabled")) {
+                    return;
                 }
 
-                $("#studentStayTable").html(rows);
+                button.prop("disabled", true);
 
-            })
-            .fail(function () {
+                button.html(
+                    '<span class="spinner-border spinner-border-sm me-1"></span> កំពុងរក្សាទុក...',
+                );
 
-                $("#studentStayTable").html(`
-                    <tr>
-                        <td colspan="3" class="text-center text-danger">
-                            Failed to load student stays
-                        </td>
-                    </tr>
-                `);
+                $("#studentStayErrors").addClass("d-none").text("");
 
-            });
+                let request =
+                    mode === "edit"
+                        ? updateStudentStay(id, data)
+                        : storeStudentStay(data);
 
-    }
-
-
-    // =====================
-    // RESET FORM
-    // =====================
-    window.resetStudentStayForm = function () {
-
-        $("#studentStayForm")[0].reset();
-
-        $("#student_stay_id").val("");
-
-        $("#studentStayModalTitle").text("Add Student Stay");
-
-        $("#studentStayErrors").addClass("d-none").text("");
-
-    };
-
-
-    // =====================
-    // CREATE / UPDATE
-    // =====================
-    $("#studentStayForm").on("submit", function (e) {
-
-        e.preventDefault();
-
-        let id = $("#student_stay_id").val();
-        let data = $(this).serialize();
-        let button = $("#btnSaveStudentStay");
-
-        button.prop("disabled", true);
-        button.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
-
-        $("#studentStayErrors").addClass("d-none").text("");
-
-        let request = id
-            ? updateStudentStay(id, data)
-            : storeStudentStay(data);
-
-        request
-            .done(function (response) {
-
-                bootstrap.Modal.getOrCreateInstance(
-                    document.getElementById("studentStayModal")
-                ).hide();
-
-                Swal.fire({
-                    toast: true,
-                    position: "top-end",
-                    icon: "success",
-                    title: response.message || "Saved successfully",
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-
-                loadStudentStays();
-
-            })
-            .fail(function (xhr) {
-
-                showStudentStayErrors(xhr);
-
-            })
-            .always(function () {
-
-                button.prop("disabled", false);
-                button.html('<i class="bi bi-save"></i> Save');
-
-            });
-
-    });
-
-
-    // =====================
-    // SEARCH
-    // =====================
-    $("#searchStudentStay").on("keyup", function () {
-
-        let value = $(this).val().toLowerCase();
-
-        $("#studentStayTable tr").filter(function () {
-            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-        });
-
-    });
-
-
-    // =====================
-    // EDIT
-    // =====================
-    window.editStudentStay = function (id) {
-
-        getStudentStay(id)
-            .done(function (item) {
-
-                resetStudentStayForm();
-
-                $("#student_stay_id").val(item.student_stay_id);
-                $("#student_stay_name").val(item.name);
-
-                $("#studentStayModalTitle").text("Edit Student Stay");
-
-                bootstrap.Modal.getOrCreateInstance(
-                    document.getElementById("studentStayModal")
-                ).show();
-
-            });
-
-    };
-
-
-    // =====================
-    // DELETE
-    // =====================
-    window.removeStudentStay = function (id, name) {
-
-        Swal.fire({
-            title: "Are you sure?",
-            text: "Delete student stay: " + name + "?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#d33",
-            cancelButtonColor: "#6c757d",
-            confirmButtonText: "Yes, Delete",
-            cancelButtonText: "Cancel"
-        }).then((result) => {
-
-            if (result.isConfirmed) {
-
-                deleteStudentStay(id)
+                request
                     .done(function (response) {
-
                         Swal.fire({
                             toast: true,
                             position: "top-end",
                             icon: "success",
-                            title: response.message || "Deleted successfully",
+                            title: response.message || "រក្សាទុកបានជោគជ័យ",
                             timer: 1500,
-                            showConfirmButton: false
+                            showConfirmButton: false,
                         });
 
-                        loadStudentStays();
-
+                        window.location.href = "/student-stays";
                     })
                     .fail(function (xhr) {
+                        showStudentStayErrors(xhr);
+                    })
+                    .always(function () {
+                        button.prop("disabled", false);
 
-                        Swal.fire({
-                            title: "Error",
-                            text: xhr.responseJSON?.message || "Delete failed",
-                            icon: "error"
-                        });
-
+                        button.html(
+                            mode === "edit"
+                                ? '<i class="bi bi-save me-1"></i> កែប្រែ'
+                                : '<i class="bi bi-save me-1"></i> រក្សាទុក',
+                        );
                     });
+            });
 
-            }
+        /*
+        |--------------------------------------------------------------------------
+        | DISABLED DELETE WARNING
+        |--------------------------------------------------------------------------
+        */
 
-        });
+        $(document)
+            .off("click.studentStayDisabled", ".student-stay-delete-wrapper")
+            .on(
+                "click.studentStayDisabled",
+                ".student-stay-delete-wrapper",
+                function () {
+                    let name = $(this).attr("data-name");
 
-    };
+                    let count = Number(
+                        $(this).attr("data-students-count") || 0,
+                    );
 
+                    Swal.fire({
+                        title: "មិនអាចលុបបានទេ",
 
-    // =====================
-    // SHOW ERRORS
-    // =====================
+                        html: `
+                            ប្រភេទស្នាក់នៅ
+                            <strong>${escapeStudentStayText(name)}</strong>
+                            កំពុងត្រូវបានប្រើប្រាស់ដោយសិស្សចំនួន
+                            <strong>${count}</strong> នាក់។
+                            <br><br>
+                            សូមផ្ទេរសិស្សទៅប្រភេទស្នាក់នៅផ្សេងជាមុនសិន។
+                        `,
+
+                        icon: "warning",
+
+                        confirmButtonText: "យល់ព្រម",
+                    });
+                },
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | DELETE
+        |--------------------------------------------------------------------------
+        */
+
+        $(document)
+            .off("click.studentStay", ".btn-delete-student-stay")
+            .on("click.studentStay", ".btn-delete-student-stay", function () {
+                let button = $(this);
+
+                let id = button.data("id");
+
+                let name = button.attr("data-name");
+
+                if (button.prop("disabled")) {
+                    return;
+                }
+
+                Swal.fire({
+                    title: "តើអ្នកប្រាកដទេ?",
+
+                    text: "តើអ្នកចង់លុបប្រភេទស្នាក់នៅ៖ " + name + " មែនទេ?",
+
+                    icon: "warning",
+
+                    showCancelButton: true,
+
+                    confirmButtonColor: "#d33",
+
+                    cancelButtonColor: "#6c757d",
+
+                    confirmButtonText: "បាទ/ចាស លុប",
+
+                    cancelButtonText: "បោះបង់",
+                }).then(function (result) {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    button.prop("disabled", true);
+
+                    deleteStudentStay(id)
+                        .done(function (response) {
+                            Swal.fire({
+                                toast: true,
+
+                                position: "top-end",
+
+                                icon: "success",
+
+                                title: response.message || "លុបបានជោគជ័យ",
+
+                                timer: 1500,
+
+                                showConfirmButton: false,
+                            }).then(function () {
+                                window.location.reload();
+                            });
+                        })
+                        .fail(function (xhr) {
+                            Swal.fire({
+                                title: "មានបញ្ហា",
+
+                                text:
+                                    xhr.responseJSON?.message ||
+                                    "មិនអាចលុបទិន្នន័យបានទេ",
+
+                                icon: "error",
+                            });
+
+                            button.prop("disabled", false);
+                        });
+                });
+            });
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDATION ERRORS
+    |--------------------------------------------------------------------------
+    */
+
     function showStudentStayErrors(xhr) {
-
-        let message = "Something went wrong.";
+        let message = "មានបញ្ហាកើតឡើង។";
 
         if (xhr.status === 422 && xhr.responseJSON?.errors) {
-
-            message = Object.values(xhr.responseJSON.errors)
-                .flat()
-                .join("\n");
-
+            message = Object.values(xhr.responseJSON.errors).flat().join("\n");
         } else if (xhr.responseJSON?.message) {
-
             message = xhr.responseJSON.message;
-
         }
 
-        $("#studentStayErrors")
-            .removeClass("d-none")
-            .text(message);
-
+        $("#studentStayErrors").removeClass("d-none").text(message);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | ESCAPE HTML TEXT
+    |--------------------------------------------------------------------------
+    */
 
-    function escapeCategoryText(value) {
-        return $("<div>").text(value ?? "").html();
+    function escapeStudentStayText(value) {
+        return $("<div>")
+            .text(value ?? "")
+            .html();
     }
 
-});
+    /*
+    |--------------------------------------------------------------------------
+    | TURBO DRIVE
+    |--------------------------------------------------------------------------
+    */
+
+    $(document)
+        .off("turbo:load.studentStay")
+        .on("turbo:load.studentStay", function () {
+            initStudentStayPage();
+        });
+})(jQuery);

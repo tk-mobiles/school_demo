@@ -16,26 +16,6 @@
 
         /*
         |--------------------------------------------------------------------------
-        | SEARCH
-        |--------------------------------------------------------------------------
-        */
-
-        $("#searchAcademicYear")
-            .off("input.academicYear")
-            .on("input.academicYear", function () {
-                const value = String($(this).val() || "")
-                    .toLowerCase()
-                    .trim();
-
-                $("#academicYearTable tr").each(function () {
-                    const rowText = $(this).text().toLowerCase();
-
-                    $(this).toggle(rowText.indexOf(value) !== -1);
-                });
-            });
-
-        /*
-        |--------------------------------------------------------------------------
         | DELETE CONFIRMATION
         |--------------------------------------------------------------------------
         */
@@ -64,11 +44,6 @@
                 }).then(function (result) {
                     if (result.isConfirmed) {
                         $(form).data("confirmed", true);
-
-                        /*
-                        | Trigger native form submission.
-                        | Turbo handles the form submission.
-                        */
 
                         form.requestSubmit();
                     }
@@ -130,16 +105,6 @@
             }
         }
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | DOCUMENT READY
-    |--------------------------------------------------------------------------
-    */
-
-    $(document).ready(function () {
-        initializeAcademicYear();
-    });
 
     /*
     |--------------------------------------------------------------------------

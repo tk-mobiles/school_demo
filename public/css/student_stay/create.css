@@ -1,0 +1,402 @@
+
+/* =========================================
+   STUDENT STAY CREATE PAGE
+========================================= */
+
+.student-stay-page {
+    color: #344767;
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", sans-serif;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.student-stay-page * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.student-stay-page .student-stay-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.student-stay-page .student-stay-header-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.student-stay-page .student-stay-title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 13px;
+    background: #eaf2ff;
+    color: #0d6efd;
+    font-size: 27px;
+}
+
+.student-stay-page .student-stay-title {
+    margin: 0 0 9px;
+    color: #173b67;
+    font-size: 29px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.student-stay-page .student-stay-subtitle {
+    margin: 0;
+    color: #8392ab;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   BACK BUTTON
+========================================= */
+
+.student-stay-page .btn-back-student-stay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 9px;
+    background: #edf1f5;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.student-stay-page .btn-back-student-stay:hover {
+    background: #e0e7ef;
+    color: #475569;
+}
+
+/* =========================================
+   CARD
+========================================= */
+
+.student-stay-page .student-stay-card {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(30, 55, 90, 0.055);
+}
+
+.student-stay-page .student-stay-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 28px;
+    border-bottom: 1px solid #e3eaf2;
+}
+
+.student-stay-page .student-stay-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.student-stay-page .student-stay-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 49px;
+    height: 49px;
+    border-radius: 11px;
+    background: #eaf2ff;
+    color: #0d6efd;
+    font-size: 23px;
+}
+
+.student-stay-page .student-stay-card-header h5 {
+    margin: 0 0 6px;
+    color: #263d5c;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.6;
+}
+
+.student-stay-page .student-stay-card-heading span {
+    color: #8492a6;
+    font-size: 14px;
+}
+
+/* =========================================
+   FORM BODY
+========================================= */
+
+.student-stay-page .student-stay-form-wrapper {
+    padding: 32px;
+}
+
+/* =========================================
+   FORM FIELDS
+========================================= */
+
+.student-stay-page .mb-4 {
+    margin-bottom: 26px !important;
+}
+
+.student-stay-page .form-label {
+    display: block;
+    margin-bottom: 11px;
+    color: #40536c;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+.student-stay-page .form-control {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px;
+    border: 1px solid #d8e1ec;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #344767;
+    font-family: inherit;
+    font-size: 17px;
+    transition: all 0.2s ease;
+}
+
+.student-stay-page .form-control:focus {
+    border-color: #80b3ff;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.09);
+}
+
+.student-stay-page .form-control::placeholder {
+    color: #a0acbc;
+    font-size: 16px;
+}
+
+/* =========================================
+   VALIDATION
+========================================= */
+
+.student-stay-page #studentStayErrors {
+    margin-bottom: 24px;
+    white-space: pre-line;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.student-stay-page .is-invalid {
+    border-color: #dc3545;
+}
+
+.student-stay-page .invalid-feedback {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.student-stay-page .student-stay-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 13px;
+    padding-top: 24px;
+    border-top: 1px solid #e3eaf2;
+}
+
+.student-stay-page .student-stay-form-actions .btn-cancel-student-stay,
+.student-stay-page .student-stay-form-actions .btn-save-student-stay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 135px;
+    min-height: 50px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.student-stay-page .student-stay-form-actions .btn-cancel-student-stay i,
+.student-stay-page .student-stay-form-actions .btn-save-student-stay i {
+    font-size: 18px;
+}
+
+/* CANCEL BUTTON */
+
+.student-stay-page .student-stay-form-actions .btn-cancel-student-stay {
+    background: #edf1f5;
+    color: #64748b;
+}
+
+.student-stay-page .student-stay-form-actions .btn-cancel-student-stay:hover {
+    background: #e0e7ef;
+    color: #475569;
+}
+
+/* SAVE BUTTON */
+
+.student-stay-page .student-stay-form-actions .btn-save-student-stay {
+    background: #0d6efd;
+    color: #fff;
+    cursor: pointer;
+}
+
+.student-stay-page .student-stay-form-actions .btn-save-student-stay:hover {
+    background: #0b5ed7;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    transform: translateY(-1px);
+}
+
+.student-stay-page .student-stay-form-actions .btn-save-student-stay:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* =========================================
+   SWEETALERT2
+========================================= */
+
+.swal2-popup {
+    padding: 27px !important;
+    border-radius: 15px !important;
+    font-family:
+        "Noto Sans Khmer", "Khmer OS Battambang", sans-serif !important;
+}
+
+.swal2-title {
+    color: #263d5c !important;
+    font-size: 22px !important;
+    font-weight: 750 !important;
+}
+
+.swal2-html-container {
+    color: #64748b !important;
+    font-size: 16px !important;
+    line-height: 1.8 !important;
+}
+
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+    min-height: 42px !important;
+    padding: 10px 22px !important;
+    border-radius: 8px !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 991px) {
+    .student-stay-page {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+@media (max-width: 767px) {
+    .student-stay-page .student-stay-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .student-stay-page .student-stay-header-info {
+        align-items: flex-start;
+    }
+
+    .student-stay-page .student-stay-title-icon {
+        width: 49px;
+        height: 49px;
+        font-size: 23px;
+    }
+
+    .student-stay-page .student-stay-title {
+        font-size: 23px;
+    }
+
+    .student-stay-page .student-stay-subtitle {
+        font-size: 15px;
+    }
+
+    .student-stay-page .btn-back-student-stay {
+        width: 100%;
+    }
+
+    .student-stay-page .student-stay-card-header {
+        padding: 20px;
+    }
+
+    .student-stay-page .student-stay-card-header h5 {
+        font-size: 18px;
+    }
+
+    .student-stay-page .student-stay-form-wrapper {
+        padding: 22px;
+    }
+
+    .student-stay-page .form-label {
+        font-size: 16px;
+    }
+
+    .student-stay-page .form-control {
+        min-height: 50px;
+        font-size: 16px;
+    }
+
+    .student-stay-page .student-stay-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .student-stay-page .student-stay-form-actions .btn-cancel-student-stay,
+    .student-stay-page .student-stay-form-actions .btn-save-student-stay {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .student-stay-page .student-stay-title {
+        font-size: 20px;
+    }
+
+    .student-stay-page .student-stay-subtitle {
+        font-size: 14px;
+    }
+
+    .student-stay-page .student-stay-form-wrapper {
+        padding: 17px;
+    }
+}
