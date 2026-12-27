@@ -1,9 +1,11 @@
+"use strict";
 
 const STUDENT_TYPE_API_URL = "/api/student-types";
 
 function getStudentTypeHeaders() {
     return {
-        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
+        Accept: "application/json",
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
     };
 }
 
@@ -12,7 +14,8 @@ function getStudentTypes() {
     return $.ajax({
         url: STUDENT_TYPE_API_URL,
         method: "GET",
-        dataType: "json"
+        dataType: "json",
+        headers: getStudentTypeHeaders(),
     });
 }
 
@@ -21,7 +24,8 @@ function getStudentType(id) {
     return $.ajax({
         url: STUDENT_TYPE_API_URL + "/" + id,
         method: "GET",
-        dataType: "json"
+        dataType: "json",
+        headers: getStudentTypeHeaders(),
     });
 }
 
@@ -32,7 +36,7 @@ function storeStudentType(data) {
         method: "POST",
         data: data,
         dataType: "json",
-        headers: getStudentTypeHeaders()
+        headers: getStudentTypeHeaders(),
     });
 }
 
@@ -43,7 +47,7 @@ function updateStudentType(id, data) {
         method: "POST",
         data: data + "&_method=PUT",
         dataType: "json",
-        headers: getStudentTypeHeaders()
+        headers: getStudentTypeHeaders(),
     });
 }
 
@@ -53,6 +57,6 @@ function deleteStudentType(id) {
         url: STUDENT_TYPE_API_URL + "/" + id,
         method: "DELETE",
         dataType: "json",
-        headers: getStudentTypeHeaders()
+        headers: getStudentTypeHeaders(),
     });
 }

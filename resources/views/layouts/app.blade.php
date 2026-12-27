@@ -66,7 +66,7 @@
             {{-- STUDENT MANAGEMENT --}}
             <li class="menu-parent">
 
-                <a href="#studentSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('students.*') ? 'true' : 'false' }}">
+                <a href="#studentSubMenu" class="menu-toggle" aria-expanded="{{ request()->routeIs('students.*', 'student-types.*', 'student-stays.*', 'academic-years.*') ? 'true' : 'false' }}">
 
                     <span>
                         <i class="bi bi-people-fill"></i>
@@ -76,7 +76,7 @@
                     <i class="bi bi-chevron-down menu-arrow"></i>
                 </a>
 
-                <ul class="collapse list-unstyled submenu {{ request()->routeIs('students.*') ? 'show' : '' }}" id="studentSubMenu">
+                <ul class="collapse list-unstyled submenu {{ request()->routeIs('students.*', 'student-types.*', 'student-stays.*', 'academic-years.*') ? 'show' : '' }}" id="studentSubMenu">
 
                     <li>
                         <a href="{{ route('students.index') }}" class="{{ request()->routeIs('students.index') ? 'active' : '' }}">
@@ -93,22 +93,22 @@
                     </li>
 
                     <li>
-                        <a href="{{ route('student-types.index') }}">
+                        <a href="{{ route('student-types.index') }}" class="{{ request()->routeIs('student-types.*') ? 'active' : '' }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ប្រភេទសិស្ស</span>
                         </a>
                     </li>
 
                     <li>
-                        <a href="{{ route('student-stays.index') }}">
+                        <a href="{{ route('student-stays.index') }}" class="{{ request()->routeIs('student-stays.*') ? 'active' : '' }}">
                             <i class="bi bi-person-plus-fill"></i>
                             <span>ការស្នាក់នៅ</span>
                         </a>
                     </li>
 
                     <li>
-                        <a href="{{ route('academic-years.index') }}">
-                            <i class="bi bi-person-plus-fill"></i>
+                        <a href="{{ route('academic-years.index') }}" class="{{ request()->routeIs('academic-years.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-range"></i>
                             <span>ឆ្នាំសិក្សា</span>
                         </a>
                     </li>

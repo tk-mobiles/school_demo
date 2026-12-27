@@ -1,254 +1,297 @@
+/*
+|--------------------------------------------------------------------------
+| STUDENT TYPE CRUD
+|--------------------------------------------------------------------------
+*/
 
-$(document).ready(function () {
-
-    loadStudentTypes();
-
+function initStudentTypePage() {
     // =====================
     // LOAD STUDENT TYPES
     // =====================
+
     function loadStudentTypes() {
+        if ($("#studentTypeTable").length === 0) {
+            return;
+        }
 
         getStudentTypes()
             .done(function (data) {
-
                 let rows = "";
 
-                if (data.length === 0) {
+                if (!data || data.length === 0) {
                     rows = `
                         <tr>
                             <td colspan="3" class="text-center text-muted">
-                                No student types found
+                                មិនមានទិន្នន័យប្រភេទសិស្សទេ
                             </td>
                         </tr>
                     `;
                 } else {
-
                     data.forEach(function (item, index) {
+                        let studentsCount = Number(item.students_count || 0);
+
+                        let deleteButton = "";
+
+                        // STUDENT TYPE IS IN USE
+                        if (studentsCount > 0) {
+                            deleteButton = `
+                                <span class="student-type-delete-wrapper"
+                                      title="មិនអាចលុបបានទេ ព្រោះមានសិស្សកំពុងប្រើប្រាស់ប្រភេទនេះ">
+
+                                    <button type="button"
+                                            class="btn student-type-delete-disabled"
+                                            disabled
+                                            aria-label="មិនអាចលុបបាន">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </span>
+                            `;
+                        } else {
+                            // STUDENT TYPE IS NOT IN USE
+                            deleteButton = `
+                                <button type="button"
+                                        class="btn student-type-delete-active btn-delete-student-type"
+                                        data-id="${item.student_type_id}"
+                                        data-name="${escapeStudentTypeAttribute(item.name)}"
+                                        title="លុប">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+                            `;
+                        }
 
                         rows += `
                             <tr>
-                                <td>${index + 1}</td>
-                                <td>${escapeCategoryText(item.name)}</td>
-                                <td>
-                                    <button class="btn btn-sm btn-warning"
-                                            onclick="editStudentType(${item.student_type_id})">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </button>
 
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="removeStudentType(${item.student_type_id}, ${JSON.stringify(item.name).replace(/</g, '\\u003c')})">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                <td class="text-center">
+                                    ${index + 1}
                                 </td>
+
+                                <td>
+                                    ${escapeStudentTypeText(item.name)}
+                                </td>
+
+                                <td class="student-type-actions">
+
+                                    <a href="/student-types/${item.student_type_id}/edit"
+                                       class="btn btn-warning"
+                                       title="កែប្រែ">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                    ${deleteButton}
+
+                                </td>
+
                             </tr>
                         `;
                     });
-
                 }
 
                 $("#studentTypeTable").html(rows);
-
             })
             .fail(function () {
                 $("#studentTypeTable").html(`
                     <tr>
                         <td colspan="3" class="text-center text-danger">
-                            Failed to load student types
+                            មិនអាចទាញយកទិន្នន័យបានទេ
                         </td>
                     </tr>
                 `);
             });
-
     }
-
-
-    // =====================
-    // RESET FORM
-    // =====================
-    window.resetStudentTypeForm = function () {
-
-        $("#studentTypeForm")[0].reset();
-
-        $("#student_type_id").val("");
-
-        $("#studentTypeModalTitle").text("Add Student Type");
-
-        $("#studentTypeErrors").addClass("d-none").text("");
-
-    };
-
 
     // =====================
     // CREATE / UPDATE
     // =====================
-    $("#studentTypeForm").on("submit", function (e) {
 
-        e.preventDefault();
+    $("#studentTypeForm")
+        .off("submit.studentType")
+        .on("submit.studentType", function (e) {
+            e.preventDefault();
 
-        let id = $("#student_type_id").val();
-        let data = $(this).serialize();
-        let button = $("#btnSaveStudentType");
+            let form = $(this);
+            let mode = form.data("mode");
+            let id = $("#student_type_id").val();
+            let data = form.serialize();
+            let button = $("#btnSaveStudentType");
 
-        button.prop("disabled", true);
-        button.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+            button.prop("disabled", true);
 
-        $("#studentTypeErrors").addClass("d-none").text("");
+            button.html(
+                '<span class="spinner-border spinner-border-sm me-1"></span> កំពុងរក្សាទុក...',
+            );
 
-        let request = id
-            ? updateStudentType(id, data)
-            : storeStudentType(data);
+            $("#studentTypeErrors").addClass("d-none").text("");
 
-        request
-            .done(function (response) {
+            let request =
+                mode === "edit"
+                    ? updateStudentType(id, data)
+                    : storeStudentType(data);
 
-                bootstrap.Modal.getOrCreateInstance(
-                    document.getElementById("studentTypeModal")
-                ).hide();
+            request
+                .done(function (response) {
+                    Swal.fire({
+                        toast: true,
+                        position: "top-end",
+                        icon: "success",
+                        title: response.message || "រក្សាទុកបានជោគជ័យ",
+                        timer: 1500,
+                        showConfirmButton: false,
+                    });
 
-                Swal.fire({
-                    toast: true,
-                    position: "top-end",
-                    icon: "success",
-                    title: response.message || "Saved successfully",
-                    timer: 1500,
-                    showConfirmButton: false
+                    window.location.href = "/student-types";
+                })
+                .fail(function (xhr) {
+                    showStudentTypeErrors(xhr);
+                })
+                .always(function () {
+                    button.prop("disabled", false);
+
+                    button.html(
+                        mode === "edit"
+                            ? '<i class="bi bi-save me-1"></i> កែប្រែ'
+                            : '<i class="bi bi-save me-1"></i> រក្សាទុក',
+                    );
                 });
-
-                loadStudentTypes();
-
-            })
-            .fail(function (xhr) {
-
-                showStudentTypeErrors(xhr);
-
-            })
-            .always(function () {
-
-                button.prop("disabled", false);
-                button.html('<i class="bi bi-save"></i> Save');
-
-            });
-
-    });
-
+        });
 
     // =====================
     // SEARCH
     // =====================
-    $("#searchStudentType").on("keyup", function () {
 
-        let value = $(this).val().toLowerCase();
+    $("#searchStudentType")
+        .off("keyup.studentType")
+        .on("keyup.studentType", function () {
+            let value = $(this).val().toLowerCase();
 
-        $("#studentTypeTable tr").filter(function () {
-            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-        });
-
-    });
-
-
-    // =====================
-    // EDIT
-    // =====================
-    window.editStudentType = function (id) {
-
-        getStudentType(id)
-            .done(function (item) {
-
-                resetStudentTypeForm();
-
-                $("#student_type_id").val(item.student_type_id);
-                $("#student_type_name").val(item.name);
-
-                $("#studentTypeModalTitle").text("Edit Student Type");
-
-                bootstrap.Modal.getOrCreateInstance(
-                    document.getElementById("studentTypeModal")
-                ).show();
-
+            $("#studentTypeTable tr").filter(function () {
+                $(this).toggle(
+                    $(this).text().toLowerCase().indexOf(value) > -1,
+                );
             });
-
-    };
-
+        });
 
     // =====================
     // DELETE
     // =====================
-    window.removeStudentType = function (id, name) {
 
-        Swal.fire({
-            title: "Are you sure?",
-            text: "Delete student type: " + name + "?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#d33",
-            cancelButtonColor: "#6c757d",
-            confirmButtonText: "Yes, Delete",
-            cancelButtonText: "Cancel"
-        }).then((result) => {
+    $(document)
+        .off("click.studentType", ".btn-delete-student-type")
+        .on("click.studentType", ".btn-delete-student-type", function () {
+            let id = $(this).data("id");
+            let name = $(this).attr("data-name");
 
-            if (result.isConfirmed) {
+            Swal.fire({
+                title: "តើអ្នកប្រាកដទេ?",
 
-                deleteStudentType(id)
-                    .done(function (response) {
+                text: "តើអ្នកចង់លុបប្រភេទសិស្ស៖ " + name + " មែនទេ?",
 
-                        Swal.fire({
-                            toast: true,
-                            position: "top-end",
-                            icon: "success",
-                            title: response.message || "Deleted successfully",
-                            timer: 1500,
-                            showConfirmButton: false
+                icon: "warning",
+
+                showCancelButton: true,
+
+                confirmButtonColor: "#d33",
+
+                cancelButtonColor: "#6c757d",
+
+                confirmButtonText: "បាទ/ចាស លុប",
+
+                cancelButtonText: "បោះបង់",
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    deleteStudentType(id)
+                        .done(function (response) {
+                            Swal.fire({
+                                toast: true,
+                                position: "top-end",
+                                icon: "success",
+                                title: response.message || "លុបបានជោគជ័យ",
+                                timer: 1500,
+                                showConfirmButton: false,
+                            });
+
+                            loadStudentTypes();
+                        })
+                        .fail(function (xhr) {
+                            Swal.fire({
+                                title: "មានបញ្ហា",
+                                text:
+                                    xhr.responseJSON?.message ||
+                                    "មិនអាចលុបទិន្នន័យបានទេ",
+                                icon: "error",
+                            });
+
+                            // Reload to get the latest student count
+                            loadStudentTypes();
                         });
-
-                        loadStudentTypes();
-
-                    })
-                    .fail(function (xhr) {
-
-                        Swal.fire({
-                            title: "Error",
-                            text: xhr.responseJSON?.message || "Delete failed",
-                            icon: "error"
-                        });
-
-                    });
-
-            }
-
+                }
+            });
         });
 
-    };
-
-
     // =====================
-    // SHOW ERRORS
+    // SHOW VALIDATION ERRORS
     // =====================
+
     function showStudentTypeErrors(xhr) {
-
-        let message = "Something went wrong.";
+        let message = "មានបញ្ហាកើតឡើង។";
 
         if (xhr.status === 422 && xhr.responseJSON?.errors) {
-
-            message = Object.values(xhr.responseJSON.errors)
-                .flat()
-                .join("\n");
-
+            message = Object.values(xhr.responseJSON.errors).flat().join("\n");
         } else if (xhr.responseJSON?.message) {
-
             message = xhr.responseJSON.message;
-
         }
 
-        $("#studentTypeErrors")
-            .removeClass("d-none")
-            .text(message);
-
+        $("#studentTypeErrors").removeClass("d-none").text(message);
     }
 
+    // =====================
+    // ESCAPE HTML TEXT
+    // =====================
 
-    // Escape text before inserting into HTML
-    function escapeCategoryText(value) {
-        return $("<div>").text(value ?? "").html();
+    function escapeStudentTypeText(value) {
+        return $("<div>")
+            .text(value ?? "")
+            .html();
     }
 
+    // =====================
+    // ESCAPE HTML ATTRIBUTE
+    // =====================
+
+    function escapeStudentTypeAttribute(value) {
+        return $("<div>")
+            .text(value ?? "")
+            .html()
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    // =====================
+    // INITIAL LOAD
+    // =====================
+
+    loadStudentTypes();
+}
+
+// =====================
+// DOCUMENT READY
+// =====================
+
+$(document).ready(function () {
+    initStudentTypePage();
 });
+
+// =====================
+// TURBO DRIVE SUPPORT
+// =====================
+
+$(document)
+    .off("turbo:load.studentType")
+    .on("turbo:load.studentType", function () {
+        initStudentTypePage();
+    });

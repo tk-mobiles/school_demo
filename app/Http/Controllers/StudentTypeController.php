@@ -8,56 +8,105 @@ use Illuminate\Validation\Rule;
 
 class StudentTypeController extends Controller
 {
-    // =====================
-    // INDEX
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | INDEX PAGE
+    |--------------------------------------------------------------------------
+    */
+
     public function index()
     {
-        $studentTypes = StudentType::all();
+        $studentTypes = StudentType::withCount('students')
+            ->orderByDesc('student_type_id')
+            ->get();
 
         return view('student_types.index', compact('studentTypes'));
     }
 
-    // =====================
-    // API INDEX
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE PAGE
+    |--------------------------------------------------------------------------
+    */
+
+    public function create()
+    {
+        return view('student_types.create');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT PAGE
+    |--------------------------------------------------------------------------
+    */
+
+    public function edit($id)
+    {
+        $studentType = StudentType::findOrFail($id);
+
+        return view('student_types.edit', compact('studentType'));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | API INDEX
+    |--------------------------------------------------------------------------
+    */
+
     public function apiIndex()
     {
         return response()->json(
-            StudentType::orderBy('student_type_id', 'desc')->get()
+            StudentType::withCount('students')
+                ->orderByDesc('student_type_id')
+                ->get()
         );
     }
 
-    // =====================
-    // SHOW
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW
+    |--------------------------------------------------------------------------
+    */
+
     public function show($id)
     {
-        $studentType = StudentType::findOrFail($id);
+        $studentType = StudentType::withCount('students')
+            ->findOrFail($id);
 
         return response()->json($studentType);
     }
 
-    // =====================
-    // STORE
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | STORE
+    |--------------------------------------------------------------------------
+    */
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:student_types,name',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                'unique:student_types,name',
+            ],
         ]);
 
         $studentType = StudentType::create($validated);
 
         return response()->json([
             'message' => 'Student Type created successfully',
-            'data' => $studentType
+            'data' => $studentType,
         ], 201);
     }
 
-    // =====================
-    // UPDATE
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE
+    |--------------------------------------------------------------------------
+    */
+
     public function update(Request $request, $id)
     {
         $studentType = StudentType::findOrFail($id);
@@ -68,7 +117,10 @@ class StudentTypeController extends Controller
                 'string',
                 'max:100',
                 Rule::unique('student_types', 'name')
-                    ->ignore($studentType->student_type_id, 'student_type_id'),
+                    ->ignore(
+                        $studentType->student_type_id,
+                        'student_type_id'
+                    ),
             ],
         ]);
 
@@ -76,27 +128,30 @@ class StudentTypeController extends Controller
 
         return response()->json([
             'message' => 'Student Type updated successfully',
-            'data' => $studentType
+            'data' => $studentType->fresh(),
         ]);
     }
 
-    // =====================
-    // DESTROY
-    // =====================
+    /*
+    |--------------------------------------------------------------------------
+    | DESTROY
+    |--------------------------------------------------------------------------
+    */
+
     public function destroy($id)
     {
         $studentType = StudentType::findOrFail($id);
 
         if ($studentType->students()->exists()) {
             return response()->json([
-                'message' => 'Cannot delete this Student Type because it is being used by students.'
+                'message' => 'Cannot delete this Student Type because it is being used by students.',
             ], 409);
         }
 
         $studentType->delete();
 
         return response()->json([
-            'message' => 'Student Type deleted successfully'
+            'message' => 'Student Type deleted successfully',
         ]);
     }
 }

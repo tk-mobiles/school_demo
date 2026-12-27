@@ -1,0 +1,333 @@
+/* =========================================
+   STUDENT TYPE EDIT PAGE
+========================================= */
+
+.student-type-edit-page {
+    color: #344767;
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", sans-serif;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.student-type-edit-page * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.student-type-edit-page .student-type-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.student-type-edit-page .student-type-header-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.student-type-edit-page .student-type-title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 13px;
+    background: #fff4df;
+    color: #f0a000;
+    font-size: 27px;
+}
+
+.student-type-edit-page .student-type-title {
+    margin: 0 0 9px;
+    color: #173b67;
+    font-size: 29px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.student-type-edit-page .student-type-subtitle {
+    margin: 0;
+    color: #8392ab;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   BACK BUTTON
+========================================= */
+
+.student-type-edit-page .student-type-header > .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 9px;
+    background: #edf1f5;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.student-type-edit-page .student-type-header > .btn-secondary:hover {
+    background: #e0e7ef;
+    color: #475569;
+}
+
+/* =========================================
+   CARD
+========================================= */
+
+.student-type-edit-page .student-type-card {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(30, 55, 90, 0.055);
+}
+
+.student-type-edit-page .student-type-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 28px;
+    border-bottom: 1px solid #e3eaf2;
+}
+
+.student-type-edit-page .student-type-card-header h5 {
+    margin: 0;
+    color: #263d5c;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.6;
+}
+
+.student-type-edit-page .student-type-card-header i {
+    color: #f0a000;
+    font-size: 23px;
+}
+
+.student-type-edit-page .student-type-card-body {
+    padding: 32px;
+}
+
+/* =========================================
+   FORM FIELDS
+========================================= */
+
+.student-type-edit-page .student-type-form-group {
+    margin-bottom: 26px;
+}
+
+.student-type-edit-page .student-type-form-label,
+.student-type-edit-page .form-label {
+    display: block;
+    margin-bottom: 11px;
+    color: #40536c;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+.student-type-edit-page .student-type-form-control,
+.student-type-edit-page .form-control {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px;
+    border: 1px solid #d8e1ec;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #344767;
+    font-family: inherit;
+    font-size: 17px;
+    transition: all 0.2s ease;
+}
+
+.student-type-edit-page .student-type-form-control:focus,
+.student-type-edit-page .form-control:focus {
+    border-color: #f0c36d;
+    box-shadow: 0 0 0 4px rgba(240, 160, 0, 0.1);
+}
+
+.student-type-edit-page .student-type-form-control::placeholder,
+.student-type-edit-page .form-control::placeholder {
+    color: #a0acbc;
+    font-size: 16px;
+}
+
+/* =========================================
+   VALIDATION
+========================================= */
+
+.student-type-edit-page .is-invalid {
+    border-color: #dc3545;
+}
+
+.student-type-edit-page .invalid-feedback {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.student-type-edit-page #studentTypeErrors {
+    white-space: pre-line;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.student-type-edit-page .student-type-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 13px;
+    padding-top: 24px;
+    border-top: 1px solid #e3eaf2;
+}
+
+.student-type-edit-page .student-type-form-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 135px;
+    min-height: 50px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.student-type-edit-page .student-type-form-actions .btn i {
+    font-size: 18px;
+}
+
+.student-type-edit-page .student-type-form-actions .btn-primary {
+    background: #f0a000;
+    color: #fff;
+}
+
+.student-type-edit-page .student-type-form-actions .btn-primary:hover {
+    background: #d99000;
+    box-shadow: 0 4px 12px rgba(240, 160, 0, 0.2);
+    transform: translateY(-1px);
+}
+
+.student-type-edit-page .student-type-form-actions .btn-secondary {
+    background: #edf1f5;
+    color: #64748b;
+}
+
+.student-type-edit-page .student-type-form-actions .btn-secondary:hover {
+    background: #e0e7ef;
+    color: #475569;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 991px) {
+    .student-type-edit-page {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+@media (max-width: 767px) {
+    .student-type-edit-page .student-type-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .student-type-edit-page .student-type-header-info {
+        align-items: flex-start;
+    }
+
+    .student-type-edit-page .student-type-title-icon {
+        width: 49px;
+        height: 49px;
+        font-size: 23px;
+    }
+
+    .student-type-edit-page .student-type-title {
+        font-size: 23px;
+    }
+
+    .student-type-edit-page .student-type-subtitle {
+        font-size: 15px;
+    }
+
+    .student-type-edit-page .student-type-header > .btn-secondary {
+        width: 100%;
+    }
+
+    .student-type-edit-page .student-type-card-header {
+        padding: 20px;
+    }
+
+    .student-type-edit-page .student-type-card-header h5 {
+        font-size: 18px;
+    }
+
+    .student-type-edit-page .student-type-card-body {
+        padding: 22px;
+    }
+
+    .student-type-edit-page .student-type-form-label,
+    .student-type-edit-page .form-label {
+        font-size: 16px;
+    }
+
+    .student-type-edit-page .student-type-form-control,
+    .student-type-edit-page .form-control {
+        min-height: 50px;
+        font-size: 16px;
+    }
+
+    .student-type-edit-page .student-type-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .student-type-edit-page .student-type-form-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .student-type-edit-page .student-type-title {
+        font-size: 20px;
+    }
+
+    .student-type-edit-page .student-type-subtitle {
+        font-size: 14px;
+    }
+
+    .student-type-edit-page .student-type-card-body {
+        padding: 17px;
+    }
+}
